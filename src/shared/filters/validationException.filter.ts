@@ -10,6 +10,7 @@ import type { FastifyRequest, FastifyReply } from 'fastify';
 import { HEADERS } from '@shared/constants';
 import { ValidationException } from '@shared/exceptions';
 import { getHeader } from '@shared/utils';
+import { pathOf } from '@shared/utils/pathOf.util';
 
 import { ExceptionDetail, Exception } from './exception';
 
@@ -29,7 +30,7 @@ export class ValidationExceptionFilter implements ExceptionFilter {
     const exceptionResponse = new Exception(
       HttpStatus.BAD_REQUEST,
       'Bad Request',
-      request.url,
+      pathOf(request.url),
       transactionId,
       'Invalid fields send in request',
       [exceptionDeatils],
@@ -42,7 +43,7 @@ export class ValidationExceptionFilter implements ExceptionFilter {
       level: 'warn',
       timestamp: new Date().toISOString(),
       method: request.method,
-      path: request.url,
+      path: pathOf(request.url),
       statusCode: HttpStatus.BAD_REQUEST,
       transactionId,
     });

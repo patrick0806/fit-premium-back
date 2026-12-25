@@ -1,8 +1,11 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 
 export const subscriptionRequired = () =>
@@ -18,6 +21,51 @@ export const studentLimitReached = () =>
 export const studentEmailTaken = () =>
   new ConflictException('Student email already registered', {
     errorCode: 'student_email_taken',
+  });
+
+export const studentPhoneTaken = () =>
+  new ConflictException('Student phone already registered', {
+    errorCode: 'student_phone_taken',
+  });
+
+export const studentContactLocked = () =>
+  new ConflictException('Only the student can change email and phone now', {
+    errorCode: 'student_contact_locked',
+  });
+
+export const studentPhoneRequired = () =>
+  new ConflictException('The student has no phone', {
+    errorCode: 'student_phone_required',
+  });
+
+export const inviteTooSoon = () =>
+  new HttpException(
+    'An invite was just sent to this email',
+    HttpStatus.TOO_MANY_REQUESTS,
+    { errorCode: 'invite_too_soon' },
+  );
+
+/** Unknown, used, replaced, expired or of another organization. */
+export const linkInvalid = () =>
+  new BadRequestException('Invalid or expired link', {
+    errorCode: 'link_invalid',
+  });
+
+export const studentSuspended = () =>
+  new ForbiddenException('Access suspended', {
+    errorCode: 'student_suspended',
+  });
+
+/** What a student is told of a blocked organization: nothing about billing. */
+export const accessUnavailable = () =>
+  new ForbiddenException('Access unavailable', {
+    errorCode: 'access_unavailable',
+  });
+
+/** 422 and not 401: the session stays. */
+export const passwordIncorrect = () =>
+  new UnprocessableEntityException('Current password is incorrect', {
+    errorCode: 'password_incorrect',
   });
 
 export const studentStatusConflict = () =>

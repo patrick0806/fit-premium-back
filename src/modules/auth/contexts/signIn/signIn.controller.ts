@@ -20,7 +20,7 @@ export class SignInController {
 
   @Post('sign-in')
   @ApiOperation({
-    summary: 'Login',
+    summary: 'Login with email or phone',
     description:
       'Returns the access token in the body. The refresh token is set only in the HttpOnly cookie.',
   })
@@ -31,7 +31,7 @@ export class SignInController {
     @Body({ schema: signInSchema }) body: SignInDto,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    const user = await this.service.execute(body.email, body.password);
+    const user = await this.service.execute(body.login, body.password);
     const tokens = await this.tokenService.issue(user.id, { method: 'password' });
     setRefreshCookie(reply, tokens.refreshToken);
     return { accessToken: tokens.accessToken, expiresIn: tokens.expiresIn };

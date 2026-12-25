@@ -17,10 +17,12 @@ import {
 } from '@nestjs/swagger';
 import { minutes, Throttle } from '@nestjs/throttler';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { brandIdentitySchema } from '@shared/brand/brandIdentity';
 import { API_TAGS } from '@shared/constants';
 import { PublicImageService } from './image/image.service';
 import { publicPageResponse } from './page/page.schema';
 import { PublicPageService } from './page/page.service';
+import { PublicStudentAccessService } from './studentAccess/studentAccess.service';
 
 /** Every visit arrives with the address of the web server: a higher limit. */
 const LIMIT = { default: { limit: 600, ttl: minutes(1) } };
@@ -33,6 +35,7 @@ export class PublicController {
   constructor(
     private readonly pageService: PublicPageService,
     private readonly imageService: PublicImageService,
+    private readonly studentAccessService: PublicStudentAccessService,
     @InjectDisk('files') private readonly disk: StorageDisk,
   ) {}
 
@@ -42,6 +45,14 @@ export class PublicController {
   @Get('pages/:slug')
   page(@Param('slug') slug: string) {
     return this.pageService.execute(slug);
+  }
+
+  @ApiOperation({ summary: 'Brand of a student access address' })
+  @ApiResponse({ status: 200, standardSchema: brandIdentitySchema })
+  @ApiNotFoundResponse({ description: 'Unknown or blocked.' })
+  @Get('student-access/:code')
+  studentAccess(@Param('code') code: string) {
+    return this.studentAccessService.execute(code);
   }
 
   @ApiOperation({ summary: 'Image of a brand or page' })

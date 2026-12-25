@@ -16,6 +16,14 @@ describe('SuspendStudentService', () => {
     },
   );
 
+  it('ends the sessions of the student', async () => {
+    const fake = fakeSeats({ status: StudentStatus.ACTIVE });
+
+    await new SuspendStudentService(fake.students).execute('org', 's1');
+
+    expect(fake.repository.revokeSessions).toHaveBeenCalledWith('s1');
+  });
+
   it('refuses a pending invite', async () => {
     await expect(run(StudentStatus.PENDING)).rejects.toMatchObject({
       status: 409,

@@ -4,6 +4,7 @@ import { MODULE_PATH, PATH_METADATA, METHOD_METADATA } from '@nestjs/common/inte
 import { ModulesContainer, MetadataScanner } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ORGANIZATION_ROUTE_KEY } from '../../src/shared/decorators/organizationRoute.decorator';
+import { STUDENT_ROUTE_KEY } from '../../src/shared/decorators/studentRoute.decorator';
 import { ALLOW_BLOCKED_KEY } from '../../src/shared/guards/subscription.guard';
 import { createTestApp, type TestApp } from './support/app';
 
@@ -14,9 +15,12 @@ import { createTestApp, type TestApp } from './support/app';
  */
 const ACCOUNT_AND_ADMIN_ROUTES = [
   'GET auth/me',
+  'PUT auth/me/contact',
   'POST auth/mail/verification',
   'POST auth/admin/mfa/enroll',
 ];
+/** Routes of the signed-in student, under `@StudentRoute()`. */
+const STUDENT_PREFIX = 'student/';
 /** Tenant routes that answer even to a blocked organization. */
 const ALLOWED_WHEN_BLOCKED = ['GET organization/subscription'];
 const CAN_ANYONE = 'authorization:can-anyone';
@@ -50,6 +54,7 @@ function listRoutes() {
             isTenant: read(ORGANIZATION_ROUTE_KEY) === true,
             allowsBlocked: read(ALLOW_BLOCKED_KEY) === true,
             // On a handler it would lift a tenant policy declared on the class.
+            isStudent: read(STUDENT_ROUTE_KEY) === true,
             liftsPolicy: Reflect.getMetadata(CAN_ANYONE, handler) === true,
           },
         ];
@@ -65,10 +70,18 @@ describe('route inventory', () => {
     expect(routes).toEqual(expect.arrayContaining(['GET organization', 'GET organization/subscription', 'GET auth/me']));
   });
 
-  it('declares every route as public, tenant or listed account route', () => {
+  it('keeps every student route under its own prefix and decorator', () => {
+    const mismatched = listRoutes()
+      .filter((r) => r.isStudent !== r.route.split(' ')[1].startsWith(STUDENT_PREFIX))
+      .map((r) => r.route);
+
+    expect(mismatched).toEqual([]);
+  });
+
+  it('declares every route as public, tenant, student or listed account route', () => {
     const undeclared = listRoutes()
       .filter((r) => !r.isPublic)
-      .filter((r) => !(r.isTenant && !r.liftsPolicy))
+      .filter((r) => !((r.isTenant || r.isStudent) && !r.liftsPolicy))
       .map((r) => r.route)
       .filter((route) => !ACCOUNT_AND_ADMIN_ROUTES.includes(route));
 

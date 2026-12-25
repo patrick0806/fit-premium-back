@@ -22,6 +22,8 @@ import { RefreshService } from './contexts/refresh/refresh.service';
 import { AdminPolicy } from '@shared/polices';
 import { MeController } from './contexts/me/me.controller';
 import { MeService } from './contexts/me/me.service';
+import { ContactController } from './contexts/contact/contact.controller';
+import { UpdateContactService } from './contexts/contact/contact.service';
 import { MfaVerificationController } from './contexts/valide-mfa/mfa-verification.controller';
 import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
 
@@ -39,6 +41,7 @@ import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
         AdminMfaController,
         MfaVerificationController,
         MeController,
+        ContactController,
     ],
     providers: [
         UsersRepository,
@@ -53,6 +56,7 @@ import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
         RefreshService,
         AdminPolicy,
         MeService,
+        UpdateContactService,
     ],
 })
 export class AuthModule { }

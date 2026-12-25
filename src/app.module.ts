@@ -25,6 +25,9 @@ import { BrandModule } from '@modules/brand/brand.module';
 import { PublicPagesModule } from '@modules/publicPages/publicPages.module';
 import { OrganizationsModule } from '@modules/organizations/organizations.module';
 import { StudentsModule } from '@modules/students/students.module';
+import { StudentAuthModule } from '@modules/studentAuth/studentAuth.module';
+import { StudentProfileModule } from '@modules/studentProfile/studentProfile.module';
+import { StudentIdentityModule } from '@shared/students/studentIdentity.module';
 import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
 import { StorageModule } from '@nestjs/storage';
 import { createStorageDisk } from '@config/storage/storageDisk.factory';
@@ -104,6 +107,9 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
     AuthorizationModule.forRoot(),
     HealthModule,
     AuthModule,
+    StudentIdentityModule,
+    StudentAuthModule,
+    StudentProfileModule,
     OrganizationsModule,
     SubscriptionsModule,
     StudentsModule,
@@ -112,6 +118,9 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
     RouterModule.register([
       { path: 'auth', module: AuthModule },
       { path: 'organization', module: OrganizationsModule },
+      { path: 'student-auth', module: StudentAuthModule },
+      { path: 'student', module: StudentProfileModule },
+      { path: 'organization/students', module: StudentsModule },
       { path: 'organization/subscription', module: SubscriptionsModule },
       { path: 'organization/brand', module: BrandModule },
       { path: 'public', module: PublicPagesModule },

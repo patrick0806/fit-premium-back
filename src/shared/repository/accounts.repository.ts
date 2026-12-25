@@ -11,7 +11,10 @@ import {
   type Subscription,
   type User,
 } from '@config/database/schema';
-import { isUniqueViolation } from '@shared/utils';
+import {
+  isUniqueViolation,
+  violatedConstraint,
+} from '@shared/utils/isUniqueViolation.util';
 
 export interface NewAccount {
   name: string;
@@ -39,10 +42,10 @@ export class AccountsRepository {
 
   /**
    * Creates the organization, its owner, the trial and the legal records in one
-   * transaction. `null` when the email was taken: it is the only unique value
-   * the caller provides.
+   * transaction. `'email'` or `'phone'` when another account has that value:
+   * the only unique ones the caller provides.
    */
-  async create(data: NewAccount): Promise<Account | null> {
+  async create(data: NewAccount): Promise<Account | 'email' | 'phone'> {
     try {
       return await this.db.transaction(async (tx) => {
         const [organization] = await tx
@@ -78,7 +81,9 @@ export class AccountsRepository {
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
-        return null;
+        return violatedConstraint(error) === 'users_phone_number_idx'
+          ? 'phone'
+          : 'email';
       }
       throw error;
     }

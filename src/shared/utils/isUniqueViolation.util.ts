@@ -6,3 +6,15 @@ export function isUniqueViolation(error: unknown): boolean {
   const causeCode = (error as { cause?: { code?: string } })?.cause?.code;
   return code === UNIQUE_VIOLATION || causeCode === UNIQUE_VIOLATION;
 }
+
+/** Name of the unique index the statement broke, if that is why it failed. */
+export function violatedConstraint(error: unknown): string | undefined {
+  if (!isUniqueViolation(error)) {
+    return undefined;
+  }
+  const wrapped = error as {
+    constraint?: string;
+    cause?: { constraint?: string };
+  };
+  return wrapped.cause?.constraint ?? wrapped.constraint;
+}

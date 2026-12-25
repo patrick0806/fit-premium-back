@@ -1,40 +1,106 @@
-import { describe, expect, it } from 'vitest';
-import { StudentStatus } from '@config/database/schema';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  Plan,
+  StudentLinkPurpose,
+  StudentStatus,
+  SubscriptionStatus,
+  type Student,
+} from '@config/database/schema';
+import { fakeStudent } from '../../tests/fakeStudent';
 import { ActivateStudentService } from '../activate.service';
-import { fakeSeats } from '../../tests/fakeSeats';
 
-const run = (options: Parameters<typeof fakeSeats>[0]) => {
-  const fake = fakeSeats(options);
-  const service = new ActivateStudentService(fake.students, fake.access);
-  return { fake, result: service.execute('org', 's1') };
+const NOW = new Date('2026-03-01T10:00:00Z');
+const input = {
+  accessCode: 'abc123abc123',
+  token: 'tok',
+  password: 'senha-forte-123',
 };
+
+function setup({
+  purpose = StudentLinkPurpose.INVITE_EMAIL,
+  expiresAt = new Date(NOW.getTime() + 60_000),
+  email = 'joao@example.com',
+  organization = { id: 'org' } as object | null,
+  student = fakeStudent() as Student | null,
+  activeStudents = 0,
+  blocked = false,
+  consumed = true,
+} = {}) {
+  const seats = {
+    subscription: { plan: Plan.BASIC, status: SubscriptionStatus.ACTIVE },
+    activeStudents,
+    findStudent: vi.fn().mockResolvedValue(student),
+    consumeLink: vi.fn().mockResolvedValue(consumed),
+    removeInvites: vi.fn(),
+    activate: vi.fn().mockResolvedValue(student),
+  };
+  const repository = {
+    findById: vi.fn().mockResolvedValue(student),
+    withSeatLock: vi.fn((_org, work) => work(seats)),
+  };
+  const service = new ActivateStudentService(
+    { find: vi.fn().mockResolvedValue(organization) } as never,
+    {
+      findByToken: vi
+        .fn()
+        .mockResolvedValue({ studentId: 's1', purpose, expiresAt, email }),
+    } as never,
+    repository as never,
+    { hash: vi.fn().mockResolvedValue('hashed') } as never,
+    {
+      isOrganizationBlocked: vi.fn(),
+      isBlocked: vi.fn().mockReturnValue(blocked),
+    } as never,
+  );
+  return { seats, repository, run: () => service.execute(input, NOW) };
+}
 
 describe('ActivateStudentService', () => {
   it.each([
-    [StudentStatus.PENDING, 'ACTIVE'],
-    [StudentStatus.ACTIVE, 409],
-    [StudentStatus.SUSPENDED, 409],
-    [null, 404],
-  ])('from %s gives %s', async (status, outcome) => {
-    const { fake, result } = run({ status });
+    StudentLinkPurpose.INVITE_EMAIL,
+    StudentLinkPurpose.INVITE_WHATSAPP,
+  ])('activates with the invite of %s, ending the others', async (purpose) => {
+    const { seats, repository, run } = setup({ purpose });
 
-    if (typeof outcome === 'number') {
-      await expect(result).rejects.toMatchObject({ status: outcome });
-    } else {
-      await expect(result).resolves.toMatchObject({ status: 'ACTIVE' });
-    }
-    expect(fake.seats.activate).toHaveBeenCalledTimes(
-      outcome === 'ACTIVE' ? 1 : 0,
-    );
+    await run();
+
+    expect(repository.findById).toHaveBeenCalledWith('org', 's1');
+    expect(seats.consumeLink).toHaveBeenCalledWith('tok');
+    expect(seats.removeInvites).toHaveBeenCalledWith('s1');
+    expect(seats.activate).toHaveBeenCalledWith('s1', 'hashed');
   });
 
   it.each([
-    [{ activeStudents: 10 }, 'student_limit_reached'],
-    [{ blocked: true }, 'subscription_required'],
-  ])('changes nothing with %o', async (options, errorCode) => {
-    const { fake, result } = run({ status: StudentStatus.PENDING, ...options });
+    ['an unknown address', { organization: null }],
+    ['an expired link', { expiresAt: NOW }],
+    ['a reset link', { purpose: StudentLinkPurpose.PASSWORD_RESET }],
+    ['a student of another organization', { student: null }],
+    ['a previous email', { email: 'antigo@example.com' }],
+    [
+      'an activated student',
+      { student: fakeStudent({ status: StudentStatus.ACTIVE }) },
+    ],
+    ['a link just used', { consumed: false }],
+  ])('refuses %s as an invalid link', async (_label, options) => {
+    const { seats, run } = setup(options);
 
-    await expect(result).rejects.toMatchObject({ errorCode });
-    expect(fake.seats.activate).not.toHaveBeenCalled();
+    await expect(run()).rejects.toMatchObject({
+      status: 400,
+      errorCode: 'link_invalid',
+    });
+    expect(seats.activate).not.toHaveBeenCalled();
   });
+
+  it.each([{ activeStudents: 10 }, { blocked: true }])(
+    'keeps the link with %o',
+    async (options) => {
+      const { seats, run } = setup(options);
+
+      await expect(run()).rejects.toMatchObject({
+        status: 403,
+        errorCode: 'access_unavailable',
+      });
+      expect(seats.consumeLink).not.toHaveBeenCalled();
+    },
+  );
 });

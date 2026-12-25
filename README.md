@@ -77,6 +77,27 @@ A API fica em `http://localhost:3005`; rotas versionadas usam `/api/v1` (por exe
 
 `pnpm run db:migrate` e `pnpm run db:migrate:runtime` executam `scripts/migrate.mjs` sobre `src/config/database/migrations`. O comando é idempotente: executá-lo novamente não reaplica migrations já registradas. No container, a mesma rotina usa `/app/migrations`, copiada durante o build. O container não migra no `CMD`; execute `node scripts/migrate.mjs` como etapa de pré-deploy antes de iniciar réplicas.
 
+A migration `students_and_invitations` passa a exigir telefone único entre as contas de personal e entre os alunos de uma mesma organização. Se houver repetição ela falha sem alterar nada. Encontre os registros com a consulta abaixo, corrija ou remova o telefone de um deles (com a confirmação de quem é o número) e rode a migration novamente:
+
+```sql
+SELECT 'users' AS tabela, id, organization_id
+FROM users
+WHERE phone_number IN (
+  SELECT phone_number FROM users GROUP BY phone_number HAVING count(*) > 1
+)
+UNION ALL
+SELECT 'students', id, organization_id
+FROM students
+WHERE (organization_id, phone_number) IN (
+  SELECT organization_id, phone_number FROM students
+  GROUP BY organization_id, phone_number HAVING count(*) > 1
+);
+```
+
+## Alunos em desenvolvimento
+
+Com `NODE_ENV=dev`, os e-mails não são enviados: aparecem no log da API, inclusive os links de convite (`/aluno/<código>/convite`) e de senha. `APP_URL` precisa apontar para o frontend.
+
 ## Plano e assinatura em desenvolvimento
 
 Para testar limite de alunos e bloqueio sem provedor de pagamento, altere a assinatura de uma organização local pelo e-mail do dono:

@@ -1,19 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RegisterStudentService } from '../register.service';
 import { fakeSeats } from '../../tests/fakeSeats';
 
 const input = { name: 'João', email: ' JOAO@example.com ' };
-const run = (options = {}) => {
+const run = (options = {}, sent = 'sent') => {
   const fake = fakeSeats(options);
-  const service = new RegisterStudentService(fake.students, fake.access);
-  return { fake, result: service.execute('org', input) };
+  const delivery = { sendByEmail: vi.fn().mockResolvedValue(sent) };
+  const service = new RegisterStudentService(
+    fake.students,
+    fake.access,
+    delivery as never,
+  );
+  return { fake, delivery, result: service.execute('org', input) };
 };
 
 describe('RegisterStudentService', () => {
-  it('registers a pending student with the email normalized', async () => {
-    const { fake, result } = run({ activeStudents: 9 });
+  it('registers a pending student with the email normalized and invites', async () => {
+    const { fake, delivery, result } = run({ activeStudents: 9 });
 
-    await expect(result).resolves.toMatchObject({ status: 'PENDING' });
+    await expect(result).resolves.toEqual({ id: 's1', inviteSent: true });
+    expect(delivery.sendByEmail).toHaveBeenCalledWith(
+      'org',
+      expect.objectContaining({ email: 'joao@example.com' }),
+    );
     expect(fake.repository.withSeatLock).toHaveBeenCalledWith(
       'org',
       expect.any(Function),
@@ -34,10 +43,20 @@ describe('RegisterStudentService', () => {
     expect(fake.seats.insertPending).not.toHaveBeenCalled();
   });
 
-  it('refuses an email the organization already has', async () => {
-    await expect(run({ emailTaken: true }).result).rejects.toMatchObject({
-      status: 409,
-      errorCode: 'student_email_taken',
+  it('keeps the student when the mail fails', async () => {
+    await expect(run({}, 'failed').result).resolves.toEqual({
+      id: 's1',
+      inviteSent: false,
     });
+  });
+
+  it.each([
+    ['email', 'student_email_taken'],
+    ['phone', 'student_phone_taken'],
+  ])('refuses a repeated %s without inviting', async (taken, errorCode) => {
+    const { delivery, result } = run({ taken });
+
+    await expect(result).rejects.toMatchObject({ status: 409, errorCode });
+    expect(delivery.sendByEmail).not.toHaveBeenCalled();
   });
 });

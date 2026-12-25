@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import {
+  authEmailTokens,
   UserRole,
   users,
   type NewUser,
   type User,
 } from '@config/database/schema';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import {
+  isUniqueViolation,
+  violatedConstraint,
+} from '@shared/utils/isUniqueViolation.util';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { and, count, eq, like, SQL } from 'drizzle-orm';
 import type {
@@ -36,6 +41,50 @@ export class UsersRepository {
       .from(users)
       .where(eq(users.email, email));
     return user;
+  }
+
+  async findByPhone(phoneNumber: string): Promise<User | null> {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.phoneNumber, phoneNumber));
+    return user;
+  }
+
+  /**
+   * Email and phone in one statement, so a conflict changes neither. A new
+   * email is unverified and ends the links sent for the previous one.
+   */
+  async updateContact(
+    id: string,
+    contact: { email: string; phoneNumber: string | null },
+    emailChanged: boolean,
+  ): Promise<User | 'email' | 'phone' | null> {
+    try {
+      return await this.db.transaction(async (tx) => {
+        const [user] = await tx
+          .update(users)
+          .set({
+            email: contact.email,
+            phoneNumber: contact.phoneNumber,
+            ...(emailChanged && { emailVerified: false }),
+            updatedAt: new Date(),
+          })
+          .where(eq(users.id, id))
+          .returning();
+        if (user && emailChanged) {
+          await tx.delete(authEmailTokens).where(eq(authEmailTokens.userId, id));
+        }
+        return user ?? null;
+      });
+    } catch (error) {
+      if (!isUniqueViolation(error)) {
+        throw error;
+      }
+      return violatedConstraint(error) === 'users_phone_number_idx'
+        ? 'phone'
+        : 'email';
+    }
   }
 
   /** For password sign-in only. */

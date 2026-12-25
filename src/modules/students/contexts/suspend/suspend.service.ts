@@ -11,7 +11,14 @@ import {
 export class SuspendStudentService {
   constructor(private readonly studentsRepository: StudentsRepository) {}
 
+  /** Sessions end too, so the block is immediate on every device. */
   async execute(organizationId: string, studentId: string) {
+    const student = await this.suspend(organizationId, studentId);
+    await this.studentsRepository.revokeSessions(studentId);
+    return student;
+  }
+
+  private async suspend(organizationId: string, studentId: string) {
     const suspended = await this.studentsRepository.suspendActive(
       organizationId,
       studentId,

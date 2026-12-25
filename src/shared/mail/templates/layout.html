@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Premium Fit</title>
+  <title>{{#if brandName}}{{brandName}}{{else}}Premium Fit{{/if}}</title>
   <style>
     body,
     table,
@@ -235,6 +235,17 @@
       color: #783200;
     }
 
+    /* Mail sent in the name of a personal: no product colors. */
+    .neutral a,
+    .neutral .eyebrow {
+      color: #18181b;
+    }
+
+    .neutral .button {
+      background: #18181b;
+      color: #ffffff !important;
+    }
+
     @media screen and (max-width: 600px) {
       .email-content {
         padding: 28px 22px;
@@ -251,16 +262,16 @@
   </style>
 </head>
 
-<body>
+<body class="{{#if brandName}}neutral{{/if}}">
   <div
     style="display:none!important;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">
-    Premium Fit</div>
+    {{#if brandName}}{{brandName}}{{else}}Premium Fit{{/if}}</div>
   <table role="presentation" class="email-body" width="100%">
     <tr>
       <td>
         <table role="presentation" class="email-shell" width="100%">
           <tr>
-            <td class="email-header"><span class="brand">Premium Fit</span></td>
+            <td class="email-header"><span class="brand">{{#if brandName}}{{brandName}}{{else}}Premium Fit{{/if}}</span></td>
           </tr>
           <tr>
             <td class="email-main">
@@ -272,8 +283,9 @@
             </td>
           </tr>
           <tr>
-            <td class="email-footer">Este é um e-mail automático do Premium Fit.<br>Se precisar de ajuda, responda a esta
-              mensagem.</td>
+            <td class="email-footer">{{#if brandName}}Este é um e-mail automático de {{brandName}}.<br>Se precisar de ajuda, fale com seu
+              personal.{{else}}Este é um e-mail automático do Premium Fit.<br>Se precisar de ajuda, responda a esta
+              mensagem.{{/if}}</td>
           </tr>
         </table>
       </td>

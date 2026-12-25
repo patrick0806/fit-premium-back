@@ -24,6 +24,13 @@ describe('JwtAuthProvider.validate', () => {
     expect(user).toEqual({ id: 'u1', name: 'Ana', isActive: true });
   });
 
+  it('refuses the token of a student without looking for an account', async () => {
+    const { provider, users } = build(null);
+
+    expect(await validate(provider, { sub: 'student:s1' })).toBeNull();
+    expect(users.findById).not.toHaveBeenCalled();
+  });
+
   it('refuses a deactivated account even with a valid token', async () => {
     const { provider } = build({ id: 'u1', password: 'hash', isActive: false });
 

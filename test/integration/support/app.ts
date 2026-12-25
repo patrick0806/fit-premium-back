@@ -9,7 +9,10 @@ import {
   configureApp,
   createHttpAdapter,
 } from '../../../src/config/app/configureApp';
-import { REFRESH_COOKIE_NAME } from '../../../src/shared/utils/refreshCookie.util';
+import {
+  REFRESH_COOKIE_NAME,
+  STUDENT_REFRESH_COOKIE_NAME,
+} from '../../../src/shared/utils/refreshCookie.util';
 import { assertTestDatabase } from './testDatabase';
 
 export const PASSWORD = 'senha-forte-123';
@@ -18,6 +21,7 @@ export interface RequestOptions {
   body?: object;
   token?: string;
   refresh?: string;
+  studentRefresh?: string;
   headers?: Record<string, string>;
   ip?: string;
 }
@@ -53,7 +57,7 @@ export async function createTestApp() {
   });
 
   async function request(
-    method: 'GET' | 'POST' | 'PUT',
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
     options: RequestOptions = {},
   ) {
@@ -68,8 +72,14 @@ export async function createTestApp() {
         headers: {
           origin: process.env.CORS_ORIGIN!,
           ...(options.token && { authorization: `Bearer ${options.token}` }),
-          ...(options.refresh && {
-            cookie: `${REFRESH_COOKIE_NAME}=${options.refresh}`,
+          ...((options.refresh || options.studentRefresh) && {
+            cookie: [
+              options.refresh && `${REFRESH_COOKIE_NAME}=${options.refresh}`,
+              options.studentRefresh &&
+                `${STUDENT_REFRESH_COOKIE_NAME}=${options.studentRefresh}`,
+            ]
+              .filter(Boolean)
+              .join('; '),
           }),
           ...options.headers,
         },
@@ -79,6 +89,9 @@ export async function createTestApp() {
       body: response.body ? JSON.parse(response.body) : undefined,
       refresh: response.cookies.find(
         (cookie) => cookie.name === REFRESH_COOKIE_NAME,
+      )?.value,
+      studentRefresh: response.cookies.find(
+        (cookie) => cookie.name === STUDENT_REFRESH_COOKIE_NAME,
       )?.value,
     };
   }

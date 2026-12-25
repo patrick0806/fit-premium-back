@@ -4,22 +4,27 @@ import type { NewStudent } from '@shared/repository/students.repository';
 import {
   studentEmailTaken,
   studentLimitReached,
+  studentPhoneTaken,
 } from '@shared/subscriptions/errors';
 import { hasFreeSeat } from '@shared/subscriptions/seats';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 import { normalizeEmail } from '@shared/validation/email.schema';
+import { InviteDeliveryService } from '../invite/inviteDelivery.service';
 
-/** Without a route until the students change, which validates the input. */
 @Injectable()
 export class RegisterStudentService {
   constructor(
     private readonly studentsRepository: StudentsRepository,
     private readonly access: SubscriptionAccessService,
+    private readonly inviteDelivery: InviteDeliveryService,
   ) {}
 
-  /** The student starts pending and takes no seat, but needs one to be free. */
-  execute(organizationId: string, student: NewStudent) {
-    return this.studentsRepository.withSeatLock(
+  /**
+   * The student starts pending and takes no seat, but needs one to be free.
+   * The invite goes after the commit: a mail failure does not undo the record.
+   */
+  async execute(organizationId: string, data: NewStudent) {
+    const student = await this.studentsRepository.withSeatLock(
       organizationId,
       async (seats) => {
         this.access.assertAllowed(seats.subscription);
@@ -27,14 +32,23 @@ export class RegisterStudentService {
           throw studentLimitReached();
         }
         const saved = await seats.insertPending({
-          ...student,
-          email: normalizeEmail(student.email),
+          name: data.name,
+          email: normalizeEmail(data.email),
+          phoneNumber: data.phoneNumber,
         });
-        if (!saved) {
+        if (saved === 'email') {
           throw studentEmailTaken();
+        }
+        if (saved === 'phone') {
+          throw studentPhoneTaken();
         }
         return saved;
       },
     );
+    const delivery = await this.inviteDelivery.sendByEmail(
+      organizationId,
+      student,
+    );
+    return { id: student.id, inviteSent: delivery === 'sent' };
   }
 }

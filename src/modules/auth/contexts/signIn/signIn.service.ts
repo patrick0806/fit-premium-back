@@ -1,6 +1,7 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersRepository } from '@shared/repository';
+import { isEmailLogin } from '@shared/validation/login.schema';
 
 @Injectable()
 export class SignInService {
@@ -9,8 +10,11 @@ export class SignInService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  async execute(email: string, password: string) {
-    const user = await this.usersRepository.findByEmail(email);
+  /** `login` normalized: an email, or the digits of a phone. */
+  async execute(login: string, password: string) {
+    const user = isEmailLogin(login)
+      ? await this.usersRepository.findByEmail(login)
+      : await this.usersRepository.findByPhone(login);
 
     const valid = await this.passwordHasher.verify(password, user?.password);
 

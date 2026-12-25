@@ -18,13 +18,19 @@ const input = {
 };
 
 describe('SignUpService', () => {
-  let usersRepository: { findByEmail: ReturnType<typeof vi.fn> };
+  let usersRepository: {
+    findByEmail: ReturnType<typeof vi.fn>;
+    findByPhone: ReturnType<typeof vi.fn>;
+  };
   let accountsRepository: { create: ReturnType<typeof vi.fn> };
   let passwordHasher: { hash: ReturnType<typeof vi.fn> };
   let service: SignUpService;
 
   beforeEach(() => {
-    usersRepository = { findByEmail: vi.fn().mockResolvedValue(null) };
+    usersRepository = {
+      findByEmail: vi.fn().mockResolvedValue(null),
+      findByPhone: vi.fn().mockResolvedValue(null),
+    };
     accountsRepository = {
       create: vi.fn().mockImplementation(async (data) => ({
         user: { id: 'user-1', email: data.email, name: data.name },
@@ -71,7 +77,7 @@ describe('SignUpService', () => {
   });
 
   it('reports a conflict when the database refuses a concurrent duplicate', async () => {
-    accountsRepository.create.mockResolvedValue(null);
+    accountsRepository.create.mockResolvedValue('email');
 
     await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(ConflictException);
   });

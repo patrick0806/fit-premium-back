@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { emailSchema } from '@shared/validation/email.schema';
+import { loginSchema } from '@shared/validation/login.schema';
 
 export const signInSchema = z.object({
-  email: emailSchema,
+  login: loginSchema,
   password: z.string(),
 });
 export type SignInDto = z.infer<typeof signInSchema>;

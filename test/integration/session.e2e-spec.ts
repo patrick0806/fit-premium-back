@@ -7,7 +7,7 @@ beforeEach(() => api.reset());
 afterAll(() => api.close());
 
 const signIn = (email: string, password = PASSWORD, ip?: string) =>
-  api.request('POST', '/auth/sign-in', { body: { email, password }, ip });
+  api.request('POST', '/auth/sign-in', { body: { login: email, password }, ip });
 const refresh = (cookie?: string) => api.request('POST', '/auth/refresh', { refresh: cookie });
 const disable = () => api.query('UPDATE users SET is_active = false');
 

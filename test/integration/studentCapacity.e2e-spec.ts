@@ -27,6 +27,8 @@ const subscription = async () =>
 const usage = async () => (await subscription()).students;
 const newStudent = (email: string) => ({ name: 'João', email });
 const limitReached = { status: 409, errorCode: 'student_limit_reached' };
+/** What the student is told at activation: nothing about seats. */
+const unavailable = { status: 403, errorCode: 'access_unavailable' };
 
 describe('plan and seats', () => {
   it('starts in trial on the basic plan', async () => {
@@ -62,7 +64,7 @@ describe('plan and seats', () => {
     await students.activate.execute(org, first.id);
     await expect(
       students.activate.execute(org, second.id),
-    ).rejects.toMatchObject(limitReached);
+    ).rejects.toMatchObject(unavailable);
     await expect(
       students.register.execute(org, newStudent('c@example.com')),
     ).rejects.toMatchObject(limitReached);
@@ -76,7 +78,7 @@ describe('plan and seats', () => {
 
     await students.activate.execute(org, last);
     await expect(students.activate.execute(org, extra)).rejects.toMatchObject(
-      limitReached,
+      unavailable,
     );
     expect(await usage()).toEqual({ active: 30, limit: 30, available: 0 });
   });
@@ -101,7 +103,7 @@ describe('plan and seats', () => {
     await students.suspend.execute(org, active[0]);
     await students.suspend.execute(org, active[1]);
     await expect(students.activate.execute(org, pending)).rejects.toMatchObject(
-      limitReached,
+      unavailable,
     );
     await expect(
       students.reactivate.execute(org, active[0]),
@@ -135,7 +137,10 @@ describe('simultaneous operations', () => {
       expect(winners(results)).toBe(1);
       for (const result of results) {
         if (result.status === 'rejected')
-          expect(result.reason).toMatchObject(limitReached);
+          expect([
+            limitReached.errorCode,
+            unavailable.errorCode,
+          ]).toContain((result.reason as { errorCode: string }).errorCode);
       }
       expect(await usage()).toMatchObject({ active: 10 });
     }
@@ -235,7 +240,7 @@ describe('isolation', () => {
       unknown,
     );
     await expect(students.activate.execute(org, pending)).rejects.toMatchObject(
-      unknown,
+      { errorCode: 'link_invalid' },
     );
     await expect(
       students.reactivate.execute(org, suspended),
@@ -259,7 +264,7 @@ describe('isolation', () => {
         other.organizationId,
         newStudent('joao@example.com'),
       ),
-    ).resolves.toMatchObject({ status: 'PENDING' });
+    ).resolves.toMatchObject({ inviteSent: true });
   });
 
   it('answers only about the organization of the session', async () => {

@@ -3,6 +3,7 @@ import {
   index,
   pgEnum,
   pgTable,
+  text,
   timestamp,
   uniqueIndex,
   uuid,
@@ -43,6 +44,11 @@ export const students = pgTable(
     status: studentStatusEnum('status')
       .notNull()
       .default(StudentStatus.PENDING),
+    /** `null` until the student activates the account with an invite. */
+    password: varchar('password', { length: 255 }),
+    /** Private note of the personal. Never returned to the student. */
+    notes: text('notes'),
+    activatedAt: timestamp('activated_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -54,6 +60,10 @@ export const students = pgTable(
     uniqueIndex('students_organization_email_idx').on(
       t.organizationId,
       t.email,
+    ),
+    uniqueIndex('students_organization_phone_idx').on(
+      t.organizationId,
+      t.phoneNumber,
     ),
     index('students_organization_status_idx').on(t.organizationId, t.status),
   ],

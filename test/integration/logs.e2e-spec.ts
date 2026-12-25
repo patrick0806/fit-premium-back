@@ -1,10 +1,20 @@
 import { Logger, type LoggerService } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createTestApp, PASSWORD, type TestApp } from './support/app';
+import {
+  accept,
+  createCoach,
+  invite,
+  studentSignIn,
+} from './support/studentFlow';
 
 const lines: string[] = [];
 const record = (...parts: unknown[]) => {
-  lines.push(parts.map((p) => (p instanceof Error ? p.stack : JSON.stringify(p))).join(' '));
+  lines.push(
+    parts
+      .map((p) => (p instanceof Error ? p.stack : JSON.stringify(p)))
+      .join(' '),
+  );
 };
 const capture: LoggerService = {
   log: record,
@@ -32,20 +42,33 @@ afterAll(async () => {
 describe('logs of authentication', () => {
   it('never contain password, token or single-use link', async () => {
     const newPassword = 'another-password-456';
-    const post = (path: string, body: object) => api.request('POST', path, { body });
+    const post = (path: string, body: object) =>
+      api.request('POST', path, { body });
 
     const owner = await api.createOwner({}, false);
     await post('/auth/sign-up', api.signUpBody()); // duplicate
     await post('/auth/sign-up', api.signUpBody({ password: 'short7!' })); // invalid
-    const signedIn = await post('/auth/sign-in', { email: owner.email, password: PASSWORD });
-    await post('/auth/sign-in', { email: owner.email, password: 'wrong-secret-789' });
+    const signedIn = await post('/auth/sign-in', {
+      login: owner.email,
+      password: PASSWORD,
+    });
+    await post('/auth/sign-in', {
+      login: owner.email,
+      password: 'wrong-secret-789',
+    });
     const verifyToken = await api.linkToken(owner.email, '/verificar-email');
     await post('/auth/mail/verify', { token: verifyToken });
     await post('/auth/mail/verify', { token: verifyToken }); // spent
     await post('/auth/password/forgot', { email: owner.email });
     const resetToken = await api.linkToken(owner.email, '/redefinir-senha');
-    await post('/auth/password/reset', { token: resetToken, password: newPassword });
-    await post('/auth/password/reset', { token: resetToken, password: newPassword }); // spent
+    await post('/auth/password/reset', {
+      token: resetToken,
+      password: newPassword,
+    });
+    await post('/auth/password/reset', {
+      token: resetToken,
+      password: newPassword,
+    }); // spent
 
     const output = lines.join('\n');
     // Proves the capture works: requests and errors were recorded.
@@ -65,6 +88,64 @@ describe('logs of authentication', () => {
       '?token=',
       '$argon2',
       '$scrypt',
+    ]) {
+      expect(output).not.toContain(secret);
+    }
+  });
+});
+
+describe('logs of students', () => {
+  it('never contain password, link, contact or note', async () => {
+    await api.reset();
+    lines.length = 0;
+    const coach = await createCoach(api);
+    const { id, token } = await invite(api, coach, 'segredo@aluno.test', {
+      name: 'Zuleica Sigilosa',
+      phoneNumber: '11912345678',
+    });
+    const call = (
+      method: 'GET' | 'POST' | 'PUT',
+      path: string,
+      body?: object,
+    ) => api.request(method, path, { token: coach.token, body });
+
+    await call('GET', '/organization/students?search=segredo%40aluno.test');
+    await call('GET', '/organization/students?search=Zuleica&status=NOPE');
+    await call('PUT', `/organization/students/${id}/notes`, {
+      notes: 'hernia-de-disco',
+    });
+    const whatsapp = await call(
+      'POST',
+      `/organization/students/${id}/invite/whatsapp`,
+    );
+    await call('POST', `/organization/students/${id}/invite`);
+    const student = await accept(api, coach, token, 'senha-do-aluno-1');
+    await accept(api, coach, token, 'curta7!');
+    await studentSignIn(api, coach, 'segredo@aluno.test', 'errada-do-aluno-2');
+    await api.request('POST', '/student-auth/password/forgot', {
+      body: { accessCode: coach.code, email: 'segredo@aluno.test' },
+    });
+    const resetToken = await api.linkToken(
+      'segredo@aluno.test',
+      '/redefinir-senha',
+    );
+
+    const output = lines.join('\n');
+    expect(output).toContain('/api/v1/student-auth/sign-in');
+    for (const secret of [
+      'segredo',
+      'Zuleica',
+      '11912345678',
+      'hernia-de-disco',
+      'senha-do-aluno-1',
+      'curta7!',
+      'errada-do-aluno-2',
+      token,
+      resetToken,
+      new URL(whatsapp.body.message.split(' ').pop()).searchParams.get('token'),
+      student.body.accessToken,
+      student.studentRefresh,
+      '?token=',
     ]) {
       expect(output).not.toContain(secret);
     }

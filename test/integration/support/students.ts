@@ -3,15 +3,44 @@ import { ActivateStudentService } from '../../../src/modules/students/contexts/a
 import { ReactivateStudentService } from '../../../src/modules/students/contexts/reactivate/reactivate.service';
 import { RegisterStudentService } from '../../../src/modules/students/contexts/register/register.service';
 import { SuspendStudentService } from '../../../src/modules/students/contexts/suspend/suspend.service';
-import type { TestApp } from './app';
+import { StudentLinkPurpose } from '../../../src/config/database/schema';
+import { StudentLinksRepository } from '../../../src/shared/repository';
+import { PASSWORD, type TestApp } from './app';
 
-/** The seat operations have no route yet: called as the application resolves them. */
+/** Activates through a fresh invite, as the public route does. */
+function activator(api: TestApp) {
+  const service = api.app.get(ActivateStudentService, { strict: false });
+  const links = api.app.get(StudentLinksRepository, { strict: false });
+  return async (organizationId: string, studentId: string) => {
+    const [row] = await api.query<{ email: string; code: string }>(
+      `SELECT s.email, o.student_access_code AS code
+         FROM students s, organizations o
+        WHERE s.id = $1 AND o.id = $2`,
+      [studentId, organizationId],
+    );
+    const now = new Date();
+    const token = await links.issue({
+      studentId,
+      purpose: StudentLinkPurpose.INVITE_EMAIL,
+      email: row.email,
+      createdAt: now,
+      expiresAt: new Date(now.getTime() + 60_000),
+    });
+    return service.execute({
+      accessCode: row.code,
+      token: token!,
+      password: PASSWORD,
+    });
+  };
+}
+
+/** The seat operations, called as the application resolves them. */
 export function studentOperations(api: TestApp) {
   const get = <T>(service: new (...args: never[]) => T) =>
     api.app.get(service, { strict: false });
   return {
     register: get(RegisterStudentService),
-    activate: get(ActivateStudentService),
+    activate: { execute: activator(api) },
     suspend: get(SuspendStudentService),
     reactivate: get(ReactivateStudentService),
     changePlan: get(ChangePlanService),

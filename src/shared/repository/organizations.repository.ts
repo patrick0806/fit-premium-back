@@ -15,4 +15,12 @@ export class OrganizationsRepository {
       .where(eq(organizations.id, organizationId));
     return organization ?? null;
   }
+
+  async findByStudentAccessCode(code: string): Promise<Organization | null> {
+    const [organization] = await this.db
+      .select()
+      .from(organizations)
+      .where(eq(organizations.studentAccessCode, code));
+    return organization ?? null;
+  }
 }

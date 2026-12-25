@@ -6,6 +6,7 @@ import {
 } from '@nestjs/authentication';
 import type { AuthUser } from '@shared/interfaces/authUser.interface';
 import { UsersRepository } from '@shared/repository';
+import { studentIdOf } from '@shared/students/subject';
 
 /**
  * Bearer access tokens. The user is loaded on every request, so a deactivated
@@ -23,7 +24,8 @@ export class JwtAuthProvider extends JwtBearerProvider<AuthUser> {
   }
 
   protected async validate(claims: JwtClaims): Promise<AuthUser | null> {
-    if (!claims.sub) {
+    // A student subject is not an account id.
+    if (!claims.sub || studentIdOf(claims.sub) !== null) {
       return null;
     }
     const user = await this.usersRepository.findById(claims.sub);

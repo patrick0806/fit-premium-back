@@ -10,6 +10,7 @@ import type { FastifyRequest, FastifyReply } from 'fastify';
 
 import { HEADERS } from '@shared/constants';
 import { getHeader } from '@shared/utils';
+import { pathOf } from '@shared/utils/pathOf.util';
 
 import { Exception } from './exception';
 
@@ -30,7 +31,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const exceptionResponse = new Exception(
       statusCode,
       exception.error,
-      request.url,
+      pathOf(request.url),
       transactionId,
       exception.message,
     );
@@ -56,7 +57,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       level: statusCode === HttpStatus.INTERNAL_SERVER_ERROR ? 'error' : 'warn',
       timestamp: new Date().toISOString(),
       method: request.method,
-      path: request.url,
+      path: pathOf(request.url),
       statusCode,
       transactionId,
     });

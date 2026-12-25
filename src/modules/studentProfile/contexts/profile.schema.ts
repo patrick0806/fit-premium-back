@@ -1,0 +1,24 @@
+import { z } from 'zod';
+import { studentNameSchema } from '@modules/students/contexts/register/register.schema';
+import { emailSchema } from '@shared/validation/email.schema';
+import { phoneSchema } from '@shared/validation/professional.schema';
+
+export const studentProfileResponse = z.object({
+  name: z.string(),
+  email: z.email(),
+  phoneNumber: z.string().nullable().describe('Digits only.'),
+  accessCode: z
+    .string()
+    .describe('Of the organization of the session: compare with the address.'),
+});
+export type StudentProfileDto = z.infer<typeof studentProfileResponse>;
+
+export const updateProfileSchema = z.object({ name: studentNameSchema });
+export type UpdateProfileDto = z.infer<typeof updateProfileSchema>;
+
+export const studentContactSchema = z.object({
+  email: emailSchema,
+  phoneNumber: phoneSchema.nullable().describe('`null` removes it.'),
+  currentPassword: z.string().max(4096),
+});
+export type StudentContactDto = z.infer<typeof studentContactSchema>;

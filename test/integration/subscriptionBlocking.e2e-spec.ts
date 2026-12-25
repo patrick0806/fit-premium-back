@@ -72,7 +72,7 @@ describe('blocking turned on', () => {
     expect(current.body).toMatchObject({ blocked: true, status: 'EXPIRED' });
     expect((await api.request('GET', '/auth/me', { token })).status).toBe(200);
     const signIn = await api.request('POST', '/auth/sign-in', {
-      body: { email, password: PASSWORD },
+      body: { login: email, password: PASSWORD },
     });
     expect(signIn.status).toBeLessThan(300);
     expect(
@@ -113,7 +113,7 @@ describe('blocking turned on', () => {
 
     await expect(
       students.activate.execute(organizationId, pending),
-    ).rejects.toMatchObject(required);
+    ).rejects.toMatchObject({ status: 403, errorCode: 'access_unavailable' });
     await expect(
       students.reactivate.execute(organizationId, suspended),
     ).rejects.toMatchObject(required);

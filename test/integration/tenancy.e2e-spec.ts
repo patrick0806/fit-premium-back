@@ -18,8 +18,11 @@ describe('tenant isolation', () => {
   it('gives each owner only their own organization', async () => {
     const { a, b } = await twoOrganizations();
 
-    expect(a).toEqual({ id: expect.any(String), name: 'Ana Souza Personal', cnpj: '11222333000181' });
-    expect(b).toEqual({ id: expect.any(String), name: 'Bia Coach', cnpj: null });
+    const studentAccessAddress = expect.stringMatching(/\/aluno\/[0-9a-f]{12}$/);
+
+    expect(a).toEqual({ id: expect.any(String), name: 'Ana Souza Personal', cnpj: '11222333000181', studentAccessAddress });
+    expect(b).toEqual({ id: expect.any(String), name: 'Bia Coach', cnpj: null, studentAccessAddress });
+    expect(a.studentAccessAddress).not.toBe(b.studentAccessAddress);
     expect(a.id).not.toBe(b.id);
   });
 
@@ -52,7 +55,7 @@ describe('tenant isolation', () => {
       [ana.email],
     );
     const signedIn = await api.request('POST', '/auth/sign-in', {
-      body: { email: 'admin@example.com', password: PASSWORD },
+      body: { login: 'admin@example.com', password: PASSWORD },
     });
 
     const response = await api.request('GET', '/organization', { token: signedIn.body.accessToken });

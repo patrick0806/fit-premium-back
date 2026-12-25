@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+/** Digits only, without the country code of Brazil. */
+export const normalizePhone = (value: string) => {
+  const digits = value.replace(/\D/g, '');
+  return digits.length > 11 && digits.startsWith('55')
+    ? digits.slice(2)
+    : digits;
+};
+
+export const PHONE_PATTERN = /^[1-9]{2}(9\d{8}|[2-8]\d{7})$/;
+
 /** Brazilian phone, stored as area code and number: `11987654321`. */
 export const phoneSchema = z
   .string()
@@ -8,13 +18,8 @@ export const phoneSchema = z
     description: 'Phone with area code. Optional: omit when unknown.',
     example: '(11) 98765-4321',
   })
-  .transform((value) => {
-    const digits = value.replace(/\D/g, '');
-    return digits.length > 11 && digits.startsWith('55')
-      ? digits.slice(2)
-      : digits;
-  })
-  .pipe(z.string().regex(/^[1-9]{2}(9\d{8}|[2-8]\d{7})$/, 'Invalid phone number'));
+  .transform(normalizePhone)
+  .pipe(z.string().regex(PHONE_PATTERN, 'Invalid phone number'));
 
 /** Professional registration, stored without mask or prefix: `094821GSP`. */
 export const crefSchema = z
@@ -32,9 +37,7 @@ export const crefSchema = z
       .replace(/^CREF:?/, ''),
   )
   .pipe(
-    z
-      .string()
-      .regex(/^\d{6}[GP][A-Z]{2}$/, 'CREF must look like 000000-G/UF'),
+    z.string().regex(/^\d{6}[GP][A-Z]{2}$/, 'CREF must look like 000000-G/UF'),
   );
 
 /** Company registration, stored without punctuation. */

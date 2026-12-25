@@ -1,0 +1,57 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  AuthenticationRegistry,
+  JwtBearerProvider,
+  type JwtClaims,
+} from '@nestjs/authentication';
+import { StudentStatus } from '@config/database/schema';
+import { StudentsRepository } from '@shared/repository/students.repository';
+import { studentIdOf } from './subject';
+import { STUDENT_AUDIENCE, TOKEN_ISSUER } from './studentToken';
+
+/** Who is signed in on a student route. */
+export interface StudentPrincipal {
+  kind: 'student';
+  id: string;
+  organizationId: string;
+}
+
+/**
+ * Loads the student on every request, so a suspension or a deletion takes
+ * effect before the access token expires.
+ */
+@Injectable()
+export class StudentAuthProvider extends JwtBearerProvider<StudentPrincipal> {
+  constructor(
+    private readonly studentsRepository: StudentsRepository,
+    registry: AuthenticationRegistry,
+    config: ConfigService,
+  ) {
+    super({
+      key: config.getOrThrow<string>('JWT_SECRET'),
+      issuer: TOKEN_ISSUER,
+      audience: STUDENT_AUDIENCE,
+    });
+    // After the owner provider: only student routes ask for this one.
+    registry.registerProvider(this, { order: 1 });
+  }
+
+  protected async validate(
+    claims: JwtClaims,
+  ): Promise<StudentPrincipal | null> {
+    const studentId = studentIdOf(claims.sub);
+    if (!studentId) {
+      return null;
+    }
+    const student = await this.studentsRepository.findForSession(studentId);
+    if (student?.status !== StudentStatus.ACTIVE) {
+      return null;
+    }
+    return {
+      kind: 'student',
+      id: student.id,
+      organizationId: student.organizationId,
+    };
+  }
+}

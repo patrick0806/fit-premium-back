@@ -1,39 +1,85 @@
 import { Injectable } from '@nestjs/common';
-import { StudentStatus } from '@config/database/schema';
-import { StudentsRepository } from '@shared/repository';
+import { PasswordHasher } from '@nestjs/authentication';
 import {
-  studentLimitReached,
-  studentNotFound,
-  studentStatusConflict,
-} from '@shared/subscriptions/errors';
+  StudentLinkPurpose,
+  StudentStatus,
+  type Student,
+} from '@config/database/schema';
+import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
+import { StudentAccessService } from '@shared/students/studentAccess.service';
+import { accessUnavailable, linkInvalid } from '@shared/subscriptions/errors';
 import { hasFreeSeat } from '@shared/subscriptions/seats';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 
-/** Pending to active, with a seat free at this moment. Called by the invite
- * acceptance, a public route: the access policy is checked here. */
+export interface Activation {
+  accessCode: string;
+  token: string;
+  password: string;
+}
+
+const INVITES = [
+  StudentLinkPurpose.INVITE_EMAIL,
+  StudentLinkPurpose.INVITE_WHATSAPP,
+];
+
+/**
+ * Pending to active: a valid invite, a password and a free seat at this moment.
+ * Public route, so the access policy is checked here. A refusal for the seat or
+ * the subscription keeps the link.
+ */
 @Injectable()
 export class ActivateStudentService {
   constructor(
+    private readonly studentAccess: StudentAccessService,
+    private readonly studentLinksRepository: StudentLinksRepository,
     private readonly studentsRepository: StudentsRepository,
+    private readonly passwordHasher: PasswordHasher,
     private readonly access: SubscriptionAccessService,
   ) {}
 
-  execute(organizationId: string, studentId: string) {
+  async execute(
+    { accessCode, token, password }: Activation,
+    now: Date = new Date(),
+  ): Promise<Student> {
+    const organization = await this.studentAccess.find(accessCode);
+    const link = await this.studentLinksRepository.findByToken(token);
+    if (
+      !organization ||
+      !link ||
+      !INVITES.includes(link.purpose) ||
+      link.expiresAt <= now
+    ) {
+      throw linkInvalid();
+    }
+    const invited = (student: Student | null) =>
+      student?.status === StudentStatus.PENDING && student.email === link.email;
+    // Of another organization, the student is not found here.
+    const student = await this.studentsRepository.findById(
+      organization.id,
+      link.studentId,
+    );
+    if (!invited(student)) {
+      throw linkInvalid();
+    }
+    // Hashed before the lock, which every seat of the organization waits for.
+    const hash = await this.passwordHasher.hash(password);
     return this.studentsRepository.withSeatLock(
-      organizationId,
+      organization.id,
       async (seats) => {
-        const student = await seats.findStudent(studentId);
-        if (!student) {
-          throw studentNotFound();
+        if (!invited(await seats.findStudent(student.id))) {
+          throw linkInvalid();
         }
-        if (student.status !== StudentStatus.PENDING) {
-          throw studentStatusConflict();
+        if (
+          this.access.isBlocked(seats.subscription, now) ||
+          !hasFreeSeat(seats.subscription.plan, seats.activeStudents)
+        ) {
+          throw accessUnavailable();
         }
-        this.access.assertAllowed(seats.subscription);
-        if (!hasFreeSeat(seats.subscription.plan, seats.activeStudents)) {
-          throw studentLimitReached();
+        if (!(await seats.consumeLink(token))) {
+          throw linkInvalid();
         }
-        return seats.activate(studentId);
+        await seats.removeInvites(student.id);
+        return seats.activate(student.id, hash);
       },
     );
   }

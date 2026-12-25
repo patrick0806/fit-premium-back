@@ -10,6 +10,7 @@ import { map, Observable } from 'rxjs';
 
 import { HEADERS } from '@shared/constants';
 import { getHeader } from '@shared/utils';
+import { pathOf } from '@shared/utils/pathOf.util';
 
 @Injectable()
 export class LogResponseInterceptor implements NestInterceptor {
@@ -29,7 +30,7 @@ export class LogResponseInterceptor implements NestInterceptor {
             level: 'info',
             timestamp: new Date().toISOString(),
             transactionId: getHeader(request.headers, HEADERS.TRANSACTION_ID),
-            path: request.url,
+            path: pathOf(request.url),
             method: request.method,
             statusCode: 200,
             //...params,

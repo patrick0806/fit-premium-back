@@ -3,12 +3,10 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { LEGAL_VERSIONS, TRIAL_DURATION_MS } from '@shared/constants';
 import { LegalDocument } from '@config/database/schema';
 import { AccountsRepository, UsersRepository } from '@shared/repository';
+import { emailTaken, phoneTaken } from '@shared/validation/accountErrors';
 import type { SignUpDto } from './signUp.schema';
 
 export type SignUpInput = Omit<SignUpDto, 'termsAccepted' | 'privacyAcknowledged'>;
-
-const emailTaken = () =>
-  new ConflictException('Email already registered', { errorCode: 'email_taken' });
 
 @Injectable()
 export class SignUpService {
@@ -34,6 +32,13 @@ export class SignUpService {
       throw emailTaken();
     }
 
+    if (
+      input.phoneNumber &&
+      (await this.usersRepository.findByPhone(input.phoneNumber))
+    ) {
+      throw phoneTaken();
+    }
+
     const account = await this.accountsRepository.create({
       name: input.name,
       email: input.email,
@@ -50,8 +55,11 @@ export class SignUpService {
       trialEndsAt: new Date(now.getTime() + TRIAL_DURATION_MS),
     });
 
-    if (!account) {
+    if (account === 'email') {
       throw emailTaken();
+    }
+    if (account === 'phone') {
+      throw phoneTaken();
     }
     return account;
   }

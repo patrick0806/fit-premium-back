@@ -51,6 +51,8 @@ export const users = pgTable(
   (t) => [
     index('email_idx').on(t.email),
     index('role_idx').on(t.role),
+    /** Signs in by phone too. Accounts without one (`NULL`) do not collide. */
+    uniqueIndex('users_phone_number_idx').on(t.phoneNumber),
     /** One account per organization in the MVP. Admins have none (`NULL`). */
     uniqueIndex('users_organization_idx').on(t.organizationId),
     check(
