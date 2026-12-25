@@ -20,6 +20,8 @@ import { SignoutController } from './contexts/signout/signout.controller';
 import { RefreshController } from './contexts/refresh/refresh.controller';
 import { RefreshService } from './contexts/refresh/refresh.service';
 import { AdminPolicy } from '@shared/polices';
+import { MeController } from './contexts/me/me.controller';
+import { MeService } from './contexts/me/me.service';
 import { MfaVerificationController } from './contexts/valide-mfa/mfa-verification.controller';
 import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
 
@@ -35,7 +37,8 @@ import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
         PasswordResetController,
         SignoutController,
         AdminMfaController,
-        MfaVerificationController
+        MfaVerificationController,
+        MeController,
     ],
     providers: [
         UsersRepository,
@@ -49,6 +52,7 @@ import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
         SignUpService,
         RefreshService,
         AdminPolicy,
+        MeService,
     ],
 })
 export class AuthModule { }

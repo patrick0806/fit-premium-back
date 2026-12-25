@@ -30,9 +30,18 @@ describe('signUpSchema', () => {
       }),
     ).toMatchObject({
       phoneNumber: '11987654321',
-      cref: '094821-G/SP',
+      cref: '094821GSP',
       cnpj: '11222333000181',
     });
+  });
+
+  it('keeps values already sent without mask', () => {
+    const stored = {
+      phoneNumber: '11987654321',
+      cref: '094821GSP',
+      cnpj: '11222333000181',
+    };
+    expect(signUpSchema.parse({ ...input, ...stored })).toMatchObject(stored);
   });
 
   it('keeps area code 55 of a number without country code', () => {
@@ -42,7 +51,10 @@ describe('signUpSchema', () => {
   });
 
   it('accepts the alphanumeric CNPJ', () => {
-    expect(accepts({ cnpj: '12.ABC.345/01DE-35' })).toBe(true);
+    expect(
+      signUpSchema.parse({ ...input, cnpj: '12.abc.345/01de-35' }).cnpj,
+    ).toBe('12ABC34501DE35');
+    expect(accepts({ cnpj: '12ABC34501DE35' })).toBe(true);
   });
 
   it('reports a malformed CNPJ once', () => {

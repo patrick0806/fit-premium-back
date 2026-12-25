@@ -34,6 +34,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
       transactionId,
       exception.message,
     );
+    // Stable identifier for clients, such as `email_unverified`.
+    if (exception.errorCode) {
+      exceptionResponse.code = String(exception.errorCode);
+    }
 
     this.logger.error({
       category:

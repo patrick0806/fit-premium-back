@@ -1,0 +1,124 @@
+import { LEGAL_VERSIONS } from '@shared/constants';
+import { MailTransport, InMemoryMailTransport } from '@nestjs/mail';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { Test } from '@nestjs/testing';
+import pg from 'pg';
+import { expect, vi } from 'vitest';
+import { AppModule } from '../../../src/app.module';
+import { configureApp, createHttpAdapter } from '../../../src/config/app/configureApp';
+import { REFRESH_COOKIE_NAME } from '../../../src/shared/utils/refreshCookie.util';
+import { assertTestDatabase } from './testDatabase';
+
+export const PASSWORD = 'senha-forte-123';
+
+export interface RequestOptions {
+  body?: object;
+  token?: string;
+  refresh?: string;
+  headers?: Record<string, string>;
+  ip?: string;
+}
+
+let lastIp = 0;
+/** A new origin per request, so rate limits only apply where a test fixes the IP. */
+const nextIp = () => `10.${(++lastIp >> 16) & 255}.${(lastIp >> 8) & 255}.${lastIp & 255}`;
+
+export async function createTestApp() {
+  assertTestDatabase(process.env.DATABASE_NAME);
+  const mailbox = new InMemoryMailTransport();
+  const module = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(MailTransport)
+    .useValue(mailbox)
+    .compile();
+  const app = module.createNestApplication<NestFastifyApplication>(createHttpAdapter(), {
+    rawBody: true,
+  });
+  await configureApp(app);
+  await app.init();
+  await app.getHttpAdapter().getInstance().ready();
+
+  const pool = new pg.Pool({
+    host: process.env.DATABASE_HOST,
+    port: Number(process.env.DATABASE_PORT ?? 5432),
+    user: process.env.DATABASE_USER,
+    password: process.env.DATABASE_PASSWORD,
+    database: process.env.DATABASE_NAME,
+  });
+
+  async function request(method: 'GET' | 'POST', path: string, options: RequestOptions = {}) {
+    const response = await app.getHttpAdapter().getInstance().inject({
+      method,
+      url: `/api/v1${path}`,
+      remoteAddress: options.ip ?? nextIp(),
+      payload: options.body,
+      headers: {
+        origin: process.env.CORS_ORIGIN!,
+        ...(options.token && { authorization: `Bearer ${options.token}` }),
+        ...(options.refresh && { cookie: `${REFRESH_COOKIE_NAME}=${options.refresh}` }),
+        ...options.headers,
+      },
+    });
+    return {
+      status: response.statusCode,
+      body: response.body ? JSON.parse(response.body) : undefined,
+      refresh: response.cookies.find((cookie) => cookie.name === REFRESH_COOKIE_NAME)?.value,
+    };
+  }
+
+  /** Mail can be sent after the response, as in the password reset. */
+  async function linkToken(email: string, path: string): Promise<string> {
+    const mail = await vi.waitFor(() => {
+      const found = mailbox.filter({ to: email }).filter((m) => m.links.some((l) => l.includes(path)));
+      expect(found.length).toBeGreaterThan(0);
+      return found.at(-1)!;
+    });
+    return mail.link(path).searchParams.get('token')!;
+  }
+
+  const signUpBody = (extra: object = {}) => ({
+    name: 'Ana Souza',
+    organizationName: 'Ana Souza Personal',
+    email: 'ana@example.com',
+    password: PASSWORD,
+    termsAccepted: true,
+    termsVersion: LEGAL_VERSIONS.TERMS,
+    privacyAcknowledged: true,
+    privacyVersion: LEGAL_VERSIONS.PRIVACY_POLICY,
+    ...extra,
+  });
+
+  /** Signs up an owner, verified unless told otherwise. */
+  async function createOwner(extra: { email?: string; [field: string]: unknown } = {}, verified = true) {
+    const body = signUpBody(extra);
+    const response = await request('POST', '/auth/sign-up', { body });
+    expect(response.status).toBe(201);
+    if (verified) {
+      const token = await linkToken(body.email, '/verificar-email');
+      await request('POST', '/auth/mail/verify', { body: { token } });
+    }
+    return {
+      email: body.email,
+      token: response.body.accessToken as string,
+      refresh: response.refresh!,
+    };
+  }
+
+  const query = async <T extends pg.QueryResultRow>(text: string, values: unknown[] = []) =>
+    (await pool.query<T>(text, values)).rows;
+
+  async function reset() {
+    await pool.query(
+      'TRUNCATE organizations, users, subscriptions, legal_acceptances, auth_refresh_tokens, auth_refresh_token_families, auth_email_tokens CASCADE',
+    );
+    mailbox.clear();
+  }
+
+  async function close() {
+    await app.close();
+    await pool.end();
+  }
+
+  return { app, mailbox, request, linkToken, signUpBody, createOwner, query, reset, close };
+}
+
+export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

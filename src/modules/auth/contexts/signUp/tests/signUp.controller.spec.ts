@@ -45,7 +45,7 @@ describe('SignUpController', () => {
     const { controller, reply, signUpService } = build(async () => undefined);
     const professional = {
       phoneNumber: '11987654321',
-      cref: '094821-G/SP',
+      cref: '094821GSP',
       cnpj: '11222333000181',
     };
 

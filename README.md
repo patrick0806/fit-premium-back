@@ -77,6 +77,22 @@ A API fica em `http://localhost:3005`; rotas versionadas usam `/api/v1` (por exe
 
 `pnpm run db:migrate` e `pnpm run db:migrate:runtime` executam `scripts/migrate.mjs` sobre `src/config/database/migrations`. O comando é idempotente: executá-lo novamente não reaplica migrations já registradas. No container, a mesma rotina usa `/app/migrations`, copiada durante o build. O container não migra no `CMD`; execute `node scripts/migrate.mjs` como etapa de pré-deploy antes de iniciar réplicas.
 
+## Testes de integração
+
+`pnpm run test:e2e` usa um PostgreSQL real, em um banco exclusivo cujo nome termina em `_test`. O banco é apagado entre os testes, e a suíte se recusa a rodar em qualquer outro nome.
+
+1. Tenha o PostgreSQL local rodando, com o `.env` apontando para ele (host, porta, usuário e senha).
+2. Crie o banco uma única vez:
+
+   ```bash
+   psql -h localhost -U <usuario> -d postgres -c "create database premiumfit_test"
+   ```
+
+   Se o PostgreSQL estiver em um container: `docker exec <container> psql -U <usuario> -d postgres -c "create database premiumfit_test"`.
+3. Rode `pnpm run test:e2e`. As migrations são aplicadas automaticamente, os e-mails ficam em memória e nada é enviado.
+
+Para usar outro banco, defina `TEST_DATABASE_NAME` (também terminado em `_test`).
+
 ### GitHub Actions
 
 Every pull request targeting `master` runs the `Unit tests` check. Integration tests are intentionally not part of this required check because they need external infrastructure and credentials.

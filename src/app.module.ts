@@ -21,6 +21,7 @@ import { IdempotencyModule } from '@nestjs/idempotency';
 import { HealthModule } from '@modules/health/health.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from '@modules/auth/auth.module';
+import { OrganizationsModule } from '@modules/organizations/organizations.module';
 import { StorageModule } from '@nestjs/storage';
 import { createStorageDisk } from '@config/storage/storageDisk.factory';
 // The project has its own `ScheduleModule`.
@@ -99,7 +100,11 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
     AuthorizationModule.forRoot(),
     HealthModule,
     AuthModule,
-    RouterModule.register([{ path: 'auth', module: AuthModule }]),
+    OrganizationsModule,
+    RouterModule.register([
+      { path: 'auth', module: AuthModule },
+      { path: 'organization', module: OrganizationsModule },
+    ]),
   ],
   controllers: [],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

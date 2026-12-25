@@ -14,6 +14,7 @@ import {
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { API_TAGS } from '@shared/constants';
 import { minutes, Throttle } from '@nestjs/throttler';
+import { resetWithoutVerifyingEmail } from '@shared/providers/passwordResetScope';
 
 @ApiTags(API_TAGS.AUTH)
 @Public()
@@ -30,7 +31,9 @@ export class PasswordResetController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 3, ttl: minutes(15) } })
   async reset(@Body({ schema: resetPasswordSchema }) body: ResetPasswordDto) {
-    const result = await this.passwordResetService.reset(body.token, body.password);
+    const result = await resetWithoutVerifyingEmail(() =>
+      this.passwordResetService.reset(body.token, body.password),
+    );
     if (!result) {
       throw new BadRequestException('Invalid or expired link');
     }

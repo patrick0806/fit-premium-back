@@ -16,24 +16,25 @@ export const phoneSchema = z
   })
   .pipe(z.string().regex(/^[1-9]{2}(9\d{8}|[2-8]\d{7})$/, 'Invalid phone number'));
 
-/** Professional registration, stored without the prefix: `094821-G/SP`. */
+/** Professional registration, stored without mask or prefix: `094821GSP`. */
 export const crefSchema = z
   .string()
   .max(30)
   .meta({
-    description: 'CREF as 000000-G/UF. Optional: omit when unknown.',
-    example: '094821-G/SP',
+    description:
+      'CREF: six digits, category and state, with or without mask. Optional: omit when unknown.',
+    example: '094821GSP',
   })
   .transform((value) =>
     value
       .toUpperCase()
-      .replace(/\s/g, '')
-      .replace(/^CREF/, ''),
+      .replace(/[\s./-]/g, '')
+      .replace(/^CREF:?/, ''),
   )
   .pipe(
     z
       .string()
-      .regex(/^\d{6}-[GP]\/[A-Z]{2}$/, 'CREF must look like 000000-G/UF'),
+      .regex(/^\d{6}[GP][A-Z]{2}$/, 'CREF must look like 000000-G/UF'),
   );
 
 /** Company registration, stored without punctuation. */

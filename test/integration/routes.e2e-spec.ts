@@ -1,0 +1,73 @@
+import { AUTHENTICATION_PUBLIC } from '../../node_modules/@nestjs/authentication/dist/authentication.constants.js';
+import { RequestMethod } from '@nestjs/common';
+import { MODULE_PATH, PATH_METADATA, METHOD_METADATA } from '@nestjs/common/internal';
+import { ModulesContainer, MetadataScanner } from '@nestjs/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ORGANIZATION_ROUTE_KEY } from '../../src/shared/decorators/organizationRoute.decorator';
+import { createTestApp, type TestApp } from './support/app';
+
+/**
+ * Signed-in routes that do not touch data of an organization. Adding a route
+ * here is a security decision: anything else must be `@Public()` or use
+ * `@OrganizationRoute()`.
+ */
+const ACCOUNT_AND_ADMIN_ROUTES = [
+  'GET auth/me',
+  'POST auth/mail/verification',
+  'POST auth/admin/mfa/enroll',
+];
+const CAN_ANYONE = 'authorization:can-anyone';
+
+let api: TestApp;
+beforeAll(async () => (api = await createTestApp()));
+afterAll(() => api.close());
+
+function listRoutes() {
+  const modules = api.app.get(ModulesContainer, { strict: false });
+  const scanner = new MetadataScanner();
+  return [...modules.values()].flatMap((module) =>
+    [...module.controllers.values()].flatMap(({ metatype }) => {
+      const prototype = metatype!.prototype;
+      const prefix = Reflect.getMetadata(MODULE_PATH + modules.applicationId, module.metatype) ?? '';
+      return scanner.getAllMethodNames(prototype).flatMap((name) => {
+        const handler = prototype[name];
+        const method = Reflect.getMetadata(METHOD_METADATA, handler);
+        if (method === undefined) return [];
+        const path = [prefix, Reflect.getMetadata(PATH_METADATA, metatype!), Reflect.getMetadata(PATH_METADATA, handler)]
+          .join('/')
+          .split('/')
+          .filter(Boolean)
+          .join('/');
+        const read = (key: string | symbol) =>
+          Reflect.getMetadata(key, handler) ?? Reflect.getMetadata(key, metatype!);
+        return [
+          {
+            route: `${RequestMethod[method]} ${path}`,
+            isPublic: read(AUTHENTICATION_PUBLIC) === true,
+            isTenant: read(ORGANIZATION_ROUTE_KEY) === true,
+            // On a handler it would lift a tenant policy declared on the class.
+            liftsPolicy: Reflect.getMetadata(CAN_ANYONE, handler) === true,
+          },
+        ];
+      });
+    }),
+  );
+}
+
+describe('route inventory', () => {
+  it('finds the routes of the application', () => {
+    const routes = listRoutes().map((r) => r.route);
+
+    expect(routes).toEqual(expect.arrayContaining(['GET organization', 'GET auth/me']));
+  });
+
+  it('declares every route as public, tenant or listed account route', () => {
+    const undeclared = listRoutes()
+      .filter((r) => !r.isPublic)
+      .filter((r) => !(r.isTenant && !r.liftsPolicy))
+      .map((r) => r.route)
+      .filter((route) => !ACCOUNT_AND_ADMIN_ROUTES.includes(route));
+
+    expect(undeclared).toEqual([]);
+  });
+});

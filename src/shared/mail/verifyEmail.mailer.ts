@@ -5,6 +5,7 @@ import {
   type EmailVerificationLink,
 } from '@nestjs/authentication';
 import { Mailer, type Mailable } from '@nestjs/mail';
+import { isResettingPassword } from '@shared/providers/passwordResetScope';
 import { UsersRepository } from '@shared/repository';
 
 @Injectable()
@@ -35,6 +36,9 @@ export class EmailVerificationMailer extends EmailVerificationHandler {
 
   // Runs when the link is used. It verifies nothing if the address changed since.
   markVerified(userId: string, email: string) {
+    if (isResettingPassword()) {
+      return Promise.resolve(false);
+    }
     return this.usersRepository.markEmailVerified(userId, email);
   }
 }

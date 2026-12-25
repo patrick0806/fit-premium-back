@@ -7,6 +7,9 @@ import type { SignUpDto } from './signUp.schema';
 
 export type SignUpInput = Omit<SignUpDto, 'termsAccepted' | 'privacyAcknowledged'>;
 
+const emailTaken = () =>
+  new ConflictException('Email already registered', { errorCode: 'email_taken' });
+
 @Injectable()
 export class SignUpService {
   constructor(
@@ -23,11 +26,12 @@ export class SignUpService {
     ) {
       throw new ConflictException(
         'Legal documents were updated. Reload the page and accept them again.',
+        { errorCode: 'legal_outdated' },
       );
     }
 
     if (await this.usersRepository.findByEmail(input.email)) {
-      throw new ConflictException('Email already registered');
+      throw emailTaken();
     }
 
     const account = await this.accountsRepository.create({
@@ -47,7 +51,7 @@ export class SignUpService {
     });
 
     if (!account) {
-      throw new ConflictException('Email already registered');
+      throw emailTaken();
     }
     return account;
   }
