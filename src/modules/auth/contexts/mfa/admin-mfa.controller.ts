@@ -28,7 +28,7 @@ export class AdminMfaController {
   async enroll(@CurrentUser() user: AuthUser) {
     const enrollment = await this.mfaService.enroll(user.id, user.email);
     return {
-      issuer: 'BarberAgenda',
+      issuer: 'Premium Fit',
       account: user.email,
       secret: enrollment.secret,
       otpauthUri: enrollment.uri,

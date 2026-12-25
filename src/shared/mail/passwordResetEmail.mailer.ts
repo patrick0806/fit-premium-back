@@ -11,7 +11,7 @@ import { UsersRepository } from '@shared/repository';
 export class PasswordResetMail implements Mailable<PasswordResetLink> {
   render({ url }: PasswordResetLink) {
     return {
-      subject: 'Redefina sua senha da BarberAgenda',
+      subject: 'Redefina sua senha do Premium Fit',
       template: 'password-reset',
       context: { url },
     };

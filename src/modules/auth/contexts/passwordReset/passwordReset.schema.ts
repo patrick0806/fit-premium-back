@@ -1,7 +1,8 @@
 import z from 'zod';
+import { newPasswordSchema } from '@shared/validation/password.schema';
 
 export const resetPasswordSchema = z.object({
   token: z.string(),
-  password: z.string().min(12).max(128),
+  password: newPasswordSchema,
 });
 export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;

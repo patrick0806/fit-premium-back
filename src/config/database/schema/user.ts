@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   pgEnum,
   pgTable,
@@ -8,6 +9,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { organizations } from './organization';
 
 export enum UserRole {
   USER = 'USER',
@@ -25,10 +27,16 @@ export const users = pgTable(
     id: uuid('id')
       .primaryKey()
       .default(sql`gen_random_uuid()`),
+    /** Tenant of the account. Only platform admins have none. */
+    organizationId: uuid('organization_id').references(() => organizations.id, {
+      onDelete: 'cascade',
+    }),
     name: varchar('name', { length: 255 }).notNull(),
     email: varchar('email', { length: 255 }).notNull().unique(),
     emailVerified: boolean('email_verified').notNull().default(false),
     phoneNumber: varchar('phone_number', { length: 20 }),
+    /** Professional registration, such as `094821-G/SP`. */
+    cref: varchar('cref', { length: 11 }),
     password: varchar('password', { length: 255 }).notNull(),
     isActive: boolean('is_active').notNull().default(true),
     role: userRoleEnum('role').notNull().default(UserRole.USER),
@@ -39,7 +47,15 @@ export const users = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (t) => [index('email_idx').on(t.email), index('role_idx').on(t.role)],
+  (t) => [
+    index('email_idx').on(t.email),
+    index('role_idx').on(t.role),
+    index('users_organization_idx').on(t.organizationId),
+    check(
+      'users_organization_required',
+      sql`${t.role} = 'ADMIN' OR ${t.organizationId} IS NOT NULL`,
+    ),
+  ],
 );
 
 export type User = typeof users.$inferSelect;

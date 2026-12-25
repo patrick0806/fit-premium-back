@@ -7,7 +7,10 @@ const NOW = new Date('2026-12-23T12:00:00.000Z');
 
 const input = {
   name: 'Ana Souza',
-  barbershopName: 'Barbearia Ana',
+  organizationName: 'Ana Souza Personal',
+  phoneNumber: '11987654321',
+  cref: '094821-G/SP',
+  cnpj: '11222333000181',
   email: 'ana@example.com',
   password: 'senha-forte-123',
   termsVersion: LEGAL_VERSIONS.TERMS,
@@ -25,7 +28,7 @@ describe('SignUpService', () => {
     accountsRepository = {
       create: vi.fn().mockImplementation(async (data) => ({
         user: { id: 'user-1', email: data.email, name: data.name },
-        barbershop: { id: 'shop-1', name: data.barbershopName },
+        organization: { id: 'org-1', name: data.organizationName },
         subscription: { trialEndsAt: data.trialEndsAt },
       })),
     };
@@ -37,7 +40,7 @@ describe('SignUpService', () => {
     );
   });
 
-  it('creates the account with the legal records and a trial that ends exactly seven days later', async () => {
+  it('creates the account with the legal records and a trial that ends exactly fourteen days later', async () => {
     const account = await service.execute(input, NOW);
 
     expect(passwordHasher.hash).toHaveBeenCalledWith('senha-forte-123');
@@ -45,9 +48,12 @@ describe('SignUpService', () => {
       expect.objectContaining({
         email: 'ana@example.com',
         password: 'hashed',
-        barbershopName: 'Barbearia Ana',
+        organizationName: 'Ana Souza Personal',
+        phoneNumber: '11987654321',
+        cref: '094821-G/SP',
+        cnpj: '11222333000181',
         acceptedAt: NOW,
-        trialEndsAt: new Date('2026-12-30T12:00:00.000Z'),
+        trialEndsAt: new Date('2027-01-06T12:00:00.000Z'),
         legal: [
           { document: 'TERMS', version: LEGAL_VERSIONS.TERMS },
           { document: 'PRIVACY_POLICY', version: LEGAL_VERSIONS.PRIVACY_POLICY },

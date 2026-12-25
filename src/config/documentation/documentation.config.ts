@@ -12,7 +12,7 @@ type DefaultResponses = Record<string, Record<string, unknown>>;
 
 export class DocumentationConfig {
   static documentation = new DocumentBuilder()
-    .setTitle('Fit Premium PAI')
+    .setTitle('Premium Fit API')
     .setVersion('1.0')
     .setContact(
       'Patrick da Silva Nicezi',

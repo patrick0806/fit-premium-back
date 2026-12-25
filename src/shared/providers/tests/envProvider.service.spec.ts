@@ -8,7 +8,7 @@ describe('EnvProviderService', () => {
       DATABASE_PORT: 5432,
       DATABASE_USER: 'app',
       DATABASE_PASSWORD: 'secret',
-      DATABASE_NAME: 'barberagenda',
+      DATABASE_NAME: 'premiumfit',
       JWT_SECRET: 'jwt-secret',
       NODE_ENV: 'test',
       PORT: 3005,
@@ -22,7 +22,7 @@ describe('EnvProviderService', () => {
       dbPort: 5432,
       dbUser: 'app',
       dbPassword: 'secret',
-      dbName: 'barberagenda',
+      dbName: 'premiumfit',
     });
     expect(service.getJwtVariables()).toEqual({ jwtSecret: 'jwt-secret' });
     expect(service.getEnv()).toBe('test');

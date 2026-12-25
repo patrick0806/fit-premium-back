@@ -2,7 +2,7 @@ import { applyDecorators, type ExecutionContext, SetMetadata } from '@nestjs/com
 import { minutes, Throttle, type ThrottlerOptions } from '@nestjs/throttler';
 import { normalizeEmail } from '@shared/validation/email.schema';
 
-const ACCOUNT_THROTTLE_KEY = 'barberagenda:accountThrottle';
+const ACCOUNT_THROTTLE_KEY = 'premiumfit:accountThrottle';
 
 /**
  * Second limit, per (email, IP), for the routes where the body names an

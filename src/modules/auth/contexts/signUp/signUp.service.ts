@@ -15,7 +15,7 @@ export class SignUpService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  /** Creates the owner, barbershop, trial and legal records as one unit. */
+  /** Creates the organization, its owner, the trial and legal records as one unit. */
   async execute(input: SignUpInput, now: Date = new Date()) {
     if (
       input.termsVersion !== LEGAL_VERSIONS.TERMS ||
@@ -34,7 +34,10 @@ export class SignUpService {
       name: input.name,
       email: input.email,
       password: await this.passwordHasher.hash(input.password),
-      barbershopName: input.barbershopName,
+      phoneNumber: input.phoneNumber,
+      cref: input.cref,
+      organizationName: input.organizationName,
+      cnpj: input.cnpj,
       legal: [
         { document: LegalDocument.TERMS, version: input.termsVersion },
         { document: LegalDocument.PRIVACY_POLICY, version: input.privacyVersion },

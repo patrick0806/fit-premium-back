@@ -11,7 +11,7 @@ import { UsersRepository } from '@shared/repository';
 export class VerifyEmailMail implements Mailable<EmailVerificationLink> {
   render({ url }: EmailVerificationLink) {
     return {
-      subject: 'Confirme seu e-mail na BarberAgenda',
+      subject: 'Confirme seu e-mail no Premium Fit',
       template: 'verify-email',
       context: { url },
     };

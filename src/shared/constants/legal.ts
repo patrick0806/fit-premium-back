@@ -9,7 +9,7 @@ export const LEGAL_VERSIONS = {
 } as const;
 
 /** Trial length counted from the account creation instant. */
-export const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+export const TRIAL_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
 
-/** How long the data of a blocked account is kept. */
-export const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+/** How long the data of an organization is kept after the paid period ends. */
+export const RETENTION_MS = 60 * 24 * 60 * 60 * 1000;

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BarberAgenda</title>
+  <title>Premium Fit</title>
   <style>
     body,
     table,
@@ -15,9 +15,9 @@
 
     body {
       width: 100% !important;
-      background: #1f252d;
-      color: #f0eee9;
-      font-family: Arial, Helvetica, sans-serif;
+      background: #fafafa;
+      color: #18181b;
+      font-family: Inter, Arial, Helvetica, sans-serif;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -27,12 +27,12 @@
     }
 
     a {
-      color: #65d8d0;
+      color: #783200;
     }
 
     .email-body {
       width: 100%;
-      background: #1f252d;
+      background: #fafafa;
     }
 
     .email-shell {
@@ -47,16 +47,16 @@
     }
 
     .brand {
-      color: #f0eee9;
-      font-family: Georgia, 'Times New Roman', serif;
+      color: #18181b;
+      font-family: Inter, Arial, Helvetica, sans-serif;
       font-size: 22px;
       font-weight: 700;
-      letter-spacing: 3px;
+      letter-spacing: -0.01em;
       text-decoration: none;
     }
 
     .brand-accent {
-      color: #65d8d0;
+      color: #783200;
     }
 
     .email-main {
@@ -64,9 +64,9 @@
     }
 
     .email-card {
-      border: 1px solid #46515b;
+      border: 1px solid #e4e4e7;
       border-radius: 16px;
-      background: #29323b;
+      background: #ffffff;
     }
 
     .email-content {
@@ -75,7 +75,7 @@
 
     .eyebrow {
       margin: 0 0 12px;
-      color: #65d8d0;
+      color: #783200;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 2px;
@@ -84,15 +84,15 @@
 
     .title {
       margin: 0;
-      color: #f0eee9;
-      font-family: Georgia, 'Times New Roman', serif;
+      color: #18181b;
+      font-family: Inter, Arial, Helvetica, sans-serif;
       font-size: 30px;
       line-height: 1.2;
     }
 
     .lead,
     .text {
-      color: #aab2ba;
+      color: #52525b;
       line-height: 1.65;
     }
 
@@ -107,7 +107,7 @@
     }
 
     .text strong {
-      color: #f0eee9;
+      color: #18181b;
     }
 
     .button-wrap {
@@ -119,8 +119,8 @@
       display: inline-block;
       padding: 15px 22px;
       border-radius: 8px;
-      background: #65d8d0;
-      color: #15333a !important;
+      background: #f97316;
+      color: #18181b !important;
       font-size: 14px;
       font-weight: 700;
       text-decoration: none;
@@ -129,15 +129,15 @@
     .summary {
       width: 100%;
       margin-top: 28px;
-      border: 1px solid #46515b;
+      border: 1px solid #e4e4e7;
       border-radius: 10px;
-      background: #303a44;
+      background: #fafafa;
     }
 
     .summary td {
       padding: 13px 16px;
-      border-bottom: 1px solid #46515b;
-      color: #aab2ba;
+      border-bottom: 1px solid #e4e4e7;
+      color: #52525b;
       font-size: 13px;
     }
 
@@ -146,33 +146,33 @@
     }
 
     .summary td:last-child {
-      color: #f0eee9;
+      color: #18181b;
       font-weight: 700;
       text-align: right;
     }
 
     .total td {
-      color: #65d8d0;
+      color: #783200;
       font-size: 16px;
     }
 
     .section-title {
       margin: 30px 0 10px;
-      color: #f0eee9;
+      color: #18181b;
       font-size: 16px;
     }
 
     .items {
       width: 100%;
-      border: 1px solid #46515b;
+      border: 1px solid #e4e4e7;
       border-radius: 10px;
-      background: #303a44;
+      background: #fafafa;
     }
 
     .items td {
       padding: 14px 16px;
-      border-bottom: 1px solid #46515b;
-      color: #f0eee9;
+      border-bottom: 1px solid #e4e4e7;
+      color: #18181b;
       font-size: 13px;
       vertical-align: top;
     }
@@ -182,37 +182,37 @@
     }
 
     .items td:last-child {
-      color: #65d8d0;
+      color: #783200;
       font-weight: 700;
       text-align: right;
       white-space: nowrap;
     }
 
     .items span {
-      color: #aab2ba;
+      color: #52525b;
       line-height: 1.6;
     }
 
     .status {
       margin-top: 28px;
       padding: 16px;
-      border: 1px solid #3b8060;
+      border: 1px solid #15803d;
       border-radius: 10px;
-      background: #213b32;
-      color: #f0eee9;
+      background: #dcfce7;
+      color: #18181b;
       font-size: 14px;
       line-height: 1.5;
     }
 
     .status-danger {
-      border-color: #8b4a3d;
-      background: #3c2826;
+      border-color: #dc2626;
+      background: #fee2e2;
     }
 
     .status-label {
       display: block;
       margin-bottom: 5px;
-      color: #79d49a;
+      color: #14532d;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1.5px;
@@ -220,19 +220,19 @@
     }
 
     .status-danger .status-label {
-      color: #ed765c;
+      color: #7f1d1d;
     }
 
     .email-footer {
       padding: 0 24px 36px;
-      color: #aab2ba;
+      color: #52525b;
       font-size: 12px;
       line-height: 1.7;
       text-align: center;
     }
 
     .email-footer a {
-      color: #65d8d0;
+      color: #783200;
     }
 
     @media screen and (max-width: 600px) {
@@ -254,13 +254,13 @@
 <body>
   <div
     style="display:none!important;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">
-    BarberAgenda</div>
+    Premium Fit</div>
   <table role="presentation" class="email-body" width="100%">
     <tr>
       <td>
         <table role="presentation" class="email-shell" width="100%">
           <tr>
-            <td class="email-header"><span class="brand">BarberAgenda</span></td>
+            <td class="email-header"><span class="brand">Premium Fit</span></td>
           </tr>
           <tr>
             <td class="email-main">
@@ -272,7 +272,7 @@
             </td>
           </tr>
           <tr>
-            <td class="email-footer">Este é um e-mail automático da BarberAgenda.<br>Se precisar de ajuda, responda a esta
+            <td class="email-footer">Este é um e-mail automático do Premium Fit.<br>Se precisar de ajuda, responda a esta
               mensagem.</td>
           </tr>
         </table>

@@ -4,7 +4,7 @@ import { SignUpController } from '../signUp.controller';
 describe('SignUpController', () => {
   const body = {
     name: 'Ana Souza',
-    barbershopName: 'Barbearia Ana',
+    organizationName: 'Ana Souza Personal',
     email: 'ana@example.com',
     password: 'senha-forte-123',
     termsAccepted: true as const,
@@ -29,7 +29,7 @@ describe('SignUpController', () => {
       tokenService as never,
       emailVerification as never,
     );
-    return { controller, reply, tokenService };
+    return { controller, reply, tokenService, signUpService };
   }
 
   it('returns the access token, sets the refresh cookie and reports the email as sent', async () => {
@@ -39,6 +39,21 @@ describe('SignUpController', () => {
 
     expect(response).toEqual({ accessToken: 'at', expiresIn: 900, verificationEmailSent: true });
     expect(reply.setCookie).toHaveBeenCalledWith('__Host-refresh', 'rt', expect.objectContaining({ httpOnly: true }));
+  });
+
+  it('hands the professional data to the service', async () => {
+    const { controller, reply, signUpService } = build(async () => undefined);
+    const professional = {
+      phoneNumber: '11987654321',
+      cref: '094821-G/SP',
+      cnpj: '11222333000181',
+    };
+
+    await controller.signUp({ ...body, ...professional }, reply as never);
+
+    expect(signUpService.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ organizationName: 'Ana Souza Personal', ...professional }),
+    );
   });
 
   it('keeps the account and reports verificationEmailSent false when the mail fails', async () => {

@@ -27,7 +27,7 @@ export class SignUpController {
   @ApiOperation({
     summary: 'Create account',
     description:
-      'Creates the owner, the barbershop, a 7-day trial and the legal records. Signs the person in.',
+      'Creates the organization, its owner, a 14-day trial and the legal records. Signs the person in.',
   })
   @Throttle({ default: { limit: 10, ttl: minutes(10) } })
   @Post('sign-up')
@@ -37,9 +37,12 @@ export class SignUpController {
   ) {
     const { user } = await this.service.execute({
       name: body.name,
-      barbershopName: body.barbershopName,
+      organizationName: body.organizationName,
       email: body.email,
       password: body.password,
+      phoneNumber: body.phoneNumber,
+      cref: body.cref,
+      cnpj: body.cnpj,
       termsVersion: body.termsVersion,
       privacyVersion: body.privacyVersion,
     });
