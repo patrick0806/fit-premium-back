@@ -1,0 +1,79 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { ConflictException } from '@nestjs/common';
+import { SignUpService } from '../signUp.service';
+import { LEGAL_VERSIONS } from '@shared/constants';
+
+const NOW = new Date('2026-12-23T12:00:00.000Z');
+
+const input = {
+  name: 'Ana Souza',
+  barbershopName: 'Barbearia Ana',
+  email: 'ana@example.com',
+  password: 'senha-forte-123',
+  termsVersion: LEGAL_VERSIONS.TERMS,
+  privacyVersion: LEGAL_VERSIONS.PRIVACY_POLICY,
+};
+
+describe('SignUpService', () => {
+  let usersRepository: { findByEmail: ReturnType<typeof vi.fn> };
+  let accountsRepository: { create: ReturnType<typeof vi.fn> };
+  let passwordHasher: { hash: ReturnType<typeof vi.fn> };
+  let service: SignUpService;
+
+  beforeEach(() => {
+    usersRepository = { findByEmail: vi.fn().mockResolvedValue(null) };
+    accountsRepository = {
+      create: vi.fn().mockImplementation(async (data) => ({
+        user: { id: 'user-1', email: data.email, name: data.name },
+        barbershop: { id: 'shop-1', name: data.barbershopName },
+        subscription: { trialEndsAt: data.trialEndsAt },
+      })),
+    };
+    passwordHasher = { hash: vi.fn().mockResolvedValue('hashed') };
+    service = new SignUpService(
+      usersRepository as never,
+      accountsRepository as never,
+      passwordHasher as never,
+    );
+  });
+
+  it('creates the account with the legal records and a trial that ends exactly seven days later', async () => {
+    const account = await service.execute(input, NOW);
+
+    expect(passwordHasher.hash).toHaveBeenCalledWith('senha-forte-123');
+    expect(accountsRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'ana@example.com',
+        password: 'hashed',
+        barbershopName: 'Barbearia Ana',
+        acceptedAt: NOW,
+        trialEndsAt: new Date('2026-12-30T12:00:00.000Z'),
+        legal: [
+          { document: 'TERMS', version: LEGAL_VERSIONS.TERMS },
+          { document: 'PRIVACY_POLICY', version: LEGAL_VERSIONS.PRIVACY_POLICY },
+        ],
+      }),
+    );
+    expect(account.user.id).toBe('user-1');
+  });
+
+  it('refuses an email that already has an account, without creating anything', async () => {
+    usersRepository.findByEmail.mockResolvedValue({ id: 'existing' });
+
+    await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(ConflictException);
+    expect(accountsRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('reports a conflict when the database refuses a concurrent duplicate', async () => {
+    accountsRepository.create.mockResolvedValue(null);
+
+    await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('refuses a stale legal version and asks the person to reload the page', async () => {
+    await expect(
+      service.execute({ ...input, termsVersion: '2020-01-01' }, NOW),
+    ).rejects.toThrow(/Reload the page/);
+    expect(accountsRepository.create).not.toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,26 @@
+packages:
+  - '.'
+
+allowBuilds:
+  '@scarf/scarf': true
+  '@swc/core': true
+  esbuild: true
+
+# Patched versions of vulnerable transitive dependencies (`pnpm audit`).
+# Remove each entry once the parent package requires a fixed version itself.
+overrides:
+  'undici@<6.29.1': ^6.29.1
+  'tmp@<0.2.6': ^0.2.6
+  'fastify@>=5.0.0 <5.12.6': ^5.12.6
+  'body-parser@>=2.0.0 <2.4.0': ^2.4.0
+  'multer@>=2.0.0 <2.5.0': ^2.5.0
+  'fast-uri@>=3.0.0 <3.1.9': ^3.1.9
+  'fast-uri@>=4.0.0 <4.2.3': ^4.2.3
+  'qs@<6.16.1': ^6.16.1
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
+  'es-toolkit@<1.53.1': ^1.53.1
+  'vite@>=8.0.0 <8.3.7': ^8.3.7
+  '@vitest/mocker@<4.1.12': ^4.1.12
+  'glob@>=13.0.0 <=14.0.5': ^14.0.6
+  'minimatch@>=7.0.0 <11.0.8': ^11.0.8

@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { EnviromentSchema } from '../enviromentVariables.interface';
+
+const base = {
+  NODE_ENV: 'dev',
+  JWT_SECRET: 'secret-value',
+  DATABASE_HOST: 'localhost',
+  DATABASE_USER: 'user',
+  DATABASE_PASSWORD: 'password',
+  DATABASE_NAME: 'database',
+  RESEND_API_KEY: 're_placeholder_key',
+  MAIL_FROM: 'a@example.test',
+  APP_URL: 'http://localhost:3000',
+  CORS_ORIGIN: 'http://localhost:3000',
+};
+const S3 = {
+  S3_BUCKET: 'bucket',
+  S3_REGION: 'region',
+  S3_ACCESS_KEY_ID: 'id',
+  S3_SECRET_ACCESS_KEY: 'key',
+};
+const FROM = '2027-01-15T00:00:00-03:00';
+
+const refused = (env: object) =>
+  EnviromentSchema.safeParse({ ...base, ...env }).error?.issues.map((issue) => issue.path[0]) ?? [];
+
+describe('subscription configuration', () => {
+  it.each([{}, { SUBSCRIPTION_ENFORCED_FROM: '', ACCOUNT_DELETION_ENABLED: '' }])(
+    'is off by default: %o',
+    (env) => {
+      expect(EnviromentSchema.parse({ ...base, ...env })).toMatchObject({
+        SUBSCRIPTION_ENFORCED_FROM: '',
+        ACCOUNT_DELETION_ENABLED: false,
+      });
+    },
+  );
+
+  it('accepts blocking and deletion together in development', () => {
+    expect(refused({ SUBSCRIPTION_ENFORCED_FROM: FROM, ACCOUNT_DELETION_ENABLED: 'true' })).toEqual(
+      [],
+    );
+  });
+
+  it('refuses deletion without blocking and an instant that is not one', () => {
+    expect(refused({ ACCOUNT_DELETION_ENABLED: 'true' })).toEqual(['ACCOUNT_DELETION_ENABLED']);
+    expect(refused({ SUBSCRIPTION_ENFORCED_FROM: 'amanhã' })).toEqual([
+      'SUBSCRIPTION_ENFORCED_FROM',
+    ]);
+  });
+
+  it.each(['hml', 'prod'])('refuses blocking in %s, with no payment provider', (stage) => {
+    expect(refused({ ...S3, NODE_ENV: stage })).toEqual([]);
+    expect(refused({ ...S3, NODE_ENV: stage, SUBSCRIPTION_ENFORCED_FROM: FROM })).toEqual([
+      'SUBSCRIPTION_ENFORCED_FROM',
+    ]);
+  });
+
+  it('simulates payments only outside deployed environments', () => {
+    for (const stage of ['dev', 'test']) {
+      expect(refused({ NODE_ENV: stage, PAYMENT_PROVIDER: 'mock' })).toEqual([]);
+    }
+    for (const stage of ['hml', 'prod']) {
+      expect(refused({ ...S3, NODE_ENV: stage, PAYMENT_PROVIDER: 'mock' })).toEqual([
+        'PAYMENT_PROVIDER',
+      ]);
+    }
+    expect(refused({ PAYMENT_PROVIDER: 'stripe' })).toEqual(['PAYMENT_PROVIDER']);
+  });
+});

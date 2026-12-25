@@ -1,0 +1,107 @@
+import 'dotenv/config';
+import { APP_GUARD } from '@nestjs/core';
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import {
+  FileTemplateEngine,
+  LogMailTransport,
+  MailModule,
+  ResendTransport,
+} from '@nestjs/mail';
+import { ThrottlerGuard, ThrottlerModule, minutes } from '@nestjs/throttler';
+import { EnviromentSchema, EnviromentStage } from '@shared/interfaces';
+import { DrizzleModule } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { fileURLToPath } from 'node:url';
+import { RouterModule } from '@nestjs/core';
+import { accountThrottler } from '@shared/guards/accountThrottle';
+import { AuthorizationModule } from '@nestjs/authorization';
+import { IdempotencyModule } from '@nestjs/idempotency';
+import { HealthModule } from '@modules/health/health.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { AuthModule } from '@modules/auth/auth.module';
+import { StorageModule } from '@nestjs/storage';
+import { createStorageDisk } from '@config/storage/storageDisk.factory';
+// The project has its own `ScheduleModule`.
+import { ScheduleModule as CronModule } from '@nestjs/schedule';
+
+const databaseUrl = new URL('postgresql://localhost');
+databaseUrl.hostname = process.env.DATABASE_HOST ?? 'localhost';
+databaseUrl.port = process.env.DATABASE_PORT ?? '5432';
+databaseUrl.username = process.env.DATABASE_USER ?? '';
+databaseUrl.password = process.env.DATABASE_PASSWORD ?? '';
+databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: EnviromentSchema,
+    }),
+    EventEmitterModule.forRoot(),
+    CronModule.forRoot(),
+    DrizzleModule.forRoot({
+      drizzle,
+      connection: databaseUrl.toString(),
+    }),
+    StorageModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        disks: { files: createStorageDisk((name) => configService.get(name)) },
+      }),
+    }),
+    // The default limit is per IP; `accountThrottler` only runs where declared.
+    ThrottlerModule.forRoot([
+      { ttl: minutes(1), limit: 100 },
+      accountThrottler,
+    ]),
+    MailModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        from: configService.getOrThrow<string>('MAIL_FROM'),
+        transport:
+          configService.getOrThrow<string>('NODE_ENV') ===
+            EnviromentStage.DEVELOPMENT ||
+            configService.getOrThrow('NODE_ENV') === EnviromentStage.TEST
+            ? new LogMailTransport()
+            : new ResendTransport({
+              apiKey: configService.getOrThrow<string>('RESEND_API_KEY'),
+            }),
+        templates: new FileTemplateEngine({
+          dir: fileURLToPath(
+            new URL('./shared/mail/templates', import.meta.url),
+          ),
+          layout: 'layout',
+        }),
+      }),
+    }),
+    IdempotencyModule.forRoot({
+      scope: { http: (request) => request.user?.id },
+      storeTimeout: '10s',
+    }),
+    AuthenticationModule.forRoot({
+      accessToken: {
+        key: process.env.JWT_SECRET!,
+        issuer: 'https://api.example.com',
+        audience: 'web-app',
+        ttl: '15m',
+      },
+      refreshToken: {
+        ttl: '30d',
+        absoluteTtl: '90d',
+      },
+      emailVerification: {
+        url: process.env.APP_URL + '/verificar-email',
+      },
+      passwordReset: { url: `${process.env.APP_URL}/redefinir-senha` },
+    }),
+    AuthorizationModule.forRoot(),
+    HealthModule,
+    AuthModule,
+    RouterModule.register([{ path: 'auth', module: AuthModule }]),
+  ],
+  controllers: [],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+})
+export class AppModule { }

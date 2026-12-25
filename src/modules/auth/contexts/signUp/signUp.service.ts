@@ -1,0 +1,51 @@
+import { PasswordHasher } from '@nestjs/authentication';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { LEGAL_VERSIONS, TRIAL_DURATION_MS } from '@shared/constants';
+import { LegalDocument } from '@config/database/schema';
+import { AccountsRepository, UsersRepository } from '@shared/repository';
+import type { SignUpDto } from './signUp.schema';
+
+export type SignUpInput = Omit<SignUpDto, 'termsAccepted' | 'privacyAcknowledged'>;
+
+@Injectable()
+export class SignUpService {
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private readonly accountsRepository: AccountsRepository,
+    private readonly passwordHasher: PasswordHasher,
+  ) {}
+
+  /** Creates the owner, barbershop, trial and legal records as one unit. */
+  async execute(input: SignUpInput, now: Date = new Date()) {
+    if (
+      input.termsVersion !== LEGAL_VERSIONS.TERMS ||
+      input.privacyVersion !== LEGAL_VERSIONS.PRIVACY_POLICY
+    ) {
+      throw new ConflictException(
+        'Legal documents were updated. Reload the page and accept them again.',
+      );
+    }
+
+    if (await this.usersRepository.findByEmail(input.email)) {
+      throw new ConflictException('Email already registered');
+    }
+
+    const account = await this.accountsRepository.create({
+      name: input.name,
+      email: input.email,
+      password: await this.passwordHasher.hash(input.password),
+      barbershopName: input.barbershopName,
+      legal: [
+        { document: LegalDocument.TERMS, version: input.termsVersion },
+        { document: LegalDocument.PRIVACY_POLICY, version: input.privacyVersion },
+      ],
+      acceptedAt: now,
+      trialEndsAt: new Date(now.getTime() + TRIAL_DURATION_MS),
+    });
+
+    if (!account) {
+      throw new ConflictException('Email already registered');
+    }
+    return account;
+  }
+}
