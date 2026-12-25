@@ -1,0 +1,42 @@
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+
+/** The same answer for a session of another student and for none. */
+export const sessionNotFound = () =>
+  new NotFoundException('Session not found', {
+    errorCode: 'session_not_found',
+  });
+
+export const workoutNotFound = () =>
+  new NotFoundException('Workout not found', {
+    errorCode: 'workout_not_found',
+  });
+
+export const setNotFound = () =>
+  new NotFoundException('Set not found', { errorCode: 'set_not_found' });
+
+export const sessionMediaNotFound = () =>
+  new NotFoundException('Media not found', { errorCode: 'media_not_found' });
+
+export const sessionInProgress = () =>
+  new ConflictException('Another session is in progress', {
+    errorCode: 'session_in_progress',
+  });
+
+export const sessionClosed = () =>
+  new ConflictException('The session is over', {
+    errorCode: 'session_closed',
+  });
+
+export const lastSetPending = () =>
+  new ConflictException('The last set of the workout is not done', {
+    errorCode: 'last_set_pending',
+  });
+
+export const repsNotUsed = () =>
+  new BadRequestException('This exercise has no repetitions', {
+    errorCode: 'reps_not_used',
+  });

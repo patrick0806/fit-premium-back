@@ -7,6 +7,15 @@ import {
   invite,
   studentSignIn,
 } from './support/studentFlow';
+import { uploadVideo } from './support/exercises';
+import {
+  complete,
+  historyPath,
+  mark,
+  SESSIONS,
+  start,
+  studentWithPlan,
+} from './support/sessions';
 
 const lines: string[] = [];
 const record = (...parts: unknown[]) => {
@@ -146,6 +155,45 @@ describe('logs of students', () => {
       student.body.accessToken,
       student.studentRefresh,
       '?token=',
+    ]) {
+      expect(output).not.toContain(secret);
+    }
+  });
+});
+
+describe('logs of training sessions', () => {
+  it('never contain records, exercise names or signed addresses', async () => {
+    await api.reset();
+    lines.length = 0;
+    const coach = await createCoach(api);
+    const video = await uploadVideo(api, coach.token);
+    const lia = await studentWithPlan(api, coach, {
+      exercise: { mediaId: video.id, name: 'Exercicio-sigiloso' },
+    });
+    const session = await start(api, lia.token, lia.plan.workouts[0].id);
+    const values = { loadKg: 137.25, reps: 773 };
+    await mark(api, lia.token, session, 0, 1, values);
+    await mark(api, lia.token, session, 0, 2, { loadKg: 4123.5 }); // invalid
+    const media = await api.request(
+      'GET',
+      `${SESSIONS}/${session.id}/exercises/${session.exercises[0].id}/media`,
+      { token: lia.token },
+    );
+    await api.signed('GET', media.body.url);
+    await complete(api, lia.token, session);
+    await mark(api, lia.token, session, 0, 3, values); // closed
+    await api.request('GET', historyPath(lia.id), { token: coach.token });
+
+    const output = lines.join('\n');
+    expect(output).toContain('/api/v1/student/training-sessions');
+    const signature = new URL(media.body.url).search.slice(1).split('&');
+    for (const secret of [
+      'Exercicio-sigiloso',
+      '137.25',
+      '4123.5',
+      '"reps"',
+      '"loadKg":137',
+      ...signature,
     ]) {
       expect(output).not.toContain(secret);
     }

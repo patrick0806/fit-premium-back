@@ -11,6 +11,7 @@ import {
   planPath,
   TEMPLATES,
 } from './support/training';
+import { historyPath, SESSIONS, start } from './support/sessions';
 
 // Read when the application loads, so set before the imports run.
 vi.hoisted(() => {
@@ -33,6 +34,7 @@ describe('blocked organization', () => {
     const { plan } = await assign(api, coach.token, lia.id, {
       templateId: template.id,
     });
+    const session = await start(api, lia.token, plan.workouts[0].id);
     await api.query(
       "UPDATE subscriptions SET trial_ends_at = now() - interval '1 second'",
     );
@@ -45,6 +47,23 @@ describe('blocked organization', () => {
     for (const path of [OWN_PLAN, `${OWN_PLAN}/exercises/${itemId}/media`]) {
       const response = await get(path, lia.token);
       expect(response.status).toBe(403);
+      expect(response.body.code).toBe('access_unavailable');
+    }
+
+    expect((await get(historyPath(lia.id), coach.token)).status).toBe(402);
+    const own = `${SESSIONS}/${session.id}`;
+    const set = `${own}/exercises/${session.exercises[0].id}/sets/1`;
+    for (const [method, path, body] of [
+      ['POST', SESSIONS, { workoutId: plan.workouts[0].id }],
+      ['GET', `${SESSIONS}/current`],
+      ['GET', own],
+      ['PUT', set, {}],
+      ['POST', `${own}/complete`],
+    ] as const) {
+      const response = await api.request(method, path, {
+        token: lia.token,
+        body,
+      });
       expect(response.body.code).toBe('access_unavailable');
     }
   });

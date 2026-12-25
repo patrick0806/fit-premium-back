@@ -7,6 +7,9 @@ export const ownPlanResponse = z.object({
       name: z.string(),
       weeklyFrequency: z.number().int().nullable(),
       workouts: z.array(workoutView),
+      suggestedWorkoutId: z
+        .uuid()
+        .describe('One of `workouts`: the one to do next.'),
     })
     .nullable(),
 });

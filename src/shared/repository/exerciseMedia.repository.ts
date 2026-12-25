@@ -8,8 +8,12 @@ import {
   MediaStatus,
   organizations,
   trainingExercises,
+  trainingSessionExercises,
+  trainingSessions,
+  TrainingSessionStatus,
   type ExerciseMedia,
 } from '@config/database/schema';
+import { sessionDay } from '@shared/training/sessionDay';
 
 export type NewMedia = Pick<
   ExerciseMedia,
@@ -100,6 +104,7 @@ export class ExerciseMediaRepository {
     organizationId: string,
     before: Date,
   ): Promise<ExerciseMedia[]> {
+    await this.closeExpiredSessions(tx, organizationId);
     const unreferenced = and(
       notExists(
         tx
@@ -112,6 +117,12 @@ export class ExerciseMediaRepository {
           .select({ id: trainingExercises.id })
           .from(trainingExercises)
           .where(eq(trainingExercises.mediaId, exerciseMedia.id)),
+      ),
+      notExists(
+        tx
+          .select({ id: trainingSessionExercises.id })
+          .from(trainingSessionExercises)
+          .where(eq(trainingSessionExercises.mediaId, exerciseMedia.id)),
       ),
     );
     // Locks first: an exercise being saved with one of them finishes before
@@ -140,6 +151,37 @@ export class ExerciseMediaRepository {
         ),
       )
       .returning();
+  }
+
+  /**
+   * A student who stopped training must not hold files: sessions of past days
+   * are stored as incomplete, which releases them.
+   */
+  private async closeExpiredSessions(
+    tx: Transaction,
+    organizationId: string,
+  ): Promise<void> {
+    const closed = await tx
+      .update(trainingSessions)
+      .set({ status: TrainingSessionStatus.INCOMPLETE })
+      .where(
+        and(
+          eq(trainingSessions.organizationId, organizationId),
+          eq(trainingSessions.status, TrainingSessionStatus.IN_PROGRESS),
+          lt(trainingSessions.day, sessionDay(new Date())),
+        ),
+      )
+      .returning({ id: trainingSessions.id });
+    if (!closed.length) return;
+    await tx
+      .update(trainingSessionExercises)
+      .set({ mediaId: null })
+      .where(
+        inArray(
+          trainingSessionExercises.sessionId,
+          closed.map((session) => session.id),
+        ),
+      );
   }
 
   /** Serializes the verification of one upload. `null` when there is no such media. */

@@ -1,0 +1,44 @@
+import { z } from 'zod';
+import {
+  ExerciseCategory,
+  ExerciseTarget,
+  MuscleGroup,
+} from '@config/database/schema';
+import type { ExerciseRow } from '@shared/repository/trainingPlanRows';
+
+export const exerciseView = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  muscleGroup: z.enum(MuscleGroup),
+  category: z.enum(ExerciseCategory),
+  instructions: z.string().nullable(),
+  videoUrl: z.string().nullable(),
+  hasFile: z.boolean().describe('Ask for its temporary address when opening.'),
+  sets: z.number().int(),
+  target: z.enum(ExerciseTarget),
+  repsMin: z.number().int().nullable(),
+  repsMax: z.number().int().nullable(),
+  durationSeconds: z.number().int().nullable(),
+  loadKg: z.number().nullable(),
+  restSeconds: z.number().int().nullable(),
+  notes: z.string().nullable(),
+});
+
+/** Field by field: nothing of the rows goes out by accident. */
+export const toExerciseView = (item: Omit<ExerciseRow, 'exerciseId'>) => ({
+  id: item.id,
+  name: item.name,
+  muscleGroup: item.muscleGroup,
+  category: item.category,
+  instructions: item.instructions,
+  videoUrl: item.videoUrl,
+  hasFile: item.mediaId !== null,
+  sets: item.sets,
+  target: item.target,
+  repsMin: item.repsMin,
+  repsMax: item.repsMax,
+  durationSeconds: item.durationSeconds,
+  loadKg: item.loadKg,
+  restSeconds: item.restSeconds,
+  notes: item.notes,
+});

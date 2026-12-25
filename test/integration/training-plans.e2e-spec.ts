@@ -92,6 +92,28 @@ describe('from a template to the student', () => {
     expect(model.body.workouts[0].exercises[0].loadKg).toBe(40.5);
   });
 
+  it('suggests the first workout of the own plan', async () => {
+    const exercise = await create(api, coach.token);
+    const lia = await activeStudent(api, coach);
+    const bia = await activeStudent(api, coach, 'bia@example.com');
+    const { plan } = await assign(
+      api,
+      coach.token,
+      lia.id,
+      content(exercise.id, ['A', 'B', 'C']),
+    );
+    await assign(api, coach.token, bia.id, content(exercise.id));
+    const suggested = async () =>
+      (await api.request('GET', OWN_PLAN, { token: lia.token })).body.plan
+        .suggestedWorkoutId;
+
+    expect(await suggested()).toBe(plan.workouts[0].id);
+    const change = editable(plan);
+    change.workouts.push(change.workouts.shift()!);
+    await call('PUT', planPath(lia.id), { ...change, weeklyFrequency: 3 });
+    expect(await suggested()).toBe(plan.workouts[1].id);
+  });
+
   it('removes a file once no exercise, template or plan uses it', async () => {
     const video = await uploadVideo(api, coach.token);
     const exercise = await create(api, coach.token, { mediaId: video.id });

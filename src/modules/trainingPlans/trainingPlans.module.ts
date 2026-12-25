@@ -4,6 +4,7 @@ import { OrganizationPolicy } from '@shared/polices';
 import {
   ExerciseMediaRepository,
   TrainingPlansRepository,
+  TrainingSessionsRepository,
 } from '@shared/repository';
 import { AssignPlanService } from './contexts/plans/assign/assign.service';
 import { GetStudentPlanService } from './contexts/plans/get/get.service';
@@ -29,6 +30,7 @@ import { UpdateTemplateService } from './contexts/templates/update/update.servic
   ],
   providers: [
     TrainingPlansRepository,
+    TrainingSessionsRepository,
     ExerciseMediaRepository,
     MediaSigner,
     OrganizationPolicy,

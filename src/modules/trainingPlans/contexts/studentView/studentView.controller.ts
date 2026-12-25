@@ -9,7 +9,7 @@ import { API_TAGS } from '@shared/constants';
 import { CurrentStudent } from '@shared/decorators/currentStudent.decorator';
 import { StudentRoute } from '@shared/decorators/studentRoute.decorator';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
-import { ownMediaResponse } from './media/media.schema';
+import { ownMediaResponse } from '@shared/exercises/ownMedia.schema';
 import { ViewOwnMediaService } from './media/media.service';
 import { ownPlanResponse } from './plan/plan.schema';
 import { ViewOwnPlanService } from './plan/plan.service';
