@@ -18,7 +18,7 @@ import {
 import { API_TAGS } from '@shared/constants';
 import { CurrentOrganizationId } from '@shared/decorators/currentOrganizationId.decorator';
 import { OrganizationRoute } from '@shared/decorators/organizationRoute.decorator';
-import { MAX_IMAGE_BYTES } from './imageProcessor';
+import { MAX_IMAGE_BYTES } from '@shared/media/imageProcessor';
 import { UploadImageService } from './upload.service';
 
 @ApiTags(API_TAGS.BRAND)

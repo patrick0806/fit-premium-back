@@ -4,7 +4,7 @@ import { BrandsRepository } from '@shared/repository';
 import { BrandController } from './contexts/brand.controller';
 import { CurrentBrandService } from './contexts/current/current.service';
 import { BrandIdentityService } from './contexts/identity/identity.service';
-import { ImageProcessor } from './contexts/images/imageProcessor';
+import { ImageProcessor } from '@shared/media/imageProcessor';
 import { UploadImageController } from './contexts/images/upload.controller';
 import { UploadImageService } from './contexts/images/upload.service';
 import { PublishPageService } from './contexts/publish/publish.service';

@@ -102,6 +102,7 @@ export async function createTestApp() {
     file: Buffer,
     type = 'image/png',
     name = 'a.png',
+    path = '/organization/brand/images',
   ) {
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(file)], { type }), name);
@@ -111,7 +112,7 @@ export async function createTestApp() {
       .getInstance()
       .inject({
         method: 'POST',
-        url: '/api/v1/organization/brand/images',
+        url: `/api/v1${path}`,
         remoteAddress: nextIp(),
         payload: Buffer.from(await encoded.arrayBuffer()),
         headers: {
@@ -132,6 +133,31 @@ export async function createTestApp() {
         method: 'GET',
         url: `/api/v1${path}`,
         remoteAddress: nextIp(),
+      });
+    return {
+      status: response.statusCode,
+      headers: response.headers,
+      data: response.rawPayload,
+    };
+  }
+
+  /** Uses a signed address, as a browser would with the one of the bucket. */
+  async function signed(
+    method: 'GET' | 'PUT',
+    url: string,
+    headers: Record<string, string> = {},
+    payload?: Buffer,
+  ) {
+    const { pathname, search } = new URL(url);
+    const response = await app
+      .getHttpAdapter()
+      .getInstance()
+      .inject({
+        method,
+        url: pathname + search,
+        remoteAddress: nextIp(),
+        headers: { origin: process.env.CORS_ORIGIN!, ...headers },
+        payload,
       });
     return {
       status: response.statusCode,
@@ -190,7 +216,7 @@ export async function createTestApp() {
 
   async function reset() {
     await pool.query(
-      'TRUNCATE organizations, users, subscriptions, legal_acceptances, auth_refresh_tokens, auth_refresh_token_families, auth_email_tokens CASCADE',
+      'TRUNCATE exercises, exercise_media, organizations, users, subscriptions, legal_acceptances, auth_refresh_tokens, auth_refresh_token_families, auth_email_tokens CASCADE',
     );
     mailbox.clear();
   }
@@ -206,6 +232,7 @@ export async function createTestApp() {
     request,
     upload,
     download,
+    signed,
     linkToken,
     signUpBody,
     createOwner,

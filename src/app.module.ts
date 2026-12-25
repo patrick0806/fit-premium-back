@@ -25,6 +25,8 @@ import { BrandModule } from '@modules/brand/brand.module';
 import { PublicPagesModule } from '@modules/publicPages/publicPages.module';
 import { OrganizationsModule } from '@modules/organizations/organizations.module';
 import { StudentsModule } from '@modules/students/students.module';
+import { ExercisesModule } from '@modules/exercises/exercises.module';
+import { FilesModule } from '@modules/files/files.module';
 import { StudentAuthModule } from '@modules/studentAuth/studentAuth.module';
 import { StudentProfileModule } from '@modules/studentProfile/studentProfile.module';
 import { StudentIdentityModule } from '@shared/students/studentIdentity.module';
@@ -40,6 +42,12 @@ databaseUrl.port = process.env.DATABASE_PORT ?? '5432';
 databaseUrl.username = process.env.DATABASE_USER ?? '';
 databaseUrl.password = process.env.DATABASE_PASSWORD ?? '';
 databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
+
+/** Without a bucket, the application serves its own signed addresses. */
+const servesFiles = ([
+  EnviromentStage.DEVELOPMENT,
+  EnviromentStage.TEST,
+] as string[]).includes(process.env.NODE_ENV ?? '');
 
 @Module({
   imports: [
@@ -115,6 +123,8 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
     StudentsModule,
     BrandModule,
     PublicPagesModule,
+    ExercisesModule,
+    ...(servesFiles ? [FilesModule] : []),
     RouterModule.register([
       { path: 'auth', module: AuthModule },
       { path: 'organization', module: OrganizationsModule },
@@ -124,6 +134,7 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
       { path: 'organization/subscription', module: SubscriptionsModule },
       { path: 'organization/brand', module: BrandModule },
       { path: 'public', module: PublicPagesModule },
+      { path: 'organization/exercises', module: ExercisesModule },
     ]),
   ],
   controllers: [],

@@ -7,3 +7,5 @@ export { AuthRefreshTokensRepository } from './authRefreshTokens.repository';
 export { AuthEmailTokensRepository } from './authEmailTokens.repository';
 export { BrandsRepository } from './brands.repository';
 export { StudentLinksRepository } from './studentLinks.repository';
+export { ExercisesRepository } from './exercises.repository';
+export { ExerciseMediaRepository } from './exerciseMedia.repository';

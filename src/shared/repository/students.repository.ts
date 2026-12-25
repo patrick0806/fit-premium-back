@@ -7,9 +7,7 @@ import {
   desc,
   eq,
   or,
-  sql,
   TransactionRollbackError,
-  type AnyColumn,
 } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
@@ -22,10 +20,10 @@ import {
 } from '@config/database/schema';
 import { studentSubject } from '@shared/students/subject';
 import { isEmailLogin } from '@shared/validation/login.schema';
-import { toSearchName } from '@shared/utils/searchName';
 import { violatedConstraint } from '@shared/utils/isUniqueViolation.util';
 import { consumeLink, removeLinks } from './studentLinks.repository';
 import { SubscriptionsRepository } from './subscriptions.repository';
+import { containsText, foldedColumn } from './textSearch';
 
 export interface NewStudent {
   name: string;
@@ -343,18 +341,8 @@ export class StudentsRepository {
   }
 }
 
-const ACCENTED = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
-const PLAIN = 'aaaaaeeeeiiiiooooouuuucn';
-
-/** Lower case and without the accents of Portuguese, on both sides. */
-const foldedColumn = (column: AnyColumn) =>
-  sql`translate(lower(${column}), ${ACCENTED}, ${PLAIN})`;
-
-/** `%` and `_` typed by the person are read as themselves. */
-function matching(search: string) {
-  const pattern = `%${toSearchName(search).replace(/[\\%_]/g, '\\$&')}%`;
-  return or(
-    sql`${foldedColumn(students.name)} LIKE ${pattern}`,
-    sql`${foldedColumn(students.email)} LIKE ${pattern}`,
+const matching = (search: string) =>
+  or(
+    containsText(students.name, search),
+    containsText(students.email, search),
   );
-}

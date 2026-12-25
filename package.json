@@ -21,6 +21,7 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "catalog:sync": "node scripts/catalog-sync.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:migrate:runtime": "node scripts/migrate.mjs",
     "db:generate": "drizzle-kit generate",

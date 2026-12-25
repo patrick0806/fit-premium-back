@@ -4,6 +4,7 @@ export const API_TAGS = {
   ORGANIZATION: 'Organization',
   BRAND: 'Brand',
   STUDENTS: 'Students',
+  EXERCISES: 'Exercises',
   STUDENT_AUTH: 'Student auth',
   STUDENT: 'Student',
   PUBLIC: 'Public',

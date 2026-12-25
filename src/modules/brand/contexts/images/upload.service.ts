@@ -6,7 +6,7 @@ import { imageKey } from '@shared/brand/imageKey';
 import { pageContentSchema } from '@shared/brand/pageContent.schema';
 import { referencedImageIds } from '@shared/brand/pageRules';
 import { BrandsRepository } from '@shared/repository';
-import { ImageProcessor } from './imageProcessor';
+import { ImageProcessor } from '@shared/media/imageProcessor';
 
 export const MAX_IMAGES = 40;
 const UNUSED_LIFETIME_MS = 24 * 60 * 60 * 1000;

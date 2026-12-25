@@ -61,6 +61,22 @@ describe('blocking turned on', () => {
     expect((await organization(token)).status).toBe(expected);
   });
 
+  it.each(['/organization/exercises', '/organization/exercises/media/uploads'])(
+    'refuses %s to a blocked organization',
+    async (path) => {
+      const { token } = await createTenant(api);
+      await setStatus('EXPIRED');
+
+      const response = await api.request(
+        path.endsWith('uploads') ? 'POST' : 'GET',
+        path,
+        { token },
+      );
+
+      expect(response.status).toBe(402);
+    },
+  );
+
   it('keeps sign-in, account, subscription and sign-out available', async () => {
     const { token, refresh, email } = await createTenant(api);
     await setStatus('EXPIRED');

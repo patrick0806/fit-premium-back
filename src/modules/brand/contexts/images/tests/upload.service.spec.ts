@@ -1,7 +1,7 @@
 import type { StorageDisk } from '@nestjs/storage';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeBrand, LOGO } from '../../tests/fakeBrand';
-import type { ImageProcessor } from '../imageProcessor';
+import type { ImageProcessor } from '@shared/media/imageProcessor';
 import { UploadImageService } from '../upload.service';
 
 const NOW = new Date('2027-01-02T00:00:00Z');
