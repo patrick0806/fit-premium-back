@@ -71,7 +71,7 @@ pnpm run db:migrate
 pnpm run start:dev
 ```
 
-Em desenvolvimento, os logotipos enviados ficam em `apps/backend/uploads/` (fora do Git); em `hml` e `prod` vão para um bucket S3 privado, configurado pelas variáveis `S3_*` do `.env.example`.
+Em desenvolvimento, as imagens enviadas (logo e fotos da página) ficam em `apps/backend/uploads/` (fora do Git); em `hml` e `prod` vão para um bucket S3 privado, configurado pelas variáveis `S3_*` do `.env.example`.
 
 A API fica em `http://localhost:3005`; rotas versionadas usam `/api/v1` (por exemplo, `http://localhost:3005/api/v1/auth/sign-in`). A base URL que o frontend deve configurar é `http://localhost:3005/api/v1`. A referência Scalar fica em `http://localhost:3005/api/docs`; o health check fica em `http://localhost:3005/api/v1/health`.
 

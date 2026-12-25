@@ -5,7 +5,10 @@ import { Test } from '@nestjs/testing';
 import pg from 'pg';
 import { expect, vi } from 'vitest';
 import { AppModule } from '../../../src/app.module';
-import { configureApp, createHttpAdapter } from '../../../src/config/app/configureApp';
+import {
+  configureApp,
+  createHttpAdapter,
+} from '../../../src/config/app/configureApp';
 import { REFRESH_COOKIE_NAME } from '../../../src/shared/utils/refreshCookie.util';
 import { assertTestDatabase } from './testDatabase';
 
@@ -21,7 +24,8 @@ export interface RequestOptions {
 
 let lastIp = 0;
 /** A new origin per request, so rate limits only apply where a test fixes the IP. */
-const nextIp = () => `10.${(++lastIp >> 16) & 255}.${(lastIp >> 8) & 255}.${lastIp & 255}`;
+const nextIp = () =>
+  `10.${(++lastIp >> 16) & 255}.${(lastIp >> 8) & 255}.${lastIp & 255}`;
 
 export async function createTestApp() {
   assertTestDatabase(process.env.DATABASE_NAME);
@@ -30,9 +34,12 @@ export async function createTestApp() {
     .overrideProvider(MailTransport)
     .useValue(mailbox)
     .compile();
-  const app = module.createNestApplication<NestFastifyApplication>(createHttpAdapter(), {
-    rawBody: true,
-  });
+  const app = module.createNestApplication<NestFastifyApplication>(
+    createHttpAdapter(),
+    {
+      rawBody: true,
+    },
+  );
   await configureApp(app);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
@@ -45,30 +52,87 @@ export async function createTestApp() {
     database: process.env.DATABASE_NAME,
   });
 
-  async function request(method: 'GET' | 'POST', path: string, options: RequestOptions = {}) {
-    const response = await app.getHttpAdapter().getInstance().inject({
-      method,
-      url: `/api/v1${path}`,
-      remoteAddress: options.ip ?? nextIp(),
-      payload: options.body,
-      headers: {
-        origin: process.env.CORS_ORIGIN!,
-        ...(options.token && { authorization: `Bearer ${options.token}` }),
-        ...(options.refresh && { cookie: `${REFRESH_COOKIE_NAME}=${options.refresh}` }),
-        ...options.headers,
-      },
-    });
+  async function request(
+    method: 'GET' | 'POST' | 'PUT',
+    path: string,
+    options: RequestOptions = {},
+  ) {
+    const response = await app
+      .getHttpAdapter()
+      .getInstance()
+      .inject({
+        method,
+        url: `/api/v1${path}`,
+        remoteAddress: options.ip ?? nextIp(),
+        payload: options.body,
+        headers: {
+          origin: process.env.CORS_ORIGIN!,
+          ...(options.token && { authorization: `Bearer ${options.token}` }),
+          ...(options.refresh && {
+            cookie: `${REFRESH_COOKIE_NAME}=${options.refresh}`,
+          }),
+          ...options.headers,
+        },
+      });
     return {
       status: response.statusCode,
       body: response.body ? JSON.parse(response.body) : undefined,
-      refresh: response.cookies.find((cookie) => cookie.name === REFRESH_COOKIE_NAME)?.value,
+      refresh: response.cookies.find(
+        (cookie) => cookie.name === REFRESH_COOKIE_NAME,
+      )?.value,
+    };
+  }
+
+  /** Sends a file as `multipart/form-data`, the way a browser does. */
+  async function upload(
+    token: string,
+    file: Buffer,
+    type = 'image/png',
+    name = 'a.png',
+  ) {
+    const form = new FormData();
+    form.append('file', new Blob([new Uint8Array(file)], { type }), name);
+    const encoded = new Response(form);
+    const response = await app
+      .getHttpAdapter()
+      .getInstance()
+      .inject({
+        method: 'POST',
+        url: '/api/v1/organization/brand/images',
+        remoteAddress: nextIp(),
+        payload: Buffer.from(await encoded.arrayBuffer()),
+        headers: {
+          origin: process.env.CORS_ORIGIN!,
+          authorization: `Bearer ${token}`,
+          'content-type': encoded.headers.get('content-type')!,
+        },
+      });
+    return { status: response.statusCode, body: JSON.parse(response.body) };
+  }
+
+  /** For answers that are not JSON, such as an image. */
+  async function download(path: string) {
+    const response = await app
+      .getHttpAdapter()
+      .getInstance()
+      .inject({
+        method: 'GET',
+        url: `/api/v1${path}`,
+        remoteAddress: nextIp(),
+      });
+    return {
+      status: response.statusCode,
+      headers: response.headers,
+      data: response.rawPayload,
     };
   }
 
   /** Mail can be sent after the response, as in the password reset. */
   async function linkToken(email: string, path: string): Promise<string> {
     const mail = await vi.waitFor(() => {
-      const found = mailbox.filter({ to: email }).filter((m) => m.links.some((l) => l.includes(path)));
+      const found = mailbox
+        .filter({ to: email })
+        .filter((m) => m.links.some((l) => l.includes(path)));
       expect(found.length).toBeGreaterThan(0);
       return found.at(-1)!;
     });
@@ -88,7 +152,10 @@ export async function createTestApp() {
   });
 
   /** Signs up an owner, verified unless told otherwise. */
-  async function createOwner(extra: { email?: string; [field: string]: unknown } = {}, verified = true) {
+  async function createOwner(
+    extra: { email?: string; [field: string]: unknown } = {},
+    verified = true,
+  ) {
     const body = signUpBody(extra);
     const response = await request('POST', '/auth/sign-up', { body });
     expect(response.status).toBe(201);
@@ -103,8 +170,10 @@ export async function createTestApp() {
     };
   }
 
-  const query = async <T extends pg.QueryResultRow>(text: string, values: unknown[] = []) =>
-    (await pool.query<T>(text, values)).rows;
+  const query = async <T extends pg.QueryResultRow>(
+    text: string,
+    values: unknown[] = [],
+  ) => (await pool.query<T>(text, values)).rows;
 
   async function reset() {
     await pool.query(
@@ -118,7 +187,19 @@ export async function createTestApp() {
     await pool.end();
   }
 
-  return { app, mailbox, request, linkToken, signUpBody, createOwner, query, reset, close };
+  return {
+    app,
+    mailbox,
+    request,
+    upload,
+    download,
+    linkToken,
+    signUpBody,
+    createOwner,
+    query,
+    reset,
+    close,
+  };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

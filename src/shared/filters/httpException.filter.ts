@@ -39,6 +39,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       exceptionResponse.code = String(exception.errorCode);
     }
 
+    // Fields a refusal points at, in the shape of the validation errors.
+    const body = exception.getResponse() as { details?: Exception['details'] };
+    if (body?.details) {
+      exceptionResponse.details = body.details;
+    }
+
     this.logger.error({
       category:
         statusCode >= HttpStatus.INTERNAL_SERVER_ERROR

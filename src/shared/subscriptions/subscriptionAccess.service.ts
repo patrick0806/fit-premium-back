@@ -28,19 +28,25 @@ export class SubscriptionAccessService {
   }
 
   /** Does not read the database while blocking is off. */
-  async assertOrganizationAllowed(
+  async isOrganizationBlocked(
     organizationId: string,
     now: Date = new Date(),
-  ): Promise<void> {
+  ): Promise<boolean> {
     if (!isEnforced(this.enforcedFrom, now)) {
-      return;
+      return false;
     }
     const subscription =
       await this.subscriptionsRepository.findByOrganizationId(organizationId);
     // Every organization has one: without it, fail closed.
-    if (!subscription) {
+    return !subscription || this.isBlocked(subscription, now);
+  }
+
+  async assertOrganizationAllowed(
+    organizationId: string,
+    now: Date = new Date(),
+  ): Promise<void> {
+    if (await this.isOrganizationBlocked(organizationId, now)) {
       throw subscriptionRequired();
     }
-    this.assertAllowed(subscription, now);
   }
 }

@@ -21,6 +21,8 @@ import { IdempotencyModule } from '@nestjs/idempotency';
 import { HealthModule } from '@modules/health/health.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from '@modules/auth/auth.module';
+import { BrandModule } from '@modules/brand/brand.module';
+import { PublicPagesModule } from '@modules/publicPages/publicPages.module';
 import { OrganizationsModule } from '@modules/organizations/organizations.module';
 import { StudentsModule } from '@modules/students/students.module';
 import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
@@ -105,10 +107,14 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
     OrganizationsModule,
     SubscriptionsModule,
     StudentsModule,
+    BrandModule,
+    PublicPagesModule,
     RouterModule.register([
       { path: 'auth', module: AuthModule },
       { path: 'organization', module: OrganizationsModule },
       { path: 'organization/subscription', module: SubscriptionsModule },
+      { path: 'organization/brand', module: BrandModule },
+      { path: 'public', module: PublicPagesModule },
     ]),
   ],
   controllers: [],
