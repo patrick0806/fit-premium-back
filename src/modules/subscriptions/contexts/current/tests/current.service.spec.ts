@@ -8,14 +8,18 @@ const trialEndsAt = new Date('2027-01-08T12:00:00.000Z');
 
 function run({ active = 3, blocked = false, found = true } = {}) {
   const repository = {
-    findByOrganizationId: vi
-      .fn()
-      .mockResolvedValue(
-        found
-          ? { plan: Plan.BASIC, status: SubscriptionStatus.TRIAL, trialEndsAt }
-          : null,
-      ),
-    countActiveStudents: vi.fn().mockResolvedValue(active),
+    findWithActiveStudents: vi.fn().mockResolvedValue(
+      found
+        ? {
+            subscription: {
+              plan: Plan.BASIC,
+              status: SubscriptionStatus.TRIAL,
+              trialEndsAt,
+            },
+            activeStudents: active,
+          }
+        : null,
+    ),
   };
   const service = new CurrentSubscriptionService(
     repository as unknown as SubscriptionsRepository,
@@ -35,7 +39,7 @@ describe('CurrentSubscriptionService', () => {
       blocked: false,
       students: { active: 3, limit: 10, available: 7 },
     });
-    expect(repository.countActiveStudents).toHaveBeenCalledWith('org');
+    expect(repository.findWithActiveStudents).toHaveBeenCalledWith('org');
   });
 
   it('says when the organization is blocked', async () => {

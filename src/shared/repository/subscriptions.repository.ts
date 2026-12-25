@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, getColumns } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   StudentStatus,
@@ -40,8 +40,24 @@ export class SubscriptionsRepository {
     return subscription ?? null;
   }
 
-  countActiveStudents(organizationId: string): Promise<number> {
-    return this.db.$count(students, activeStudentsOf(organizationId));
+  /**
+   * For reading. One statement, so plan and count belong to the same instant
+   * even while either of them is changing.
+   */
+  async findWithActiveStudents(
+    organizationId: string,
+  ): Promise<{ subscription: Subscription; activeStudents: number } | null> {
+    const [row] = await this.db
+      .select({
+        subscription: getColumns(subscriptions),
+        activeStudents: this.db.$count(
+          students,
+          activeStudentsOf(organizationId),
+        ),
+      })
+      .from(subscriptions)
+      .where(eq(subscriptions.organizationId, organizationId));
+    return row ?? null;
   }
 
   /**

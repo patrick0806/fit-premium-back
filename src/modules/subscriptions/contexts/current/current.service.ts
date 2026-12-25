@@ -14,19 +14,18 @@ export class CurrentSubscriptionService {
   async execute(
     organizationId: string,
   ): Promise<CurrentSubscriptionResponseDto> {
-    const [subscription, active] = await Promise.all([
-      this.subscriptionsRepository.findByOrganizationId(organizationId),
-      this.subscriptionsRepository.countActiveStudents(organizationId),
-    ]);
-    if (!subscription) {
+    const found =
+      await this.subscriptionsRepository.findWithActiveStudents(organizationId);
+    if (!found) {
       throw new NotFoundException('Subscription not found');
     }
+    const { subscription, activeStudents } = found;
     return {
       plan: subscription.plan,
       status: subscription.status,
       trialEndsAt: subscription.trialEndsAt.toISOString(),
       blocked: this.access.isBlocked(subscription),
-      students: seatUsage(subscription.plan, active),
+      students: seatUsage(subscription.plan, activeStudents),
     };
   }
 }
