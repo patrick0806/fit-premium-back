@@ -77,6 +77,20 @@ A API fica em `http://localhost:3005`; rotas versionadas usam `/api/v1` (por exe
 
 `pnpm run db:migrate` e `pnpm run db:migrate:runtime` executam `scripts/migrate.mjs` sobre `src/config/database/migrations`. O comando é idempotente: executá-lo novamente não reaplica migrations já registradas. No container, a mesma rotina usa `/app/migrations`, copiada durante o build. O container não migra no `CMD`; execute `node scripts/migrate.mjs` como etapa de pré-deploy antes de iniciar réplicas.
 
+## Plano e assinatura em desenvolvimento
+
+Para testar limite de alunos e bloqueio sem provedor de pagamento, altere a assinatura de uma organização local pelo e-mail do dono:
+
+```bash
+pnpm run dev:entitlement --email dono@example.com --plan STANDARD
+pnpm run dev:entitlement --email dono@example.com --status EXPIRED
+pnpm run dev:entitlement --email dono@example.com --status TRIAL --trial-ends-at 2027-01-08T12:00:00Z
+```
+
+O bloqueio só vale com `SUBSCRIPTION_ENFORCED_FROM` preenchida (instante ISO no passado, por exemplo `2026-01-01T00:00:00Z`) e a API reiniciada. O limite de alunos vale sempre.
+
+O comando exige `NODE_ENV` igual a `dev` ou `test` e banco em `localhost`, recusa plano menor do que os alunos ativos e não é copiado para a imagem de produção. Não use um `.env` local com túnel para um banco remoto.
+
 ## Testes de integração
 
 `pnpm run test:e2e` usa um PostgreSQL real, em um banco exclusivo cujo nome termina em `_test`. O banco é apagado entre os testes, e a suíte se recusa a rodar em qualquer outro nome.

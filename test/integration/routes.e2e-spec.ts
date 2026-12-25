@@ -4,6 +4,7 @@ import { MODULE_PATH, PATH_METADATA, METHOD_METADATA } from '@nestjs/common/inte
 import { ModulesContainer, MetadataScanner } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ORGANIZATION_ROUTE_KEY } from '../../src/shared/decorators/organizationRoute.decorator';
+import { ALLOW_BLOCKED_KEY } from '../../src/shared/guards/subscription.guard';
 import { createTestApp, type TestApp } from './support/app';
 
 /**
@@ -16,6 +17,8 @@ const ACCOUNT_AND_ADMIN_ROUTES = [
   'POST auth/mail/verification',
   'POST auth/admin/mfa/enroll',
 ];
+/** Tenant routes that answer even to a blocked organization. */
+const ALLOWED_WHEN_BLOCKED = ['GET organization/subscription'];
 const CAN_ANYONE = 'authorization:can-anyone';
 
 let api: TestApp;
@@ -45,6 +48,7 @@ function listRoutes() {
             route: `${RequestMethod[method]} ${path}`,
             isPublic: read(AUTHENTICATION_PUBLIC) === true,
             isTenant: read(ORGANIZATION_ROUTE_KEY) === true,
+            allowsBlocked: read(ALLOW_BLOCKED_KEY) === true,
             // On a handler it would lift a tenant policy declared on the class.
             liftsPolicy: Reflect.getMetadata(CAN_ANYONE, handler) === true,
           },
@@ -58,7 +62,7 @@ describe('route inventory', () => {
   it('finds the routes of the application', () => {
     const routes = listRoutes().map((r) => r.route);
 
-    expect(routes).toEqual(expect.arrayContaining(['GET organization', 'GET auth/me']));
+    expect(routes).toEqual(expect.arrayContaining(['GET organization', 'GET organization/subscription', 'GET auth/me']));
   });
 
   it('declares every route as public, tenant or listed account route', () => {
@@ -69,5 +73,13 @@ describe('route inventory', () => {
       .filter((route) => !ACCOUNT_AND_ADMIN_ROUTES.includes(route));
 
     expect(undeclared).toEqual([]);
+  });
+
+  it('answers a blocked organization only on the listed routes', () => {
+    const allowed = listRoutes()
+      .filter((r) => r.allowsBlocked)
+      .map((r) => r.route);
+
+    expect(allowed).toEqual(ALLOWED_WHEN_BLOCKED);
   });
 });

@@ -22,6 +22,8 @@ import { HealthModule } from '@modules/health/health.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from '@modules/auth/auth.module';
 import { OrganizationsModule } from '@modules/organizations/organizations.module';
+import { StudentsModule } from '@modules/students/students.module';
+import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
 import { StorageModule } from '@nestjs/storage';
 import { createStorageDisk } from '@config/storage/storageDisk.factory';
 // The project has its own `ScheduleModule`.
@@ -101,9 +103,12 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
     HealthModule,
     AuthModule,
     OrganizationsModule,
+    SubscriptionsModule,
+    StudentsModule,
     RouterModule.register([
       { path: 'auth', module: AuthModule },
       { path: 'organization', module: OrganizationsModule },
+      { path: 'organization/subscription', module: SubscriptionsModule },
     ]),
   ],
   controllers: [],

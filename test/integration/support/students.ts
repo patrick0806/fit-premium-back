@@ -1,0 +1,56 @@
+import { ChangePlanService } from '../../../src/modules/subscriptions/contexts/changePlan/changePlan.service';
+import { ActivateStudentService } from '../../../src/modules/students/contexts/activate/activate.service';
+import { ReactivateStudentService } from '../../../src/modules/students/contexts/reactivate/reactivate.service';
+import { RegisterStudentService } from '../../../src/modules/students/contexts/register/register.service';
+import { SuspendStudentService } from '../../../src/modules/students/contexts/suspend/suspend.service';
+import type { TestApp } from './app';
+
+/** The seat operations have no route yet: called as the application resolves them. */
+export function studentOperations(api: TestApp) {
+  const get = <T>(service: new (...args: never[]) => T) =>
+    api.app.get(service, { strict: false });
+  return {
+    register: get(RegisterStudentService),
+    activate: get(ActivateStudentService),
+    suspend: get(SuspendStudentService),
+    reactivate: get(ReactivateStudentService),
+    changePlan: get(ChangePlanService),
+  };
+}
+
+/** An owner signed up through the API, with the id of the organization. */
+export async function createTenant(
+  api: TestApp,
+  extra: { email?: string } = {},
+) {
+  const owner = await api.createOwner(extra);
+  const [{ organization_id }] = await api.query<{ organization_id: string }>(
+    'SELECT organization_id FROM users WHERE email = $1',
+    [owner.email],
+  );
+  return { ...owner, organizationId: organization_id };
+}
+
+/** Writes students directly, as a manual correction would. Returns their ids. */
+export async function seedStudents(
+  api: TestApp,
+  organizationId: string,
+  status: 'PENDING' | 'ACTIVE' | 'SUSPENDED',
+  total: number,
+): Promise<string[]> {
+  const rows = await api.query<{ id: string }>(
+    `INSERT INTO students (organization_id, name, email, status)
+     SELECT $1, 'Aluno', gen_random_uuid() || '@example.com', $2::student_status
+       FROM generate_series(1, $3) RETURNING id`,
+    [organizationId, status, total],
+  );
+  return rows.map((row) => row.id);
+}
+
+export async function countByStatus(api: TestApp, organizationId: string) {
+  const rows = await api.query<{ status: string; total: number }>(
+    'SELECT status, count(*)::int AS total FROM students WHERE organization_id = $1 GROUP BY status',
+    [organizationId],
+  );
+  return Object.fromEntries(rows.map((row) => [row.status, row.total]));
+}

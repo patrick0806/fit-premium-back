@@ -20,6 +20,13 @@ export const subscriptionStatusEnum = pgEnum('subscription_status', [
   SubscriptionStatus.EXPIRED,
 ]);
 
+export enum Plan {
+  BASIC = 'BASIC',
+  STANDARD = 'STANDARD',
+}
+
+export const planEnum = pgEnum('subscription_plan', [Plan.BASIC, Plan.STANDARD]);
+
 /** One per organization, created with the trial. */
 export const subscriptions = pgTable('subscriptions', {
   id: uuid('id')
@@ -32,6 +39,7 @@ export const subscriptions = pgTable('subscriptions', {
   status: subscriptionStatusEnum('status')
     .notNull()
     .default(SubscriptionStatus.TRIAL),
+  plan: planEnum('plan').notNull().default(Plan.BASIC),
   trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
