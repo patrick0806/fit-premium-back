@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { exercise, fakeExercises, fakeMedia, media } from '../../tests/fakeExercises';
-import type { MediaUrlService } from '../../media/url/url.service';
+import type { MediaSigner } from '@shared/exercises/mediaSigner';
 import { GetExerciseService } from '../get.service';
 
 function run(found: ReturnType<typeof exercise> | null) {
@@ -12,7 +12,7 @@ function run(found: ReturnType<typeof exercise> | null) {
   const service = new GetExerciseService(
     exercises.repository,
     files.repository,
-    urls as unknown as MediaUrlService,
+    urls as unknown as MediaSigner,
   );
   return { urls, result: service.execute('org', 'ex') };
 }

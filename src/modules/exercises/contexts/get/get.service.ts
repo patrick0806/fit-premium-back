@@ -1,19 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { exerciseNotFound } from '@shared/exercises/errors';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import {
   ExerciseMediaRepository,
   ExercisesRepository,
 } from '@shared/repository';
 import type { ExerciseDetail } from '../exercise.schema';
 import { summaryBase } from '../exerciseView';
-import { MediaUrlService } from '../media/url/url.service';
 
 @Injectable()
 export class GetExerciseService {
   constructor(
     private readonly exercisesRepository: ExercisesRepository,
     private readonly mediaRepository: ExerciseMediaRepository,
-    private readonly mediaUrlService: MediaUrlService,
+    private readonly signer: MediaSigner,
   ) {}
 
   async execute(
@@ -32,7 +32,7 @@ export class GetExerciseService {
       ...summaryBase(exercise),
       instructions: exercise.instructions,
       videoUrl: exercise.videoUrl,
-      media: media ? await this.mediaUrlService.sign(media) : null,
+      media: media ? await this.signer.sign(media) : null,
     };
   }
 }

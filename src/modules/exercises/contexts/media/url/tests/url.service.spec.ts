@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeMedia, media, memoryDisk } from '../../../tests/fakeExercises';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import { MediaUrlService } from '../url.service';
 
 describe('MediaUrlService', () => {
@@ -9,7 +10,7 @@ describe('MediaUrlService', () => {
     const disk = memoryDisk();
     const before = Date.now();
 
-    const result = await new MediaUrlService(repository, disk).execute(
+    const result = await new MediaUrlService(repository, new MediaSigner(disk)).execute(
       'org',
       'media',
     );
@@ -25,12 +26,9 @@ describe('MediaUrlService', () => {
   });
 
   it('reads a catalog file from the catalog folder', async () => {
-    const { repository } = fakeMedia();
     const disk = memoryDisk();
 
-    const result = await new MediaUrlService(repository, disk).sign(
-      media({ organizationId: null }),
-    );
+    const result = await new MediaSigner(disk).sign(media({ organizationId: null }));
 
     expect(disk.verifySignedUrl(result.url, 'GET').key).toBe(
       'catalog/exercises/media.mp4',
@@ -42,7 +40,10 @@ describe('MediaUrlService', () => {
     mocks.findVisible.mockResolvedValue(null);
 
     await expect(
-      new MediaUrlService(repository, memoryDisk()).execute('org', 'media'),
+      new MediaUrlService(repository, new MediaSigner(memoryDisk())).execute(
+        'org',
+        'media',
+      ),
     ).rejects.toMatchObject({ errorCode: 'media_not_found' });
   });
 });

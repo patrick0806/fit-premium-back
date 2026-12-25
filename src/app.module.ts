@@ -26,6 +26,7 @@ import { PublicPagesModule } from '@modules/publicPages/publicPages.module';
 import { OrganizationsModule } from '@modules/organizations/organizations.module';
 import { StudentsModule } from '@modules/students/students.module';
 import { ExercisesModule } from '@modules/exercises/exercises.module';
+import { TrainingPlansModule } from '@modules/trainingPlans/trainingPlans.module';
 import { FilesModule } from '@modules/files/files.module';
 import { StudentAuthModule } from '@modules/studentAuth/studentAuth.module';
 import { StudentProfileModule } from '@modules/studentProfile/studentProfile.module';
@@ -124,6 +125,7 @@ const servesFiles = ([
     BrandModule,
     PublicPagesModule,
     ExercisesModule,
+    TrainingPlansModule,
     ...(servesFiles ? [FilesModule] : []),
     RouterModule.register([
       { path: 'auth', module: AuthModule },

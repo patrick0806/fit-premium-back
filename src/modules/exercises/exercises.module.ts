@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import { ImageProcessor } from '@shared/media/imageProcessor';
 import { OrganizationPolicy } from '@shared/polices';
 import {
@@ -26,6 +27,7 @@ import { UpdateExerciseService } from './contexts/update/update.service';
     ExerciseMediaRepository,
     OrganizationPolicy,
     ImageProcessor,
+    MediaSigner,
     ListExercisesService,
     GetExerciseService,
     CreateExerciseService,

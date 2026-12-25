@@ -7,6 +7,7 @@ import {
   exercises,
   MediaStatus,
   organizations,
+  trainingExercises,
   type ExerciseMedia,
 } from '@config/database/schema';
 
@@ -92,18 +93,26 @@ export class ExerciseMediaRepository {
 
   /**
    * The only place media records are removed for being unused. Anything that
-   * starts referencing media, such as prescriptions, MUST be added here.
+   * starts referencing media MUST be added here.
    */
   private async deleteUnused(
     tx: Transaction,
     organizationId: string,
     before: Date,
   ): Promise<ExerciseMedia[]> {
-    const unreferenced = notExists(
-      tx
-        .select({ id: exercises.id })
-        .from(exercises)
-        .where(eq(exercises.mediaId, exerciseMedia.id)),
+    const unreferenced = and(
+      notExists(
+        tx
+          .select({ id: exercises.id })
+          .from(exercises)
+          .where(eq(exercises.mediaId, exerciseMedia.id)),
+      ),
+      notExists(
+        tx
+          .select({ id: trainingExercises.id })
+          .from(trainingExercises)
+          .where(eq(trainingExercises.mediaId, exerciseMedia.id)),
+      ),
     );
     // Locks first: an exercise being saved with one of them finishes before
     // the references are read again, by the delete.

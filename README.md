@@ -106,6 +106,10 @@ pnpm run catalog:sync
 
 Na imagem de produção, rode `node scripts/catalog-sync.mjs` como etapa de deploy, depois das migrations. Os arquivos enviados aos exercícios ficam em `uploads/` em desenvolvimento, servidos por endereços assinados em `/api/v1/files`.
 
+## Treinos em desenvolvimento
+
+Modelos ficam em `/api/v1/organization/training-templates`, o plano de um aluno em `/api/v1/organization/students/<id>/training-plan` e a consulta do aluno em `/api/v1/student/training-plan`. As tabelas vêm da migration `training_plans`; aplique as migrations antes de subir a API.
+
 ## Alunos em desenvolvimento
 
 Com `NODE_ENV=dev`, os e-mails não são enviados: aparecem no log da API, inclusive os links de convite (`/aluno/<código>/convite`) e de senha. `APP_URL` precisa apontar para o frontend.

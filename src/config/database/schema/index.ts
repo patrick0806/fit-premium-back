@@ -7,3 +7,4 @@ export * from './brand';
 export * from './legalAcceptance';
 export * from './authTokens';
 export * from './exercise';
+export * from './training';
