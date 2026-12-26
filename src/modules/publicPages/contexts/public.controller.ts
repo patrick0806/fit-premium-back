@@ -22,6 +22,8 @@ import { API_TAGS } from '@shared/constants';
 import { PublicImageService } from './image/image.service';
 import { publicPageResponse } from './page/page.schema';
 import { PublicPageService } from './page/page.service';
+import { publicPlansResponse } from './plans/plans.schema';
+import { PublicPlansService } from './plans/plans.service';
 import { PublicStudentAccessService } from './studentAccess/studentAccess.service';
 
 /** Every visit arrives with the address of the web server: a higher limit. */
@@ -36,8 +38,16 @@ export class PublicController {
     private readonly pageService: PublicPageService,
     private readonly imageService: PublicImageService,
     private readonly studentAccessService: PublicStudentAccessService,
+    private readonly plansService: PublicPlansService,
     @InjectDisk('files') private readonly disk: StorageDisk,
   ) {}
+
+  @ApiOperation({ summary: 'Catalog of the plans' })
+  @ApiResponse({ status: 200, standardSchema: publicPlansResponse })
+  @Get('plans')
+  plans() {
+    return this.plansService.execute();
+  }
 
   @ApiOperation({ summary: 'Published page' })
   @ApiResponse({ status: 200, standardSchema: publicPageResponse })
