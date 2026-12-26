@@ -4,6 +4,7 @@ import {
   type FrequencyChange,
   type Suspension,
 } from './monthlyFrequency';
+import { sessionDay } from './sessionDay';
 
 const iso = (date: Date) => format(date, 'yyyy-MM-dd');
 const mondayOf = (day: string) =>
@@ -60,12 +61,19 @@ export function weeklyStreak(input: {
     thisMonday > activationDay ? thisMonday : activationDay,
     iso(addDays(mondayOf(today), 6)),
   );
+  const target = Math.ceil(planned / 7);
+  const inForce = changes
+    .filter((change) => sessionDay(change.effectiveFrom) <= today)
+    .sort((a, b) => a.effectiveFrom.getTime() - b.effectiveFrom.getTime())
+    .at(-1)?.weeklyFrequency;
   return {
     current,
     best,
     week: {
       done: doneIn.get(thisMonday) ?? 0,
-      planned: Math.ceil(planned / 7),
+      planned: target,
+      /** The target is below the frequency in force: only part of the week counts. */
+      partial: target < (inForce ?? 0),
       days: Array.from({ length: 7 }, (_, index) => {
         const day = iso(addDays(mondayOf(today), index));
         return { day, completed: completedDays.includes(day) };

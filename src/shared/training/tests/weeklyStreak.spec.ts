@@ -52,6 +52,12 @@ describe('weeklyStreak', () => {
     expect(result.week.planned).toBe(0);
   });
 
+  it('flags a week whose target is below the frequency in force', () => {
+    expect(run(weeks.first).week.partial).toBe(false);
+    const late = run([], { activationDay: '2026-11-28', today: '2026-11-28' });
+    expect(late.week).toMatchObject({ planned: 1, partial: true });
+  });
+
   it('expects only the days since the activation in the first week', () => {
     // Activated on Friday: 3 days of 2 a week expect 1 session.
     const result = run(['2026-11-07'], {

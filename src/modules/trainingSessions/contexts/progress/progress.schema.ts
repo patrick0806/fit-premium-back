@@ -44,6 +44,7 @@ export const progressResponse = z.object({
       week: z.object({
         done: count,
         planned: count,
+        partial: z.boolean(),
         days: z.array(z.object({ day: z.iso.date(), completed: z.boolean() })),
       }),
     })
