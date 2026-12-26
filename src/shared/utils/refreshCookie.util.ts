@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { ADMIN_SESSION_MS } from '@shared/platformAdmin/session';
 
 /** Name with the `__Host-` prefix: browsers accept it only with `Secure`, `Path=/` and no `Domain`. */
 export const REFRESH_COOKIE_NAME = '__Host-refresh';
@@ -15,11 +16,11 @@ const attributes = {
   path: '/',
 };
 
-const refreshCookie = (name: string) => ({
+const refreshCookie = (name: string, maxAge = REFRESH_COOKIE_MAX_AGE_SECONDS) => ({
   set: (reply: FastifyReply, token: string): void => {
     reply.setCookie(name, token, {
       ...attributes,
-      maxAge: REFRESH_COOKIE_MAX_AGE_SECONDS,
+      maxAge,
     });
   },
   clear: (reply: FastifyReply): void => {
@@ -36,3 +37,9 @@ export const {
 } = refreshCookie(REFRESH_COOKIE_NAME);
 
 export const studentRefreshCookie = refreshCookie(STUDENT_REFRESH_COOKIE_NAME);
+
+export const ADMIN_REFRESH_COOKIE_NAME = '__Host-admin-refresh';
+export const adminRefreshCookie = refreshCookie(
+  ADMIN_REFRESH_COOKIE_NAME,
+  ADMIN_SESSION_MS / 1000,
+);

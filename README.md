@@ -81,6 +81,11 @@ Comandos do operador, para pedidos de titulares e encerramento de contas. Leia a
 |---|---|
 | `pnpm run privacy:export` | Reúne em arquivo os dados de um titular |
 | `pnpm run organization:delete` | Mostra o que seria apagado e, com confirmação, exclui uma organização |
+| `pnpm run admin:create <email> "<nome>"` | Cria um administrador da plataforma e mostra uma única vez a senha temporária |
+| `pnpm run admin:disable <email>` | Desativa o administrador e encerra as sessões dele |
+| `pnpm run admin:reset <email>` | Nova senha temporária, apaga autenticador e códigos de recuperação e encerra as sessões |
+
+Administradores são criados e removidos só por esses comandos; não há rota nem tela para isso. O administrador tem 24 horas para entrar em `/admin`, definir a própria senha e configurar o aplicativo autenticador. Entregue a senha temporária por um canal direto. Em um container: `node scripts/admin.mjs create <email> "<nome>"`.
 
 Sem argumentos, cada comando mostra o modo de uso. Nada é apagado automaticamente.
 
@@ -104,6 +109,6 @@ A imagem escuta na porta 3005 e não aplica migrações ao iniciar. A cada publi
 
 3. Publique o frontend da mesma versão quando a mudança afetar o contrato ou a versão dos documentos legais (`src/shared/constants/legal.ts` aqui, `src/lib/legal.ts` lá).
 
-Os comandos do operador também estão na imagem: `node scripts/privacy-export.mjs` e `node scripts/organization-delete.mjs`.
+Os comandos do operador também estão na imagem: `node scripts/privacy-export.mjs`, `node scripts/organization-delete.mjs` e `node scripts/admin.mjs`.
 
-Em `hml` e `prod` a API não inicia sem os campos do S3 e `SUPPORT_EMAIL`, com o `JWT_SECRET` de exemplo, com pagamento simulado ou com o bloqueio de assinatura ligado. Atrás de um proxy, defina `TRUST_PROXY`.
+Em `hml` e `prod` a API não inicia sem os campos do S3, `SUPPORT_EMAIL` e `MFA_ENCRYPTION_KEY` (32 caracteres ou mais, diferente do `JWT_SECRET`), com o `JWT_SECRET` de exemplo, com pagamento simulado ou com o bloqueio de assinatura ligado. Atrás de um proxy, defina `TRUST_PROXY`.

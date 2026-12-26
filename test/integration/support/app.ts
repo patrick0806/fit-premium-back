@@ -93,6 +93,9 @@ export async function createTestApp() {
       studentRefresh: response.cookies.find(
         (cookie) => cookie.name === STUDENT_REFRESH_COOKIE_NAME,
       )?.value,
+      cookies: Object.fromEntries(
+        response.cookies.map((cookie) => [cookie.name, cookie.value]),
+      ),
     };
   }
 
@@ -216,7 +219,12 @@ export async function createTestApp() {
 
   async function reset() {
     await pool.query(
-      'TRUNCATE exercises, exercise_media, organizations, users, subscriptions, legal_acceptances, auth_refresh_tokens, auth_refresh_token_families, auth_email_tokens CASCADE',
+      'TRUNCATE exercises, exercise_media, organizations, users, subscriptions, legal_acceptances, auth_refresh_tokens, auth_refresh_token_families, auth_email_tokens, auth_mfa_totp, auth_mfa_recovery_codes, auth_mfa_failures, platform_audit_events CASCADE',
+    );
+    // The catalog comes from a migration: back to its initial values.
+    await pool.query(
+      `UPDATE plans SET price_cents = CASE code WHEN 'BASIC' THEN 6000 ELSE 10000 END,
+                        student_limit = CASE code WHEN 'BASIC' THEN 10 ELSE 30 END`,
     );
     mailbox.clear();
   }

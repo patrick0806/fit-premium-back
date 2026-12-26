@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { Plan, SubscriptionStatus } from '@config/database/schema';
+import {
+  CATALOG_PLANS,
+  Plan,
+  SubscriptionStatus,
+} from '@config/database/schema';
 
 export const currentSubscriptionResponse = z.object({
   plan: z.enum(Plan).describe('Plan of the organization.'),
@@ -13,6 +17,19 @@ export const currentSubscriptionResponse = z.object({
       available: z.int().min(0).describe('Free seats.'),
     })
     .describe('Seat usage.'),
+  priceCents: z
+    .int()
+    .nullable()
+    .describe('Indicative monthly price; null when negotiated without one.'),
+  plans: z
+    .array(
+      z.object({
+        plan: z.enum(CATALOG_PLANS),
+        studentLimit: z.int(),
+        priceCents: z.int(),
+      }),
+    )
+    .describe('Plans of the catalog, with the current limits and prices.'),
 });
 export type CurrentSubscriptionResponseDto = z.infer<
   typeof currentSubscriptionResponse

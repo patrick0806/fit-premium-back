@@ -43,6 +43,15 @@ describe('RegisterStudentService', () => {
     expect(fake.seats.insertPending).not.toHaveBeenCalled();
   });
 
+  it.each([30, 80])('follows a limit of %i seats', async (studentLimit) => {
+    await expect(
+      run({ studentLimit, activeStudents: studentLimit - 1 }).result,
+    ).resolves.toMatchObject({ id: 's1' });
+    await expect(
+      run({ studentLimit, activeStudents: studentLimit }).result,
+    ).rejects.toMatchObject({ errorCode: 'student_limit_reached' });
+  });
+
   it('keeps the student when the mail fails', async () => {
     await expect(run({}, 'failed').result).resolves.toEqual({
       id: 's1',

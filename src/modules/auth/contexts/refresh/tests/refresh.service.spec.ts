@@ -22,7 +22,11 @@ describe('RefreshService', () => {
   });
 
   it('returns the rotated pair of an active account', async () => {
-    users.findById.mockResolvedValue({ id: 'user-1', isActive: true });
+    users.findById.mockResolvedValue({
+      id: 'user-1',
+      isActive: true,
+      role: 'USER',
+    });
 
     await expect(service.execute('current')).resolves.toEqual(pair);
     expect(users.findById).toHaveBeenCalledWith('user-1');
@@ -48,6 +52,7 @@ describe('RefreshService', () => {
   it.each([
     ['deactivated', { id: 'user-1', isActive: false }],
     ['removed', undefined],
+    ['administrator', { id: 'user-1', isActive: true, role: 'ADMIN' }],
   ])('revokes and refuses a %s account', async (_label, user) => {
     users.findById.mockResolvedValue(user);
 

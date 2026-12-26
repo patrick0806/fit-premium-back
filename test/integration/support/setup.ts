@@ -14,6 +14,7 @@ Object.assign(process.env, {
   NODE_ENV: 'test',
   DATABASE_NAME: database,
   JWT_SECRET: 'integration-tests-only-secret-32-bytes!',
+  MFA_ENCRYPTION_KEY: 'integration-tests-only-mfa-key-32-bytes!',
   APP_URL: 'http://localhost:3000',
   CORS_ORIGIN: 'http://localhost:3000',
   RESEND_API_KEY: 'not-used-in-tests',

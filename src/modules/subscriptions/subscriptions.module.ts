@@ -1,6 +1,10 @@
 import { Global, Module } from '@nestjs/common';
 import { OrganizationPolicy } from '@shared/polices';
-import { SubscriptionsRepository } from '@shared/repository';
+import {
+  PlansRepository,
+  PlatformAuditRepository,
+  SubscriptionsRepository,
+} from '@shared/repository';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 import { ChangePlanService } from './contexts/changePlan/changePlan.service';
 import { CurrentSubscriptionController } from './contexts/current/current.controller';
@@ -12,6 +16,8 @@ import { CurrentSubscriptionService } from './contexts/current/current.service';
   controllers: [CurrentSubscriptionController],
   providers: [
     SubscriptionsRepository,
+    PlansRepository,
+    PlatformAuditRepository,
     SubscriptionAccessService,
     ChangePlanService,
     CurrentSubscriptionService,

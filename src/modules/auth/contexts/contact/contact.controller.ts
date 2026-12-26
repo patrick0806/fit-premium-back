@@ -1,7 +1,7 @@
 import { Body, Controller, Put, Res } from '@nestjs/common';
 import type { FastifyReply } from 'fastify';
 import { CurrentUser, TokenService } from '@nestjs/authentication';
-import { Can } from '@nestjs/authorization';
+import { OwnerAccountRoute } from '@shared/decorators/ownerAccountRoute.decorator';
 import {
   ApiBearerAuth,
   ApiConflictResponse,
@@ -42,7 +42,7 @@ export class ContactController {
   @ApiUnauthorizedResponse({ description: 'No valid session.' })
   @ApiResponse({ status: 422, description: '`password_incorrect`.' })
   @ApiConflictResponse({ description: '`email_taken` or `phone_taken`.' })
-  @Can.Anyone()
+  @OwnerAccountRoute()
   @SessionThrottle(5, minutes(10))
   @Put('me/contact')
   async update(

@@ -41,6 +41,10 @@ export const users = pgTable(
     password: varchar('password', { length: 255 }).notNull(),
     isActive: boolean('is_active').notNull().default(true),
     role: userRoleEnum('role').notNull().default(UserRole.USER),
+    /** Until when an administrator may set up the second factor. */
+    mfaEnrollmentExpiresAt: timestamp('mfa_enrollment_expires_at', {
+      withTimezone: true,
+    }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

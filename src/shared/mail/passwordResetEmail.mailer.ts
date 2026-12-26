@@ -5,6 +5,7 @@ import {
   type PasswordResetLink,
 } from '@nestjs/authentication';
 import { Mailer, type Mailable } from '@nestjs/mail';
+import { UserRole } from '@config/database/schema';
 import { UsersRepository } from '@shared/repository';
 
 @Injectable()
@@ -31,6 +32,10 @@ export class PasswordResetMailer extends PasswordResetHandler {
 
   async findUser(email: string) {
     const found = await this.usersRepository.findCredentials(email);
+    // An administrator is reset by the operator only: no link is sent.
+    if (found?.user.role === UserRole.ADMIN) {
+      return null;
+    }
     return (
       found && {
         id: found.user.id,

@@ -20,6 +20,7 @@ const bucket = {
   S3_REGION: 'us-east-1',
   S3_ACCESS_KEY_ID: 'test-key-id',
   S3_SECRET_ACCESS_KEY: 'test-secret',
+  MFA_ENCRYPTION_KEY: 'a-second-factor-key-for-the-tests-32b',
 };
 
 describe('file storage configuration', () => {

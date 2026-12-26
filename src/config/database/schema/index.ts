@@ -9,3 +9,4 @@ export * from './authTokens';
 export * from './exercise';
 export * from './training';
 export * from './trainingSession';
+export * from './platformAdmin';

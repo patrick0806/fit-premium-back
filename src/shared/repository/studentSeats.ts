@@ -25,6 +25,7 @@ export type ContactTaken = 'email' | 'phone';
 export interface LockedSeats {
   subscription: Subscription;
   activeStudents: number;
+  studentLimit: number;
   findStudent(studentId: string): Promise<Student | null>;
   insertPending(student: NewStudent): Promise<Student | ContactTaken>;
   /** With a password when the student activates the account. */
@@ -44,11 +45,12 @@ export const oneOf = (organizationId: string, studentId: string) =>
 
 /** The operations of `withSeatLock`, in the transaction that holds the lock. */
 export const lockedSeats = (
-  { tx, subscription, activeStudents }: LockedSubscription,
+  { tx, subscription, activeStudents, studentLimit }: LockedSubscription,
   organizationId: string,
 ): LockedSeats => ({
   subscription,
   activeStudents,
+  studentLimit,
   findStudent: async (studentId) => {
     const [student] = await tx
       .select()

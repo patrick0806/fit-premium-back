@@ -65,7 +65,18 @@ describe('organization deletion', () => {
       body: { login: 'ana@example.com', password: PASSWORD },
     });
 
+    await api.query(
+      `INSERT INTO platform_audit_events (actor_origin, action, organization_id)
+       VALUES ('operator', 'organization.viewed', $1)`,
+      [ana.organizationId],
+    );
+
     await service.delete(ana.organizationId, 'Ana Souza Personal');
+
+    // The history of what the platform did outlives the organization.
+    expect(
+      await api.query('SELECT organization_id FROM platform_audit_events'),
+    ).toEqual([{ organization_id: ana.organizationId }]);
 
     for (const [path, token] of [
       ['/auth/me', owner.body.accessToken],

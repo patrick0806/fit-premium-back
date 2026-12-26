@@ -2,7 +2,7 @@ import { ConflictException, Controller, HttpCode, Post } from '@nestjs/common';
 import { CurrentUser, EmailVerificationService } from '@nestjs/authentication';
 import type { AuthUser } from '@shared/interfaces/authUser.interface';
 import { API_TAGS } from '@shared/constants';
-import { Can } from '@nestjs/authorization';
+import { OwnerAccountRoute } from '@shared/decorators/ownerAccountRoute.decorator';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { minutes, Throttle } from '@nestjs/throttler';
 
@@ -19,7 +19,7 @@ export class EmailVerificationController {
       'Sends a new verification link to the address of the signed-in account.',
   })
   @ApiResponse({ status: 202 })
-  @Can.Anyone()
+  @OwnerAccountRoute()
   @Post('mail/verification')
   @HttpCode(202)
   @Throttle({ default: { limit: 3, ttl: minutes(10) } })

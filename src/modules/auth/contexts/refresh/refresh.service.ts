@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { RefreshTokenError, TokenService } from '@nestjs/authentication';
+import { UserRole } from '@config/database/schema';
 import { UsersRepository } from '@shared/repository';
 import { studentIdOf } from '@shared/students/subject';
 import { subjectOf } from '@shared/utils/subjectOf.util';
@@ -19,7 +20,7 @@ export class RefreshService {
       studentIdOf(subject) === null
         ? await this.usersRepository.findById(subject)
         : null;
-    if (!user?.isActive) {
+    if (!user?.isActive || user.role !== UserRole.USER) {
       await this.tokenService.revoke(pair.refreshToken);
       throw new RefreshTokenError('invalid');
     }

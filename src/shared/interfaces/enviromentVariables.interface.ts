@@ -11,6 +11,8 @@ export interface EnviromentVariables {
   NODE_ENV: EnviromentStage;
   PORT: number;
   JWT_SECRET: string;
+  /** Encrypts the authenticator secrets. Required in `hml` and `prod`. */
+  MFA_ENCRYPTION_KEY?: string;
   DATABASE_HOST: string;
   DATABASE_PORT: number;
   DATABASE_USER: string;
@@ -71,6 +73,9 @@ const environmentFields = z.object({
   ]),
   PORT: z.coerce.number().default(3005),
   JWT_SECRET: z.string().min(32).max(100),
+  MFA_ENCRYPTION_KEY: z
+    .union([z.literal(''), z.string().min(32).max(100)])
+    .optional(),
   DATABASE_HOST: z.string().min(2).max(100),
   DATABASE_PORT: z.coerce.number().min(1).max(65535).default(5432),
   DATABASE_USER: z.string().min(2).max(400),
@@ -115,7 +120,11 @@ export const EnviromentSchema = environmentFields.superRefine((env, context) => 
   if (env.SUBSCRIPTION_ENFORCED_FROM) {
     refuse('SUBSCRIPTION_ENFORCED_FROM', 'must be empty while there is no payment provider');
   }
-  for (const name of [...S3_REQUIRED, 'SUPPORT_EMAIL'] as const) {
+  for (const name of [
+    ...S3_REQUIRED,
+    'SUPPORT_EMAIL',
+    'MFA_ENCRYPTION_KEY',
+  ] as const) {
     if (!env[name]) {
       refuse(name, 'is required');
     }

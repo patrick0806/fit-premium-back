@@ -32,7 +32,7 @@ export class ReactivateStudentService {
           throw studentStatusConflict();
         }
         this.access.assertAllowed(seats.subscription);
-        if (!hasFreeSeat(seats.subscription.plan, seats.activeStudents)) {
+        if (!hasFreeSeat(seats.studentLimit, seats.activeStudents)) {
           throw studentLimitReached();
         }
         return seats.activate(studentId);

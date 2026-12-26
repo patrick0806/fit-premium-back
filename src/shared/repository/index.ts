@@ -14,3 +14,8 @@ export { TrainingSessionsRepository } from './trainingSessions.repository';
 export { TrainingFrequencyRepository } from './trainingFrequency.repository';
 export { LegalAcceptancesRepository } from './legalAcceptances.repository';
 export { OverviewRepository } from './overview.repository';
+export { PlansRepository } from './plans.repository';
+export { AuthMfaRepository } from './authMfa.repository';
+export { PlatformAuditRepository } from './platformAudit.repository';
+export { AdminOrganizationsRepository } from './adminOrganizations.repository';
+export { AdminPlansRepository } from './adminPlans.repository';

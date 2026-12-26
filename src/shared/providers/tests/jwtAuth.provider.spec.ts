@@ -44,4 +44,15 @@ describe('JwtAuthProvider.validate', () => {
     expect(await validate(provider, {})).toBeNull();
     expect(users.findById).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ['a fresh session', 60_000, false],
+    ['a session of more than 12 hours', 12 * 60 * 60 * 1000, true],
+  ])('handles an administrator with %s', async (_case, age, refused) => {
+    const { provider } = build({ id: 'a1', password: 'hash', isActive: true, role: 'ADMIN' });
+
+    const user = await validate(provider, { sub: 'a1', adminSignedInAt: Date.now() - age });
+
+    expect(user === null).toBe(refused);
+  });
 });

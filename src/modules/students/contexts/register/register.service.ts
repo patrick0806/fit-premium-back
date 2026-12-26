@@ -28,7 +28,7 @@ export class RegisterStudentService {
       organizationId,
       async (seats) => {
         this.access.assertAllowed(seats.subscription);
-        if (!hasFreeSeat(seats.subscription.plan, seats.activeStudents)) {
+        if (!hasFreeSeat(seats.studentLimit, seats.activeStudents)) {
           throw studentLimitReached();
         }
         const saved = await seats.insertPending({

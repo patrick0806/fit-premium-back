@@ -102,7 +102,13 @@ export class OrganizationDeletionRepository {
          AND c.table_name NOT IN (
                'auth_refresh_token_families',
                'auth_refresh_tokens',
-               'auth_email_tokens'
+               'auth_email_tokens',
+               -- Only platform administrators, who belong to no organization.
+               'auth_mfa_totp',
+               'auth_mfa_recovery_codes',
+               'auth_mfa_failures',
+               -- Kept on purpose: the history of what the platform did.
+               'platform_audit_events'
              )
          AND NOT EXISTS (
                SELECT 1

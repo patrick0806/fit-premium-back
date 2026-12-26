@@ -41,6 +41,17 @@ describe('ReactivateStudentService', () => {
     expect(fake.seats.activate).not.toHaveBeenCalled();
   });
 
+  it.each([30, 80])('follows a limit of %i seats', async (studentLimit) => {
+    const options = { status: StudentStatus.SUSPENDED, studentLimit };
+
+    await expect(
+      run({ ...options, activeStudents: studentLimit - 1 }).result,
+    ).resolves.toMatchObject({ status: 'ACTIVE' });
+    await expect(
+      run({ ...options, activeStudents: studentLimit }).result,
+    ).rejects.toMatchObject({ errorCode: 'student_limit_reached' });
+  });
+
   it('keeps an active student even without a free seat', async () => {
     const { fake, result } = run({
       status: StudentStatus.ACTIVE,

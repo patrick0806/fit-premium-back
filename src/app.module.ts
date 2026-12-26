@@ -20,6 +20,7 @@ import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { HealthModule } from '@modules/health/health.module';
 import { AuthModule } from '@modules/auth/auth.module';
+import { PlatformAdminModule } from '@modules/platformAdmin/platformAdmin.module';
 import { BrandModule } from '@modules/brand/brand.module';
 import { PublicPagesModule } from '@modules/publicPages/publicPages.module';
 import { OrganizationsModule } from '@modules/organizations/organizations.module';
@@ -105,6 +106,13 @@ const servesFiles = ([
         url: process.env.APP_URL + '/verificar-email',
       },
       passwordReset: { url: `${process.env.APP_URL}/redefinir-senha` },
+      // Only administrators have an authenticator. Required in `hml` and `prod`.
+      mfa: {
+        issuer: 'Premium Fit',
+        encryption: process.env.MFA_ENCRYPTION_KEY
+          ? { keys: [process.env.MFA_ENCRYPTION_KEY] }
+          : false,
+      },
     }),
     AuthorizationModule.forRoot(),
     HealthModule,
@@ -114,6 +122,7 @@ const servesFiles = ([
     StudentProfileModule,
     OrganizationsModule,
     SubscriptionsModule,
+    PlatformAdminModule,
     StudentsModule,
     BrandModule,
     PublicPagesModule,
@@ -124,6 +133,7 @@ const servesFiles = ([
     ...(servesFiles ? [FilesModule] : []),
     RouterModule.register([
       { path: 'auth', module: AuthModule },
+      { path: 'admin', module: PlatformAdminModule },
       { path: 'organization', module: OrganizationsModule },
       { path: 'student-auth', module: StudentAuthModule },
       { path: 'student', module: StudentProfileModule },

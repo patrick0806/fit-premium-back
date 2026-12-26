@@ -1,5 +1,6 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { UserRole } from '@config/database/schema';
 import { UsersRepository } from '@shared/repository';
 import { isEmailLogin } from '@shared/validation/login.schema';
 
@@ -18,7 +19,8 @@ export class SignInService {
 
     const valid = await this.passwordHasher.verify(password, user?.password);
 
-    if (!user || !valid || !user.isActive) {
+    // An administrator has its own sign-in, and is unknown to this one.
+    if (!user || !valid || !user.isActive || user.role !== UserRole.USER) {
       throw new UnauthorizedException('Invalid credentials');
     }
 

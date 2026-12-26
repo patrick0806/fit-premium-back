@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { Can } from '@nestjs/authorization';
+import { OwnerAccountRoute } from '@shared/decorators/ownerAccountRoute.decorator';
 import {
   ApiBearerAuth,
   ApiConflictResponse,
@@ -31,7 +31,7 @@ export class LegalAcceptanceController {
   @ApiNoContentResponse()
   @ApiConflictResponse({ description: '`legal_outdated`.' })
   @ApiUnauthorizedResponse({ description: 'No valid session.' })
-  @Can.Anyone()
+  @OwnerAccountRoute()
   @HttpCode(204)
   @Post('me/legal-acceptances')
   accept(

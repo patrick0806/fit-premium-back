@@ -9,4 +9,5 @@ export const API_TAGS = {
   STUDENT_AUTH: 'Student auth',
   STUDENT: 'Student',
   PUBLIC: 'Public',
+  ADMIN: 'Platform admin',
 };

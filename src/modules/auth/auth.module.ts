@@ -1,3 +1,5 @@
+import { OwnerAccountPolicy } from '@shared/polices/ownerAccount.policy';
+import { AuthMfaRepository } from '@shared/repository';
 import { Module } from '@nestjs/common';
 import {
   AuthEmailTokensRepository,
@@ -48,6 +50,8 @@ import { UpdateContactService } from './contexts/contact/contact.service';
         AccountsRepository,
         AuthRefreshTokensRepository,
         AuthEmailTokensRepository,
+        AuthMfaRepository,
+        OwnerAccountPolicy,
         JwtAuthProvider,
         EmailVerificationMailer,
         PasswordResetMailer,

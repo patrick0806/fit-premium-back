@@ -9,11 +9,11 @@ import pg from 'pg';
 
 const STAGES = ['dev', 'test'];
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1'];
-/** Same limits as `shared/constants/plans.ts`, which a script cannot import. */
-const PLAN_LIMITS = { BASIC: 10, STANDARD: 30 };
+const PLANS = ['BASIC', 'STANDARD', 'BUSINESS'];
 const STATUSES = ['TRIAL', 'ACTIVE', 'PAYMENT_PENDING', 'SUSPENDED', 'CANCELED', 'EXPIRED'];
 const USAGE =
   'Usage: pnpm run dev:entitlement --email <owner> [--plan BASIC|STANDARD] ' +
+  '[--plan BUSINESS --limit 80] ' +
   `[--status ${STATUSES.join('|')}] [--trial-ends-at 2027-01-08T12:00:00Z]`;
 
 class Refused extends Error {}
@@ -29,16 +29,23 @@ function readArguments() {
     options: {
       email: { type: 'string' },
       plan: { type: 'string' },
+      limit: { type: 'string' },
       status: { type: 'string' },
       'trial-ends-at': { type: 'string' },
     },
   });
-  const { email, plan, status, 'trial-ends-at': trialEndsAt } = values;
+  const { email, plan, limit, status, 'trial-ends-at': trialEndsAt } = values;
   if (!email || (!plan && !status && !trialEndsAt)) {
     throw new Refused(USAGE);
   }
-  if (plan !== undefined && !Object.hasOwn(PLAN_LIMITS, plan)) {
+  if (plan !== undefined && !PLANS.includes(plan)) {
     throw new Refused(`Unknown plan "${plan}". ${USAGE}`);
+  }
+  if ((plan === 'BUSINESS') !== (limit !== undefined)) {
+    throw new Refused(`BUSINESS, and only it, takes a --limit. ${USAGE}`);
+  }
+  if (limit !== undefined && !(/^\d{1,5}$/.test(limit) && +limit >= 1 && +limit <= 10000)) {
+    throw new Refused(`Invalid limit "${limit}". ${USAGE}`);
   }
   if (status !== undefined && !STATUSES.includes(status)) {
     throw new Refused(`Unknown status "${status}". ${USAGE}`);
@@ -50,13 +57,19 @@ function readArguments() {
   ) {
     throw new Refused(`Invalid date "${trialEndsAt}". ${USAGE}`);
   }
-  return { email: email.trim().normalize('NFC').toLowerCase(), plan, status, trialEndsAt };
+  return {
+    email: email.trim().normalize('NFC').toLowerCase(),
+    plan,
+    limit: limit === undefined ? undefined : Number(limit),
+    status,
+    trialEndsAt,
+  };
 }
 
 const describe = (row) =>
-  `plan=${row.plan} status=${row.status} trialEndsAt=${row.trial_ends_at.toISOString()}`;
+  `plan=${row.plan}${row.custom_student_limit ? ` limit=${row.custom_student_limit}` : ''} status=${row.status} trialEndsAt=${row.trial_ends_at.toISOString()}`;
 
-async function apply(client, { email, plan, status, trialEndsAt }) {
+async function apply(client, { email, plan, limit, status, trialEndsAt }) {
   // Same lock as the seat operations, so the count cannot change under us.
   const { rows: [current] } = await client.query(
     `SELECT s.*, o.name AS organization_name
@@ -71,23 +84,31 @@ async function apply(client, { email, plan, status, trialEndsAt }) {
     throw new Refused('No organization owner has this email.');
   }
   if (plan) {
+    // Shared lock, so the catalog cannot shrink under us.
+    const { rows: catalog } = await client.query(
+      'SELECT code, student_limit FROM plans ORDER BY code FOR SHARE',
+    );
+    const seats = limit ?? catalog.find((row) => row.code === plan).student_limit;
     const { rows: [{ active }] } = await client.query(
       `SELECT count(*)::int AS active FROM students
         WHERE organization_id = $1 AND status = 'ACTIVE'`,
       [current.organization_id],
     );
-    if (active > PLAN_LIMITS[plan]) {
+    if (active > seats) {
       throw new Refused(
-        `${plan} allows ${PLAN_LIMITS[plan]} active students and there are ${active}. Suspend some first.`,
+        `${plan} allows ${seats} active students and there are ${active}. Suspend some first.`,
       );
     }
   }
   const { rows: [updated] } = await client.query(
     `UPDATE subscriptions
-        SET plan = coalesce($2, plan), status = coalesce($3, status),
+        SET plan = coalesce($2::subscription_plan, plan),
+            custom_student_limit = CASE WHEN $2::text IS NULL THEN custom_student_limit ELSE $5::int END,
+            custom_price_cents = CASE WHEN $2::text IS NULL THEN custom_price_cents END,
+            status = coalesce($3, status),
             trial_ends_at = coalesce($4, trial_ends_at), updated_at = now()
       WHERE id = $1 RETURNING *`,
-    [current.id, plan ?? null, status ?? null, trialEndsAt ?? null],
+    [current.id, plan ?? null, status ?? null, trialEndsAt ?? null, limit ?? null],
   );
   return { organization: current.organization_name, before: current, after: updated };
 }

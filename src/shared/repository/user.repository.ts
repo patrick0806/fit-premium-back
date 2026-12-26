@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { authEmailTokens, users, type User } from '@config/database/schema';
+import {
+  authEmailTokens,
+  UserRole,
+  users,
+  type User,
+} from '@config/database/schema';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   isUniqueViolation,
@@ -90,6 +95,18 @@ export class UsersRepository {
       .update(users)
       .set({ password: passwordHash, updatedAt: new Date() })
       .where(eq(users.id, id));
+  }
+
+  /** The administrator's own password; the setup window closes. */
+  async completeAdminSetup(id: string, passwordHash: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({
+        password: passwordHash,
+        mfaEnrollmentExpiresAt: null,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(users.id, id), eq(users.role, UserRole.ADMIN)));
   }
 
   /**

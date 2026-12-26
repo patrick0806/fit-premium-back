@@ -4,7 +4,7 @@ import { SignInService } from '../signIn.service';
 
 describe('SignInService', () => {
   it('signs in an active user and rehashes an outdated password', async () => {
-    const user = { id: 'user-1', password: 'old-hash', isActive: true };
+    const user = { id: 'user-1', password: 'old-hash', isActive: true, role: 'USER' };
     const usersRepository = {
       findByEmail: vi.fn().mockResolvedValue(user),
       updatePasswordHash: vi.fn(),
@@ -47,7 +47,7 @@ describe('SignInService', () => {
   });
 
   it('accepts a current password hash without rehashing', async () => {
-    const user = { id: 'user-1', password: 'hash', isActive: true };
+    const user = { id: 'user-1', password: 'hash', isActive: true, role: 'USER' };
     const usersRepository = {
       findByEmail: vi.fn().mockResolvedValue(user),
       updatePasswordHash: vi.fn(),
@@ -72,6 +72,17 @@ describe('SignInService', () => {
     );
     await expect(
       service.execute('missing@example.com', 'password'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('answers an administrator as a wrong credential', async () => {
+    const admin = { password: 'hash', isActive: true, role: 'ADMIN' };
+    const service = new SignInService(
+      { findByEmail: vi.fn().mockResolvedValue(admin) } as never,
+      { verify: vi.fn().mockResolvedValue(true) } as never,
+    );
+    await expect(
+      service.execute('admin@example.com', 'password'),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

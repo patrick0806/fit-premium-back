@@ -99,7 +99,9 @@ describe('dev:entitlement', () => {
       ['--email', 'no@example.com', '--status', 'ACTIVE'],
       {},
     ],
-    ['with an unknown plan', [...EMAIL, '--plan', 'BUSINESS'], {}],
+    ['with an unknown plan', [...EMAIL, '--plan', 'GOLD'], {}],
+    ['with Business without a limit', [...EMAIL, '--plan', 'BUSINESS'], {}],
+    ['with a limit out of Business', [...EMAIL, '--plan', 'BASIC', '--limit', '5'], {}],
     ['with an unknown status', [...EMAIL, '--status', 'FREE'], {}],
     ['with an invalid date', [...EMAIL, '--trial-ends-at', 'amanhã'], {}],
     ['with an unknown option', [...EMAIL, '--limit', '99'], {}],
@@ -112,6 +114,30 @@ describe('dev:entitlement', () => {
     expect(result.ok).toBe(false);
     expect(result.output).not.toBe('');
     expect(await subscription()).toEqual(before);
+  });
+
+  it('sets and leaves Business with its own limit', async () => {
+    const business = [...EMAIL, '--plan', 'BUSINESS', '--limit', '80'];
+    const limit = () =>
+      api.query('SELECT custom_student_limit FROM subscriptions');
+
+    expect((await entitlement(business)).ok).toBe(true);
+    expect(await limit()).toEqual([{ custom_student_limit: 80 }]);
+    expect((await entitlement([...EMAIL, '--status', 'ACTIVE'])).ok).toBe(true);
+    expect(await limit()).toEqual([{ custom_student_limit: 80 }]);
+    expect((await entitlement([...EMAIL, '--plan', 'BASIC'])).ok).toBe(true);
+    expect(await limit()).toEqual([{ custom_student_limit: null }]);
+  });
+
+  it('follows the current limit of the catalog', async () => {
+    await api.query(`UPDATE plans SET student_limit = 3 WHERE code = 'BASIC'`);
+    await entitlement([...EMAIL, '--plan', 'STANDARD']);
+    await addActiveStudents(4);
+
+    const result = await entitlement([...EMAIL, '--plan', 'BASIC']);
+
+    expect(result.ok).toBe(false);
+    expect(result.output).toContain('allows 3 active');
   });
 
   it('refuses a plan smaller than the active students', async () => {

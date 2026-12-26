@@ -38,6 +38,11 @@ describe('plan and seats', () => {
       trialEndsAt: expect.any(String),
       blocked: false,
       students: { active: 0, limit: 10, available: 10 },
+      priceCents: 6000,
+      plans: [
+        { plan: 'BASIC', studentLimit: 10, priceCents: 6000 },
+        { plan: 'STANDARD', studentLimit: 30, priceCents: 10000 },
+      ],
     });
   });
 
@@ -81,6 +86,35 @@ describe('plan and seats', () => {
       unavailable,
     );
     expect(await usage()).toEqual({ active: 30, limit: 30, available: 0 });
+  });
+
+  it('follows the catalog on the next operation', async () => {
+    await seedStudents(api, org, 'ACTIVE', 10);
+    await api.query(`UPDATE plans SET student_limit = 15 WHERE code = 'BASIC'`);
+
+    await students.register.execute(org, newStudent('a@example.com'));
+
+    expect(await usage()).toEqual({ active: 10, limit: 15, available: 5 });
+  });
+
+  it('holds the negotiated limit of a Business', async () => {
+    await api.query(
+      `UPDATE subscriptions SET plan = 'BUSINESS', custom_student_limit = 2`,
+    );
+    const pending = await seedStudents(api, org, 'PENDING', 3);
+
+    const activations = await Promise.allSettled(
+      pending.map((id) => students.activate.execute(org, id)),
+    );
+
+    expect(
+      activations.filter((r) => r.status === 'fulfilled'),
+    ).toHaveLength(2);
+    expect(await subscription()).toMatchObject({
+      plan: 'BUSINESS',
+      students: { active: 2, limit: 2, available: 0 },
+      priceCents: null,
+    });
   });
 
   it('frees the seat on suspension', async () => {

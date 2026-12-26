@@ -26,12 +26,14 @@ function setup({
   organization = { id: 'org' } as object | null,
   student = fakeStudent() as Student | null,
   activeStudents = 0,
+  studentLimit = 10,
   blocked = false,
   consumed = true,
 } = {}) {
   const seats = {
     subscription: { plan: Plan.BASIC, status: SubscriptionStatus.ACTIVE },
     activeStudents,
+    studentLimit,
     findStudent: vi.fn().mockResolvedValue(student),
     consumeLink: vi.fn().mockResolvedValue(consumed),
     removeInvites: vi.fn(),
@@ -129,16 +131,27 @@ describe('ActivateStudentService', () => {
     },
   );
 
-  it.each([{ activeStudents: 10 }, { blocked: true }])(
-    'keeps the link with %o',
-    async (options) => {
-      const { seats, run } = setup(options);
+  it.each([10, 30, 80])('takes the last of %i seats', async (studentLimit) => {
+    const { seats, run } = setup({
+      studentLimit,
+      activeStudents: studentLimit - 1,
+    });
 
-      await expect(run()).rejects.toMatchObject({
-        status: 403,
-        errorCode: 'access_unavailable',
-      });
-      expect(seats.consumeLink).not.toHaveBeenCalled();
-    },
-  );
+    await run();
+    expect(seats.activate).toHaveBeenCalled();
+  });
+
+  it.each([
+    { activeStudents: 10 },
+    { activeStudents: 80, studentLimit: 80 },
+    { blocked: true },
+  ])('keeps the link with %o', async (options) => {
+    const { seats, run } = setup(options);
+
+    await expect(run()).rejects.toMatchObject({
+      status: 403,
+      errorCode: 'access_unavailable',
+    });
+    expect(seats.consumeLink).not.toHaveBeenCalled();
+  });
 });

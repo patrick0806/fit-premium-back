@@ -50,12 +50,17 @@ describe('tenant isolation', () => {
   it('refuses a platform admin, who has no organization', async () => {
     const { ana } = await twoOrganizations();
     await api.query(
-      `INSERT INTO users (name, email, password, role, email_verified)
-       SELECT 'Admin', 'admin@example.com', password, 'ADMIN', true FROM users WHERE email = $1`,
+      `INSERT INTO users (name, email, password, role, email_verified, mfa_enrollment_expires_at)
+       SELECT 'Admin', 'admin@example.com', password, 'ADMIN', true, now() + interval '1 hour'
+         FROM users WHERE email = $1`,
       [ana.email],
     );
-    const signedIn = await api.request('POST', '/auth/sign-in', {
+    const owner = await api.request('POST', '/auth/sign-in', {
       body: { login: 'admin@example.com', password: PASSWORD },
+    });
+    expect(owner.status).toBe(401);
+    const signedIn = await api.request('POST', '/admin/auth/sign-in', {
+      body: { email: 'admin@example.com', password: PASSWORD },
     });
 
     const response = await api.request('GET', '/organization', { token: signedIn.body.accessToken });

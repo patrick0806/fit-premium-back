@@ -6,9 +6,10 @@ import {
   StudentStatus,
   students,
   subscriptions,
-  type Plan,
   type Subscription,
 } from '@config/database/schema';
+import { studentLimitOf, type PlanCatalog } from '@shared/subscriptions/seats';
+import { readCatalog } from './planCatalog';
 
 export type Transaction = Parameters<
   Parameters<NodePgDatabase['transaction']>[0]
@@ -18,6 +19,9 @@ export interface LockedSubscription {
   tx: Transaction;
   subscription: Subscription;
   activeStudents: number;
+  /** Seats of the organization now, and the catalog they may come from. */
+  studentLimit: number;
+  catalog: PlanCatalog;
 }
 
 const activeStudentsOf = (organizationId: string) =>
@@ -64,6 +68,7 @@ export class SubscriptionsRepository {
    * Serializes everything that takes a seat or changes the plan of one
    * organization: the subscription row is locked until `work` ends, and the
    * count is read after the lock, so it sees what the previous holder wrote.
+   * The catalog is locked too, so its limits cannot shrink meanwhile.
    * `null` subscription means the organization does not exist.
    */
   withSubscriptionLock<T>(
@@ -79,22 +84,33 @@ export class SubscriptionsRepository {
       if (!subscription) {
         return work(null);
       }
+      const catalog = await readCatalog(tx, { share: true });
       const activeStudents = await tx.$count(
         students,
         activeStudentsOf(organizationId),
       );
-      return work({ tx, subscription, activeStudents });
+      return work({
+        tx,
+        subscription,
+        activeStudents,
+        catalog,
+        studentLimit: studentLimitOf(subscription, catalog),
+      });
     });
   }
 
+  /** Outside Business, `custom` clears what was negotiated. */
   async updatePlan(
     tx: Transaction,
     organizationId: string,
-    plan: Plan,
+    values: Pick<
+      Subscription,
+      'plan' | 'customStudentLimit' | 'customPriceCents'
+    >,
   ): Promise<void> {
     await tx
       .update(subscriptions)
-      .set({ plan, updatedAt: new Date() })
+      .set({ ...values, updatedAt: new Date() })
       .where(eq(subscriptions.organizationId, organizationId));
   }
 }

@@ -19,6 +19,7 @@ const S3 = {
   S3_ACCESS_KEY_ID: 'id',
   S3_SECRET_ACCESS_KEY: 'key',
   SUPPORT_EMAIL: 'suporte@example.test',
+  MFA_ENCRYPTION_KEY: 'a-second-factor-key-for-the-tests-32b',
 };
 const FROM = '2027-01-15T00:00:00-03:00';
 
@@ -81,5 +82,26 @@ describe('signing secret', () => {
     for (const stage of ['hml', 'prod']) {
       expect(refused({ ...S3, NODE_ENV: stage, JWT_SECRET: EXAMPLE })).toEqual(['JWT_SECRET']);
     }
+  });
+});
+
+describe('second-factor key', () => {
+  it.each(['hml', 'prod'])('is required in %s', (stage) => {
+    expect(refused({ ...S3, NODE_ENV: stage, MFA_ENCRYPTION_KEY: '' })).toEqual([
+      'MFA_ENCRYPTION_KEY',
+    ]);
+  });
+
+  it('is optional in development and never shown when too short', () => {
+    expect(refused({})).toEqual([]);
+    const result = EnviromentSchema.safeParse({
+      ...base,
+      MFA_ENCRYPTION_KEY: 'short-key',
+    });
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([
+      'MFA_ENCRYPTION_KEY',
+    ]);
+    expect(JSON.stringify(result.error?.issues)).not.toContain('short-key');
   });
 });

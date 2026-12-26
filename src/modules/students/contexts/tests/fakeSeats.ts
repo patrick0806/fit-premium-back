@@ -20,6 +20,7 @@ export interface FakeSeats {
 export function fakeSeats({
   status = StudentStatus.PENDING as StudentStatus | null,
   activeStudents = 0,
+  studentLimit = 10,
   blocked = false,
   taken = null as 'email' | 'phone' | null,
 } = {}): FakeSeats {
@@ -31,6 +32,7 @@ export function fakeSeats({
       trialEndsAt: new Date(0),
     },
     activeStudents,
+    studentLimit,
     findStudent: vi.fn().mockResolvedValue(student),
     insertPending: vi.fn(
       async (data) =>

@@ -65,6 +65,8 @@ export async function exportOrganization(db: NodePgDatabase, id: string) {
     subscription: await db
       .select({
         plan: subscriptions.plan,
+        customStudentLimit: subscriptions.customStudentLimit,
+        customPriceCents: subscriptions.customPriceCents,
         status: subscriptions.status,
         trialEndsAt: subscriptions.trialEndsAt,
       })

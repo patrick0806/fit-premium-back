@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { Can } from '@nestjs/authorization';
+import { OwnerAccountRoute } from '@shared/decorators/ownerAccountRoute.decorator';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -25,7 +25,7 @@ export class MeController {
   @ApiBearerAuth()
   @ApiResponse({ status: 200, standardSchema: meResponse })
   @ApiUnauthorizedResponse({ description: 'No valid session.' })
-  @Can.Anyone()
+  @OwnerAccountRoute()
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.service.execute(user);

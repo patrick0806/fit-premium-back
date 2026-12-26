@@ -26,6 +26,7 @@ COPY --from=build /app/src/config/database/migrations ./migrations
 COPY --from=build /app/scripts/migrate.mjs ./scripts/migrate.mjs
 COPY --from=build /app/scripts/catalog-sync.mjs ./scripts/catalog-sync.mjs
 COPY --from=build /app/scripts/operator.mjs ./scripts/operator.mjs
+COPY --from=build /app/scripts/admin.mjs ./scripts/admin.mjs
 COPY --from=build /app/scripts/organization-delete.mjs ./scripts/organization-delete.mjs
 COPY --from=build /app/scripts/privacy-export.mjs ./scripts/privacy-export.mjs
 COPY --from=build /app/catalog ./catalog

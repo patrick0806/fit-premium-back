@@ -88,6 +88,11 @@ describe('privacy export', () => {
     const data = JSON.parse(text);
     expect(data.owner[0].email).toBe('ana@example.com');
     expect(data.students).toHaveLength(1);
+    expect(data.subscription[0]).toMatchObject({
+      plan: 'BASIC',
+      customStudentLimit: null,
+      customPriceCents: null,
+    });
     expect(data.trainingTemplates).toHaveLength(1);
     expect(data.page[0].slug).toBe(ana.slug);
     expect(text).not.toMatch(SECRETS);

@@ -4,6 +4,11 @@ import {
   JwtBearerProvider,
   type JwtClaims,
 } from '@nestjs/authentication';
+import { UserRole } from '@config/database/schema';
+import {
+  ADMIN_SIGNED_IN_AT,
+  isAdminSessionOver,
+} from '@shared/platformAdmin/session';
 import type { AuthUser } from '@shared/interfaces/authUser.interface';
 import { UsersRepository } from '@shared/repository';
 import { studentIdOf } from '@shared/students/subject';
@@ -30,6 +35,14 @@ export class JwtAuthProvider extends JwtBearerProvider<AuthUser> {
     }
     const user = await this.usersRepository.findById(claims.sub);
     if (!user || !user.isActive) {
+      return null;
+    }
+    // Access issued just before the end of the session does not outlive it.
+    if (
+      user.role === UserRole.ADMIN &&
+      claims[ADMIN_SIGNED_IN_AT] !== undefined &&
+      isAdminSessionOver(claims[ADMIN_SIGNED_IN_AT])
+    ) {
       return null;
     }
     const { password: _password, ...safeUser } = user;

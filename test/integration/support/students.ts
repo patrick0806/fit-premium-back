@@ -1,3 +1,4 @@
+import type { Plan } from '../../../src/config/database/schema';
 import { ChangePlanService } from '../../../src/modules/subscriptions/contexts/changePlan/changePlan.service';
 import { ActivateStudentService } from '../../../src/modules/students/contexts/activate/activate.service';
 import { ReactivateStudentService } from '../../../src/modules/students/contexts/reactivate/reactivate.service';
@@ -46,7 +47,16 @@ export function studentOperations(api: TestApp) {
     activate: { execute: activator(api) },
     suspend: get(SuspendStudentService),
     reactivate: get(ReactivateStudentService),
-    changePlan: get(ChangePlanService),
+    changePlan: {
+      /** As an administrator would, once the trial is over. */
+      execute: (organizationId: string, plan: 'BASIC' | 'STANDARD') =>
+        get(ChangePlanService).execute(
+          organizationId,
+          { plan: plan as Plan, reason: 'integration test' },
+          '00000000-0000-4000-8000-000000000000',
+          new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+        ),
+    },
   };
 }
 

@@ -86,7 +86,7 @@ export class ActivateStudentService {
         }
         if (
           this.access.isBlocked(seats.subscription, now) ||
-          !hasFreeSeat(seats.subscription.plan, seats.activeStudents)
+          !hasFreeSeat(seats.studentLimit, seats.activeStudents)
         ) {
           throw accessUnavailable();
         }
