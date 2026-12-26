@@ -7,37 +7,6 @@ export enum EnviromentStage {
   HML = 'hml',
 }
 
-export interface EnviromentVariables {
-  NODE_ENV: EnviromentStage;
-  PORT: number;
-  JWT_SECRET: string;
-  /** Encrypts the authenticator secrets. Required in `hml` and `prod`. */
-  MFA_ENCRYPTION_KEY?: string;
-  DATABASE_HOST: string;
-  DATABASE_PORT: number;
-  DATABASE_USER: string;
-  DATABASE_PASSWORD: string;
-  DATABASE_NAME: string;
-  RESEND_API_KEY: string;
-  MAIL_FROM: string;
-  /** Where an owner asks for help. Required in `hml` and `prod`. */
-  SUPPORT_EMAIL?: string;
-  APP_URL: string;
-  CORS_ORIGIN: string;
-  TRUST_PROXY?: number;
-  /** File storage, required in `hml` and `prod` only. */
-  S3_BUCKET?: string;
-  S3_REGION?: string;
-  S3_ACCESS_KEY_ID?: string;
-  S3_SECRET_ACCESS_KEY?: string;
-  S3_ENDPOINT?: string;
-  S3_FORCE_PATH_STYLE?: boolean | '';
-  /** ISO instant from which ended accounts are blocked. Empty: blocking off. */
-  SUBSCRIPTION_ENFORCED_FROM?: string;
-  /** `mock` simulates payments, in `dev` and `test` only. Empty: none. */
-  PAYMENT_PROVIDER?: '' | 'mock';
-}
-
 /** Browser origin allowed to call the API: scheme, host and port only. */
 const corsOriginSchema = z.url().refine(
   (value) => {

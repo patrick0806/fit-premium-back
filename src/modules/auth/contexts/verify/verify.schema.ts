@@ -10,4 +10,3 @@ export const verifyResponse = z.object({
 });
 
 export type VerifyDTO = z.infer<typeof verifySchema>;
-export type VerifyResponseDTO = z.infer<typeof verifyResponse>;

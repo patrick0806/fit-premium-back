@@ -70,7 +70,6 @@ export const exerciseSummary = z.object({
   hasMedia: z.boolean().describe('Has a file or an external link.'),
   ...previewFields,
 });
-export type ExerciseSummary = z.infer<typeof exerciseSummary>;
 
 export const exerciseDetail = z.object({
   ...summaryFields,
