@@ -25,15 +25,17 @@ export class StudentPasswordResetService {
   ): Promise<void> {
     const organization = await this.studentAccess.find(accessCode);
     const link = await this.studentLinksRepository.findByToken(token);
-    const student =
-      organization &&
-      link?.purpose === StudentLinkPurpose.PASSWORD_RESET &&
-      link.expiresAt > now
-        ? await this.studentsRepository.findById(
-            organization.id,
-            link.studentId,
-          )
-        : null;
+    if (
+      !organization ||
+      link?.purpose !== StudentLinkPurpose.PASSWORD_RESET ||
+      link.expiresAt <= now
+    ) {
+      throw linkInvalid();
+    }
+    const student = await this.studentsRepository.findById(
+      organization.id,
+      link.studentId,
+    );
     if (
       student?.status !== StudentStatus.ACTIVE ||
       student.email !== link.email
@@ -45,14 +47,14 @@ export class StudentPasswordResetService {
       throw accessUnavailable();
     }
     const hash = await this.passwordHasher.hash(password);
-    if (!(await this.studentLinksRepository.consume(token))) {
-      throw linkInvalid();
-    }
-    await this.studentsRepository.updatePassword(
+    const changed = await this.studentsRepository.resetPassword(
       organization.id,
       student.id,
+      token,
       hash,
     );
-    await this.studentsRepository.revokeSessions(student.id);
+    if (!changed) {
+      throw linkInvalid();
+    }
   }
 }

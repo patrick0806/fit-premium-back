@@ -4,6 +4,7 @@ import {
   StudentsRepository,
 } from '@shared/repository';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
+import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
 import { studentNotFound } from '@shared/subscriptions/errors';
 import type { StudentProfileDto } from '../profile.schema';
 
@@ -12,6 +13,7 @@ export class StudentProfileService {
   constructor(
     private readonly studentsRepository: StudentsRepository,
     private readonly organizationsRepository: OrganizationsRepository,
+    private readonly legal: LegalAcceptanceService,
   ) {}
 
   /** Field by field: the note of the personal and the password never leave. */
@@ -31,6 +33,7 @@ export class StudentProfileService {
       email: student.email,
       phoneNumber: student.phoneNumber,
       accessCode: organization.studentAccessCode,
+      pendingDocuments: await this.legal.pending({ studentId: id }),
     };
   }
 

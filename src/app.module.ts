@@ -16,10 +16,9 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { fileURLToPath } from 'node:url';
 import { RouterModule } from '@nestjs/core';
 import { accountThrottler } from '@shared/guards/accountThrottle';
+import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { IdempotencyModule } from '@nestjs/idempotency';
 import { HealthModule } from '@modules/health/health.module';
-import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from '@modules/auth/auth.module';
 import { BrandModule } from '@modules/brand/brand.module';
 import { PublicPagesModule } from '@modules/publicPages/publicPages.module';
@@ -35,8 +34,6 @@ import { StudentIdentityModule } from '@shared/students/studentIdentity.module';
 import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
 import { StorageModule } from '@nestjs/storage';
 import { createStorageDisk } from '@config/storage/storageDisk.factory';
-// The project has its own `ScheduleModule`.
-import { ScheduleModule as CronModule } from '@nestjs/schedule';
 
 const databaseUrl = new URL('postgresql://localhost');
 databaseUrl.hostname = process.env.DATABASE_HOST ?? 'localhost';
@@ -57,8 +54,6 @@ const servesFiles = ([
       isGlobal: true,
       validationSchema: EnviromentSchema,
     }),
-    EventEmitterModule.forRoot(),
-    CronModule.forRoot(),
     DrizzleModule.forRoot({
       drizzle,
       connection: databaseUrl.toString(),
@@ -94,14 +89,10 @@ const servesFiles = ([
         }),
       }),
     }),
-    IdempotencyModule.forRoot({
-      scope: { http: (request) => request.user?.id },
-      storeTimeout: '10s',
-    }),
     AuthenticationModule.forRoot({
       accessToken: {
         key: process.env.JWT_SECRET!,
-        issuer: 'https://api.example.com',
+        issuer: tokenIssuer(process.env.APP_URL!),
         audience: 'web-app',
         ttl: '15m',
       },

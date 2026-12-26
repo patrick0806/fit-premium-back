@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import { LEGAL_VERSIONS } from '../../../src/shared/constants/legal';
 import { PASSWORD, type TestApp } from './app';
 import { createTenant } from './students';
 
@@ -37,6 +38,14 @@ export async function invite(
   };
 }
 
+/** What the invite screen sends along with the password. */
+export const ACCEPTED = {
+  termsAccepted: true,
+  termsVersion: LEGAL_VERSIONS.TERMS,
+  privacyAcknowledged: true,
+  privacyVersion: LEGAL_VERSIONS.PRIVACY_POLICY,
+};
+
 export const accept = (
   api: TestApp,
   coach: Coach,
@@ -44,7 +53,7 @@ export const accept = (
   password = PASSWORD,
 ) =>
   api.request('POST', '/student-auth/accept-invite', {
-    body: { accessCode: coach.code, token, password },
+    body: { accessCode: coach.code, token, password, ...ACCEPTED },
   });
 
 export const studentSignIn = (

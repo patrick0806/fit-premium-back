@@ -51,6 +51,7 @@ describe('life of a student', () => {
       name: 'Lia Martins',
       email: 'lia@example.com',
       phoneNumber: '11987654321',
+      pendingDocuments: [],
       accessCode: coach.code,
     });
     expect((await accept(api, coach, token)).body.code).toBe('link_invalid');
@@ -228,7 +229,7 @@ describe('separation', () => {
 
 describe('simultaneous use', () => {
   const statuses = async (calls: Promise<{ status: number }>[]) =>
-    (await Promise.all(calls)).map((response) => response.status).sort();
+    (await Promise.all(calls)).map((response) => response.status).sort((a, b) => a - b);
 
   it('activates once with one link or the two channels', async () => {
     const same = await invite(api, coach, 'um@example.com');

@@ -4,13 +4,14 @@ import { EnviromentSchema } from '@shared/interfaces/enviromentVariables.interfa
 import { createStorageDisk } from '../storageDisk.factory';
 
 const base = {
-  JWT_SECRET: 'secret-value',
+  JWT_SECRET: 'a-secret-only-for-these-tests-32b',
   DATABASE_HOST: 'localhost',
   DATABASE_USER: 'user',
   DATABASE_PASSWORD: 'password',
   DATABASE_NAME: 'database',
   RESEND_API_KEY: 're_placeholder_key',
   MAIL_FROM: 'noreply@example.test',
+  SUPPORT_EMAIL: 'suporte@example.test',
   APP_URL: 'http://localhost:3000',
   CORS_ORIGIN: 'http://localhost:3000',
 };

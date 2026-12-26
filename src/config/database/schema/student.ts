@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
   pgEnum,
   pgTable,
@@ -66,6 +67,35 @@ export const students = pgTable(
       t.phoneNumber,
     ),
     index('students_organization_status_idx').on(t.organizationId, t.status),
+  ],
+);
+
+/**
+ * When each suspension started and ended, for the monthly frequency. Written
+ * only with the change of status, in the same transaction.
+ */
+export const studentSuspensions = pgTable(
+  'student_suspensions',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    studentId: uuid('student_id')
+      .notNull()
+      .references(() => students.id, { onDelete: 'cascade' }),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    /** `null` while the suspension lasts. */
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('student_suspensions_student_idx').on(t.studentId),
+    uniqueIndex('student_suspensions_open_idx')
+      .on(t.studentId)
+      .where(sql`${t.endedAt} IS NULL`),
+    check('student_suspensions_order', sql`${t.endedAt} >= ${t.startedAt}`),
   ],
 );
 

@@ -14,11 +14,7 @@ export class DocumentationConfig {
   static documentation = new DocumentBuilder()
     .setTitle('Premium Fit API')
     .setVersion('1.0')
-    .setContact(
-      'Patrick da Silva Nicezi',
-      'https://github.com/patrick0806',
-      'patrickk0806@gmail.com',
-    )
+    .setContact('Premium Fit', '', '')
     .addBearerAuth()
     .build();
 

@@ -13,9 +13,9 @@ import {
  * SHA-256 hashes: the plain tokens exist only in cookies and emails. Ids and
  * user ids are text, with no foreign key to `users`: the library owns their
  * format and its store contract checks them with ids that are not UUIDs.
- * Expired rows are dropped when new tokens are saved. The account
+ * Expired rows are dropped when new tokens are saved. The organization
  * deletion deletes these rows too: a new table of this kind must be added to
- * `AccountDeletionsRepository`.
+ * `OrganizationDeletionRepository`.
  */
 export const authRefreshTokenFamilies = pgTable('auth_refresh_token_families', {
   id: text('id').primaryKey(),

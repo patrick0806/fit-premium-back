@@ -8,10 +8,7 @@ import { toSessionDetail } from '../sessionView';
 export class SessionDetailService {
   constructor(private readonly sessions: TrainingSessionsRepository) {}
 
-  async execute(
-    { organizationId, id }: StudentPrincipal,
-    sessionId: string,
-  ) {
+  async execute({ organizationId, id }: StudentPrincipal, sessionId: string) {
     const session = await this.sessions.findById(organizationId, id, sessionId);
     if (!session) throw sessionNotFound();
     return toSessionDetail(session);

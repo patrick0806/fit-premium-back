@@ -11,7 +11,7 @@ import type { SubscriptionAccessService } from '@shared/subscriptions/subscripti
 
 export interface FakeSeats {
   seats: { insertPending: Mock; activate: Mock };
-  repository: { withSeatLock: Mock; revokeSessions: Mock };
+  repository: { withSeatLock: Mock };
   students: StudentsRepository;
   access: SubscriptionAccessService;
 }
@@ -51,7 +51,6 @@ export function fakeSeats({
           : null,
       ),
     findById: vi.fn().mockResolvedValue(student),
-    revokeSessions: vi.fn(),
   };
   const access = {
     assertAllowed: vi.fn(() => {

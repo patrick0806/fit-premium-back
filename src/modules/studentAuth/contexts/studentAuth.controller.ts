@@ -48,7 +48,7 @@ export class StudentAuthController {
   @ApiOperation({
     summary: 'Create the password from an invite',
     description:
-      'Activates the student and signs them in. `link_invalid` or `access_unavailable` otherwise.',
+      'Activates the student, records the acceptance of the documents and signs them in. `link_invalid`, `access_unavailable` or `legal_outdated` otherwise, keeping the link.',
   })
   @Post('accept-invite')
   @HttpCode(200)
@@ -61,6 +61,8 @@ export class StudentAuthController {
       accessCode: body.accessCode,
       token: body.token,
       password: body.password,
+      termsVersion: body.termsVersion,
+      privacyVersion: body.privacyVersion,
     });
     return {
       ...(await this.startSession(student.id, reply)),

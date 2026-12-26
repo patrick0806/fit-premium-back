@@ -5,6 +5,7 @@ import { RegisterStudentService } from '../../../src/modules/students/contexts/r
 import { SuspendStudentService } from '../../../src/modules/students/contexts/suspend/suspend.service';
 import { StudentLinkPurpose } from '../../../src/config/database/schema';
 import { StudentLinksRepository } from '../../../src/shared/repository';
+import { LEGAL_VERSIONS } from '../../../src/shared/constants/legal';
 import { PASSWORD, type TestApp } from './app';
 
 /** Activates through a fresh invite, as the public route does. */
@@ -30,6 +31,8 @@ function activator(api: TestApp) {
       accessCode: row.code,
       token: token!,
       password: PASSWORD,
+      termsVersion: LEGAL_VERSIONS.TERMS,
+      privacyVersion: LEGAL_VERSIONS.PRIVACY_POLICY,
     });
   };
 }

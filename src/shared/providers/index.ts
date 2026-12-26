@@ -1,1 +1,0 @@
-export { EnvProviderService } from './envProvider.service';

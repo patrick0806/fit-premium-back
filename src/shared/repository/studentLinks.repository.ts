@@ -30,6 +30,15 @@ const hashOf = (token: string) =>
  * email created after that instant stays and `null` is returned: one statement,
  * so two simultaneous requests cannot both pass.
  */
+export function issueLink(
+  executor: LinkExecutor,
+  link: NewStudentLink,
+): Promise<string>;
+export function issueLink(
+  executor: LinkExecutor,
+  link: NewStudentLink,
+  replaceUpTo?: Date,
+): Promise<string | null>;
 export async function issueLink(
   executor: LinkExecutor,
   link: NewStudentLink,
@@ -85,6 +94,8 @@ export async function removeLinks(
 export class StudentLinksRepository {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
+  issue(link: NewStudentLink): Promise<string>;
+  issue(link: NewStudentLink, replaceUpTo?: Date): Promise<string | null>;
   issue(link: NewStudentLink, replaceUpTo?: Date) {
     return issueLink(this.db, link, replaceUpTo);
   }

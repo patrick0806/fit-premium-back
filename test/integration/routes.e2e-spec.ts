@@ -13,11 +13,11 @@ import { createTestApp, type TestApp } from './support/app';
  * here is a security decision: anything else must be `@Public()` or use
  * `@OrganizationRoute()`.
  */
-const ACCOUNT_AND_ADMIN_ROUTES = [
+const ACCOUNT_ROUTES = [
   'GET auth/me',
   'PUT auth/me/contact',
+  'POST auth/me/legal-acceptances',
   'POST auth/mail/verification',
-  'POST auth/admin/mfa/enroll',
 ];
 /** Routes of the signed-in student, under `@StudentRoute()`. */
 const STUDENT_PREFIX = 'student/';
@@ -70,6 +70,13 @@ describe('route inventory', () => {
     expect(routes).toEqual(expect.arrayContaining(['GET organization', 'GET organization/subscription', 'GET auth/me']));
   });
 
+  it('offers no second factor, which no flow can reach', async () => {
+    expect(listRoutes().filter((r) => /mfa/i.test(r.route))).toEqual([]);
+    for (const path of ['/auth/mfa/verify', '/auth/admin/mfa/enroll']) {
+      expect((await api.request('POST', path, { body: {} })).status).toBe(404);
+    }
+  });
+
   it('keeps every student route under its own prefix and decorator', () => {
     const mismatched = listRoutes()
       .filter((r) => r.isStudent !== r.route.split(' ')[1].startsWith(STUDENT_PREFIX))
@@ -83,7 +90,7 @@ describe('route inventory', () => {
       .filter((r) => !r.isPublic)
       .filter((r) => !((r.isTenant || r.isStudent) && !r.liftsPolicy))
       .map((r) => r.route)
-      .filter((route) => !ACCOUNT_AND_ADMIN_ROUTES.includes(route));
+      .filter((route) => !ACCOUNT_ROUTES.includes(route));
 
     expect(undeclared).toEqual([]);
   });

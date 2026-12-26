@@ -25,7 +25,7 @@ export class Exception {
     status: number,
     error: string,
     path: string,
-    transactionId: string,
+    transactionId: string | null,
     message: string,
     details?: ExceptionDetail[],
   ) {

@@ -30,9 +30,13 @@ export class StudentPasswordForgotService {
   ): Promise<void> {
     try {
       const organization = await this.studentAccess.findOpen(accessCode);
-      const student =
-        organization &&
-        (await this.studentsRepository.findByLogin(organization.id, email));
+      if (!organization) {
+        return;
+      }
+      const student = await this.studentsRepository.findByLogin(
+        organization.id,
+        email,
+      );
       if (student?.status !== StudentStatus.ACTIVE) {
         return;
       }

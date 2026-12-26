@@ -227,7 +227,7 @@ describe('saving', () => {
       ),
     );
 
-    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([200, 409]);
   });
 
   it('lists with counts, searching without accents', async () => {
@@ -342,7 +342,7 @@ describe('the plan of a student', () => {
       ),
     );
 
-    expect(results.map((r) => r.status).sort()).toEqual([201, 409, 409]);
+    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([201, 409, 409]);
     expect(await frequencies(id)).toEqual([3]);
   });
 

@@ -11,3 +11,5 @@ export { ExercisesRepository } from './exercises.repository';
 export { ExerciseMediaRepository } from './exerciseMedia.repository';
 export { TrainingPlansRepository } from './trainingPlans.repository';
 export { TrainingSessionsRepository } from './trainingSessions.repository';
+export { TrainingFrequencyRepository } from './trainingFrequency.repository';
+export { LegalAcceptancesRepository } from './legalAcceptances.repository';

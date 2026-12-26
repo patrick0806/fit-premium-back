@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Mailer, type Mailable } from '@nestjs/mail';
+import { changedContact, type ContactChanges } from './changedContact';
 
 export interface StudentMailData {
   brandName: string;
@@ -29,6 +30,19 @@ export class StudentPasswordResetMail implements Mailable<StudentMailData> {
   }
 }
 
+@Injectable()
+export class StudentContactChangedMail
+  implements Mailable<{ brandName: string; what: string }>
+{
+  render({ brandName, what }: { brandName: string; what: string }) {
+    return {
+      subject: `Seus dados de acesso em ${brandName} mudaram`,
+      template: 'student-contact-changed',
+      context: { brandName, what },
+    };
+  }
+}
+
 /** `Name <a@b.c>` or `a@b.c`. */
 const addressOf = (from: string) => /<([^>]+)>/.exec(from)?.[1] ?? from.trim();
 
@@ -51,7 +65,16 @@ export class StudentMailer {
     await this.mailer.send(StudentPasswordResetMail, this.options(to, data));
   }
 
-  private options(to: string, data: StudentMailData) {
+  async sendContactChanged(
+    to: string,
+    brandName: string,
+    changes: ContactChanges,
+  ): Promise<void> {
+    const data = { brandName, what: changedContact(changes) };
+    await this.mailer.send(StudentContactChangedMail, this.options(to, data));
+  }
+
+  private options<T extends { brandName: string }>(to: string, data: T) {
     const address = addressOf(this.config.getOrThrow<string>('MAIL_FROM'));
     return { to, data, from: { name: data.brandName, address } };
   }

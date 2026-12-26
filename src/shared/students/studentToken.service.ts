@@ -4,7 +4,8 @@ import {
   MfaService,
   TokenService,
 } from '@nestjs/authentication';
-import { STUDENT_AUDIENCE, TOKEN_ISSUER } from './studentToken';
+import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
+import { STUDENT_AUDIENCE } from './studentToken';
 
 /**
  * Tokens of students: the lifetimes, rotation and reuse detection of the owner
@@ -22,7 +23,7 @@ export class StudentTokenService extends TokenService {
       {
         accessToken: {
           key: config.getOrThrow<string>('JWT_SECRET'),
-          issuer: TOKEN_ISSUER,
+          issuer: tokenIssuer(config.getOrThrow<string>('APP_URL')),
           audience: STUDENT_AUDIENCE,
           ttl: '15m',
         },

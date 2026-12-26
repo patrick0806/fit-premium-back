@@ -21,7 +21,6 @@ Object.assign(process.env, {
   TRUST_PROXY: '0',
   PAYMENT_PROVIDER: '',
   SUBSCRIPTION_ENFORCED_FROM: '',
-  ACCOUNT_DELETION_ENABLED: '',
 });
 
 const pool = new pg.Pool({

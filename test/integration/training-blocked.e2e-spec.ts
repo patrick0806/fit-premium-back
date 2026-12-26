@@ -11,7 +11,13 @@ import {
   planPath,
   TEMPLATES,
 } from './support/training';
-import { historyPath, SESSIONS, start } from './support/sessions';
+import {
+  FREQUENCY,
+  frequencyPath,
+  historyPath,
+  SESSIONS,
+  start,
+} from './support/sessions';
 
 // Read when the application loads, so set before the imports run.
 vi.hoisted(() => {
@@ -29,7 +35,11 @@ describe('blocked organization', () => {
   it('loses the training routes of both sides', async () => {
     const coach = await createCoach(api);
     const exercise = await create(api, coach.token);
-    const template = await createTemplate(api, coach.token, content(exercise.id));
+    const template = await createTemplate(
+      api,
+      coach.token,
+      content(exercise.id),
+    );
     const lia = await activeStudent(api, coach);
     const { plan } = await assign(api, coach.token, lia.id, {
       templateId: template.id,
@@ -51,6 +61,10 @@ describe('blocked organization', () => {
     }
 
     expect((await get(historyPath(lia.id), coach.token)).status).toBe(402);
+    expect((await get(frequencyPath(lia.id), coach.token)).status).toBe(402);
+    expect((await get(FREQUENCY, lia.token)).body.code).toBe(
+      'access_unavailable',
+    );
     const own = `${SESSIONS}/${session.id}`;
     const set = `${own}/exercises/${session.exercises[0].id}/sets/1`;
     for (const [method, path, body] of [

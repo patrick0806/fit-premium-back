@@ -3,7 +3,7 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import fastifyCookie from '@fastify/cookie';
 import { ValidationException } from '@shared/exceptions';
 import { ValidationExceptionFilter } from '@shared/filters/validationException.filter';
-import { HttpExceptionFilter } from '@shared/filters';
+import { HttpExceptionFilter, UnexpectedExceptionFilter } from '@shared/filters';
 import { DocumentationConfig } from '@config/documentation/documentation.config';
 import { LogResponseInterceptor } from '@shared/interceptors/logResponseInterceptor';
 
@@ -34,15 +34,19 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
   app.setGlobalPrefix('/api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
-  const documentationConfig = new DocumentationConfig();
-  documentationConfig.setupApiReference(`/api/docs`, app);
+  // The map of the API is for who develops it, never published.
+  if (['dev', 'test'].includes(process.env.NODE_ENV ?? '')) {
+    new DocumentationConfig().setupApiReference(`/api/docs`, app);
+  }
 
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
       exceptionFactory: (issues) => new ValidationException(issues),
     }),
   );
+  // Nest tries them from the last to the first: the one for anything goes first.
   app.useGlobalFilters(
+    new UnexpectedExceptionFilter(),
     new ValidationExceptionFilter(),
     new HttpExceptionFilter(),
   );

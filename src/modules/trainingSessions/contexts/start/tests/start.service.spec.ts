@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { row, tree as plan } from '../../../../trainingPlans/contexts/tests/fakePlans';
+import {
+  row,
+  tree as plan,
+} from '../../../../trainingPlans/contexts/tests/fakePlans';
 import { fakeSessions, read, student } from '../../tests/fakeSessions';
 import { StartSessionService } from '../start.service';
 
@@ -57,7 +60,9 @@ describe('StartSessionService', () => {
 
       await expect(
         service.execute(student, { workoutId: 'a', abandonSessionId }),
-      ).rejects.toMatchObject({ response: { errorCode: 'session_in_progress' } });
+      ).rejects.toMatchObject({
+        response: { errorCode: 'session_in_progress' },
+      });
       expect(fake.writer.close).not.toHaveBeenCalled();
       expect(fake.writer.insert).not.toHaveBeenCalled();
     },
@@ -89,9 +94,9 @@ describe('StartSessionService', () => {
   it('refuses a student that no longer exists', async () => {
     fake.writer.lockStudent.mockResolvedValue(false);
 
-    await expect(
-      service.execute(student, { workoutId: 'a' }),
-    ).rejects.toThrow('Student not found');
+    await expect(service.execute(student, { workoutId: 'a' })).rejects.toThrow(
+      'Student not found',
+    );
   });
 
   it('answers not found if the new session is gone', async () => {

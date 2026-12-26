@@ -41,7 +41,11 @@ export class StudentSignInService {
     if (student.status === StudentStatus.SUSPENDED) {
       throw studentSuspended();
     }
-    if (this.passwordHasher.needsRehash(student.password)) {
+    // A student with access always has a password.
+    if (
+      student.password &&
+      this.passwordHasher.needsRehash(student.password)
+    ) {
       await this.studentsRepository.updatePassword(
         organization.id,
         student.id,

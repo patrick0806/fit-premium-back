@@ -7,9 +7,9 @@ const input = {
   email: 'ana@example.com',
   password: 'senha-forte-123',
   termsAccepted: true,
-  termsVersion: '2026-12-24',
+  termsVersion: '2026-12-25',
   privacyAcknowledged: true,
-  privacyVersion: '2026-12-24',
+  privacyVersion: '2026-12-25',
 };
 const accepts = (extra: object) =>
   signUpSchema.safeParse({ ...input, ...extra }).success;

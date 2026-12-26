@@ -7,6 +7,9 @@ import { activeStudent, assign, content, item, planPath } from './training';
 export const SESSIONS = '/student/training-sessions';
 export const historyPath = (studentId: string) =>
   `/organization/students/${studentId}/training-sessions`;
+export const FREQUENCY = '/student/training-frequency';
+export const frequencyPath = (studentId: string) =>
+  `/organization/students/${studentId}/training-frequency`;
 export const setPath = (
   sessionId: string,
   exerciseId: string,

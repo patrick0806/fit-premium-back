@@ -5,7 +5,12 @@ import { StudentAuthProvider } from '../studentAuth.provider';
 function build(student: unknown) {
   const students = { findForSession: vi.fn().mockResolvedValue(student) };
   const registry = { registerProvider: vi.fn() };
-  const config = { getOrThrow: () => 'a-secret-of-at-least-32-bytes-long!' };
+  const config = {
+    getOrThrow: (name: string) =>
+      name === 'APP_URL'
+        ? 'http://localhost:3000'
+        : 'a-secret-of-at-least-32-bytes-long!',
+  };
   const provider = new StudentAuthProvider(
     students as never,
     registry as never,

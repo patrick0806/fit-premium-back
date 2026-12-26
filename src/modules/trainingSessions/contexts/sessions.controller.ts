@@ -107,10 +107,7 @@ export class StudentSessionsController {
   @StudentRoute()
   @Get(':id')
   @Header('cache-control', 'no-store')
-  find(
-    @CurrentStudent() student: StudentPrincipal,
-    @uuid('id') id: string,
-  ) {
+  find(@CurrentStudent() student: StudentPrincipal, @uuid('id') id: string) {
     return this.detailService.execute(student, id);
   }
 

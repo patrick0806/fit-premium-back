@@ -10,6 +10,8 @@ import {
 import { uploadVideo } from './support/exercises';
 import {
   complete,
+  FREQUENCY,
+  frequencyPath,
   historyPath,
   mark,
   SESSIONS,
@@ -161,6 +163,62 @@ describe('logs of students', () => {
   });
 });
 
+describe('logs of an unexpected failure', () => {
+  it('answer the usual envelope and keep the data out of the log', async () => {
+    await api.reset();
+    const coach = await createCoach(api);
+    const { id } = await invite(api, coach, 'antes@aluno.test');
+    // A real refusal of the database, whose message carries the parameters.
+    await api.query(
+      `ALTER TABLE students ADD CONSTRAINT forced_failure
+         CHECK (name <> 'Falha Provocada' AND notes IS DISTINCT FROM 'nota-reservada')
+         NOT VALID`,
+    );
+    try {
+      lines.length = 0;
+      const created = await api.request('POST', '/organization/students', {
+        token: coach.token,
+        body: {
+          name: 'Falha Provocada',
+          email: 'falha@aluno.test',
+          phoneNumber: '11955554444',
+        },
+      });
+      const noted = await api.request(
+        'PUT',
+        `/organization/students/${id}/notes`,
+        { token: coach.token, body: { notes: 'nota-reservada' } },
+      );
+
+      for (const response of [created, noted]) {
+        expect(response.status).toBe(500);
+        expect(response.body).toMatchObject({
+          status: 500,
+          error: 'Internal Server Error',
+          message: 'Internal server error',
+        });
+      }
+      const output = lines.join('\n');
+      // The type, the database code and the place are what is needed.
+      expect(output).toContain('23514');
+      expect(output).toContain('students.repository');
+      expect(output).toContain('/api/v1/organization/students/:id/notes');
+      for (const secret of [
+        'Falha Provocada',
+        'falha@aluno.test',
+        '11955554444',
+        'nota-reservada',
+        'Failed query',
+        'params',
+      ]) {
+        expect(output).not.toContain(secret);
+      }
+    } finally {
+      await api.query('ALTER TABLE students DROP CONSTRAINT forced_failure');
+    }
+  });
+});
+
 describe('logs of training sessions', () => {
   it('never contain records, exercise names or signed addresses', async () => {
     await api.reset();
@@ -183,12 +241,16 @@ describe('logs of training sessions', () => {
     await complete(api, lia.token, session);
     await mark(api, lia.token, session, 0, 3, values); // closed
     await api.request('GET', historyPath(lia.id), { token: coach.token });
+    await api.request('GET', FREQUENCY, { token: lia.token });
+    await api.request('GET', frequencyPath(lia.id), { token: coach.token });
 
     const output = lines.join('\n');
     expect(output).toContain('/api/v1/student/training-sessions');
     const signature = new URL(media.body.url).search.slice(1).split('&');
     for (const secret of [
       'Exercicio-sigiloso',
+      '"percent"',
+      '"expected"',
       '137.25',
       '4123.5',
       '"reps"',

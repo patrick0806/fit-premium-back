@@ -1,9 +1,14 @@
 import { Module } from '@nestjs/common';
+import { StudentMailer } from '@shared/mail/student.mailer';
+import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
 import {
+  BrandsRepository,
+  LegalAcceptancesRepository,
   OrganizationsRepository,
   StudentsRepository,
   SubscriptionsRepository,
 } from '@shared/repository';
+import { StudentAreaService } from '@shared/students/studentArea.service';
 import { StudentContactService } from './contexts/contact/contact.service';
 import { StudentProfileService } from './contexts/me/me.service';
 import { StudentProfileController } from './contexts/profile.controller';
@@ -15,6 +20,11 @@ import { StudentProfileController } from './contexts/profile.controller';
     OrganizationsRepository,
     StudentsRepository,
     SubscriptionsRepository,
+    BrandsRepository,
+    LegalAcceptancesRepository,
+    LegalAcceptanceService,
+    StudentAreaService,
+    StudentMailer,
     StudentContactService,
     StudentProfileService,
   ],

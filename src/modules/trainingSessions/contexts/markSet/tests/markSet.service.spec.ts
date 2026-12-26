@@ -72,22 +72,22 @@ describe('MarkSetService', () => {
   it('hides a session that is not of the student', async () => {
     fake.writer.lockSession.mockResolvedValue(null);
 
-    await expect(service.execute(student, address, empty)).rejects.toMatchObject(
-      { response: { errorCode: 'session_not_found' } },
-    );
+    await expect(
+      service.execute(student, address, empty),
+    ).rejects.toMatchObject({ response: { errorCode: 'session_not_found' } });
   });
 
-  it.each([
-    TrainingSessionStatus.COMPLETED,
-    TrainingSessionStatus.INCOMPLETE,
-  ])('refuses a %s session', async (status) => {
-    fake.writer.lockSession.mockResolvedValue(read({ status }));
+  it.each([TrainingSessionStatus.COMPLETED, TrainingSessionStatus.INCOMPLETE])(
+    'refuses a %s session',
+    async (status) => {
+      fake.writer.lockSession.mockResolvedValue(read({ status }));
 
-    await expect(service.execute(student, address, empty)).rejects.toMatchObject(
-      { response: { errorCode: 'session_closed' } },
-    );
-    expect(fake.writer.saveSet).not.toHaveBeenCalled();
-  });
+      await expect(
+        service.execute(student, address, empty),
+      ).rejects.toMatchObject({ response: { errorCode: 'session_closed' } });
+      expect(fake.writer.saveSet).not.toHaveBeenCalled();
+    },
+  );
 
   it('refuses after midnight of Brasília', async () => {
     vi.useFakeTimers();
@@ -96,8 +96,8 @@ describe('MarkSetService', () => {
       read({ day: '2026-03-10' }),
     );
 
-    await expect(service.execute(student, address, empty)).rejects.toMatchObject(
-      { response: { errorCode: 'session_closed' } },
-    );
+    await expect(
+      service.execute(student, address, empty),
+    ).rejects.toMatchObject({ response: { errorCode: 'session_closed' } });
   });
 });

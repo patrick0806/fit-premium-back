@@ -7,10 +7,7 @@ import { toSessionPage, type HistoryQuery } from '../sessionView';
 export class SessionHistoryService {
   constructor(private readonly sessions: TrainingSessionsRepository) {}
 
-  async execute(
-    { organizationId, id }: StudentPrincipal,
-    query: HistoryQuery,
-  ) {
+  async execute({ organizationId, id }: StudentPrincipal, query: HistoryQuery) {
     return toSessionPage(
       query,
       await this.sessions.list(organizationId, id, query),

@@ -1,7 +1,8 @@
 import { PasswordHasher } from '@nestjs/authentication';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { LEGAL_VERSIONS, TRIAL_DURATION_MS } from '@shared/constants';
 import { LegalDocument } from '@config/database/schema';
+import { legalOutdated } from '@shared/legal/documents';
 import { AccountsRepository, UsersRepository } from '@shared/repository';
 import { emailTaken, phoneTaken } from '@shared/validation/accountErrors';
 import type { SignUpDto } from './signUp.schema';
@@ -22,10 +23,7 @@ export class SignUpService {
       input.termsVersion !== LEGAL_VERSIONS.TERMS ||
       input.privacyVersion !== LEGAL_VERSIONS.PRIVACY_POLICY
     ) {
-      throw new ConflictException(
-        'Legal documents were updated. Reload the page and accept them again.',
-        { errorCode: 'legal_outdated' },
-      );
+      throw legalOutdated();
     }
 
     if (await this.usersRepository.findByEmail(input.email)) {

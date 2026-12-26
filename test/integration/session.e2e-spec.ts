@@ -7,14 +7,20 @@ beforeEach(() => api.reset());
 afterAll(() => api.close());
 
 const signIn = (email: string, password = PASSWORD, ip?: string) =>
-  api.request('POST', '/auth/sign-in', { body: { login: email, password }, ip });
-const refresh = (cookie?: string) => api.request('POST', '/auth/refresh', { refresh: cookie });
+  api.request('POST', '/auth/sign-in', {
+    body: { login: email, password },
+    ip,
+  });
+const refresh = (cookie?: string) =>
+  api.request('POST', '/auth/refresh', { refresh: cookie });
 const disable = () => api.query('UPDATE users SET is_active = false');
 
 describe('session', () => {
   it('signs in, even after the trial has ended', async () => {
     const owner = await api.createOwner();
-    await api.query(`UPDATE subscriptions SET trial_ends_at = now() - interval '1 day'`);
+    await api.query(
+      `UPDATE subscriptions SET trial_ends_at = now() - interval '1 day'`,
+    );
 
     const response = await signIn(owner.email);
 
@@ -40,10 +46,22 @@ describe('session', () => {
   it('limits attempts for the same email and origin', async () => {
     const owner = await api.createOwner();
     for (let attempt = 0; attempt < 5; attempt++) {
-      expect((await signIn(owner.email, 'wrong-password', '192.0.2.2')).status).toBe(401);
+      expect(
+        (await signIn(owner.email, 'wrong-password', '192.0.2.2')).status,
+      ).toBe(401);
     }
 
     expect((await signIn(owner.email, PASSWORD, '192.0.2.2')).status).toBe(429);
+  });
+
+  it('signs with the origin of the product as issuer', async () => {
+    const owner = await api.createOwner();
+
+    const claims = JSON.parse(
+      Buffer.from(owner.token.split('.')[1], 'base64url').toString(),
+    );
+
+    expect(claims.iss).toBe(new URL(process.env.APP_URL!).origin);
   });
 
   it('rotates the refresh credential and ends the session on reuse', async () => {
@@ -59,7 +77,9 @@ describe('session', () => {
   it('signs out, and signing out without a session still succeeds', async () => {
     const owner = await api.createOwner();
 
-    const out = await api.request('POST', '/auth/sign-out', { refresh: owner.refresh });
+    const out = await api.request('POST', '/auth/sign-out', {
+      refresh: owner.refresh,
+    });
     expect(out.status).toBe(204);
     expect((await refresh(owner.refresh)).status).toBe(401);
     expect((await api.request('POST', '/auth/sign-out')).status).toBe(204);
@@ -69,20 +89,39 @@ describe('session', () => {
     const owner = await api.createOwner();
     await disable();
 
-    expect((await api.request('GET', '/auth/me', { token: owner.token })).status).toBe(401);
-    expect((await api.request('GET', '/organization', { token: owner.token })).status).toBe(401);
+    expect(
+      (await api.request('GET', '/auth/me', { token: owner.token })).status,
+    ).toBe(401);
+    expect(
+      (await api.request('GET', '/organization', { token: owner.token }))
+        .status,
+    ).toBe(401);
     expect((await refresh(owner.refresh)).status).toBe(401);
   });
 
   it('answers the own account without secrets, and only with a session', async () => {
-    const owner = await api.createOwner({ cref: '094821-G/SP', phoneNumber: '(11) 98765-4321' });
+    const owner = await api.createOwner({
+      cref: '094821-G/SP',
+      phoneNumber: '(11) 98765-4321',
+    });
 
     const me = await api.request('GET', '/auth/me', { token: owner.token });
 
     expect(Object.keys(me.body).sort()).toEqual(
-      ['cref', 'email', 'emailVerified', 'id', 'name', 'phoneNumber'].sort(),
+      [
+        'cref',
+        'email',
+        'emailVerified',
+        'id',
+        'name',
+        'pendingDocuments',
+        'phoneNumber',
+      ].sort(),
     );
-    expect(me.body).toMatchObject({ cref: '094821GSP', phoneNumber: '11987654321' });
+    expect(me.body).toMatchObject({
+      cref: '094821GSP',
+      phoneNumber: '11987654321',
+    });
     expect((await api.request('GET', '/auth/me')).status).toBe(401);
   });
 });

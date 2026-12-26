@@ -82,6 +82,29 @@ describe('SignUpService', () => {
     await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(ConflictException);
   });
 
+  it('refuses a phone that already has an account', async () => {
+    usersRepository.findByPhone.mockResolvedValue({ id: 'existing' });
+
+    await expect(service.execute(input, NOW)).rejects.toMatchObject({
+      errorCode: 'phone_taken',
+    });
+    expect(accountsRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('reports a phone taken by a concurrent sign-up', async () => {
+    accountsRepository.create.mockResolvedValue('phone');
+
+    await expect(service.execute(input, NOW)).rejects.toMatchObject({
+      errorCode: 'phone_taken',
+    });
+  });
+
+  it('does not look for a phone that was not given', async () => {
+    await service.execute({ ...input, phoneNumber: undefined }, NOW);
+
+    expect(usersRepository.findByPhone).not.toHaveBeenCalled();
+  });
+
   it('refuses a stale legal version and asks the person to reload the page', async () => {
     await expect(
       service.execute({ ...input, termsVersion: '2020-01-01' }, NOW),

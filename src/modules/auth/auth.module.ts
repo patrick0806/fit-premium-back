@@ -19,13 +19,14 @@ import { PasswordResetMailer } from '@shared/mail/passwordResetEmail.mailer';
 import { SignoutController } from './contexts/signout/signout.controller';
 import { RefreshController } from './contexts/refresh/refresh.controller';
 import { RefreshService } from './contexts/refresh/refresh.service';
-import { AdminPolicy } from '@shared/polices';
+import { ContactChangedMailer } from '@shared/mail/contactChanged.mailer';
+import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
+import { LegalAcceptancesRepository } from '@shared/repository/legalAcceptances.repository';
+import { LegalAcceptanceController } from './contexts/legalAcceptance/legalAcceptance.controller';
 import { MeController } from './contexts/me/me.controller';
 import { MeService } from './contexts/me/me.service';
 import { ContactController } from './contexts/contact/contact.controller';
 import { UpdateContactService } from './contexts/contact/contact.service';
-import { MfaVerificationController } from './contexts/valide-mfa/mfa-verification.controller';
-import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
 
 @Module({
     imports: [],
@@ -38,10 +39,9 @@ import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
         PasswordForgotController,
         PasswordResetController,
         SignoutController,
-        AdminMfaController,
-        MfaVerificationController,
         MeController,
         ContactController,
+        LegalAcceptanceController,
     ],
     providers: [
         UsersRepository,
@@ -51,11 +51,13 @@ import { AdminMfaController } from './contexts/mfa/admin-mfa.controller';
         JwtAuthProvider,
         EmailVerificationMailer,
         PasswordResetMailer,
+        ContactChangedMailer,
         SignInService,
         SignUpService,
         RefreshService,
-        AdminPolicy,
         MeService,
+        LegalAcceptancesRepository,
+        LegalAcceptanceService,
         UpdateContactService,
     ],
 })

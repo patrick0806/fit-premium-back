@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { AuthenticationStorage } from '@nestjs/authentication';
+import {
+  AuthenticationStorage,
+  RefreshTokenError,
+} from '@nestjs/authentication';
 import type {
   RefreshTokenRecord,
   RefreshTokenStore,
@@ -10,7 +13,9 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   authRefreshTokenFamilies,
   authRefreshTokens,
+  students,
 } from '@config/database/schema';
+import { studentIdOf } from '@shared/students/subject';
 
 type TokenRow = typeof authRefreshTokens.$inferSelect;
 
@@ -41,6 +46,19 @@ export class AuthRefreshTokensRepository implements RefreshTokenStore {
 
   async saveRefreshToken(record: RefreshTokenRecord): Promise<void> {
     await this.db.transaction(async (tx) => {
+      // Sessions of students have no foreign key. Locking the row makes a
+      // deletion wait for this one, or refuses it when the deletion came first.
+      const studentId = studentIdOf(record.userId);
+      if (studentId !== null) {
+        const [student] = await tx
+          .select({ id: students.id })
+          .from(students)
+          .where(eq(students.id, studentId))
+          .for('share');
+        if (!student) {
+          throw new RefreshTokenError('invalid');
+        }
+      }
       // onConflictDoNothing keeps a revoked family revoked for later tokens.
       await tx
         .insert(authRefreshTokenFamilies)
@@ -107,6 +125,6 @@ function toRecord(row: TokenRow, familyExpiresAt: Date): RefreshTokenRecord {
     expiresAt: row.expiresAt,
     familyExpiresAt,
     ...(row.usedAt && { usedAt: row.usedAt }),
-    ...(row.claims && { claims: row.claims as Record<string, unknown> }),
+    ...(row.claims ? { claims: row.claims as Record<string, unknown> } : {}),
   };
 }

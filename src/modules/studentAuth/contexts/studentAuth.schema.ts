@@ -11,6 +11,10 @@ export const acceptInviteSchema = z.object({
   accessCode,
   token,
   password: newPasswordSchema,
+  termsAccepted: z.literal(true),
+  termsVersion: z.string().min(1).max(32),
+  privacyAcknowledged: z.literal(true),
+  privacyVersion: z.string().min(1).max(32),
 });
 export type AcceptInviteDto = z.infer<typeof acceptInviteSchema>;
 

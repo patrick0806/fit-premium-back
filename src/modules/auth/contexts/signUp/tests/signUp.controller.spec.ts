@@ -8,9 +8,9 @@ describe('SignUpController', () => {
     email: 'ana@example.com',
     password: 'senha-forte-123',
     termsAccepted: true as const,
-    termsVersion: '2026-12-24',
+    termsVersion: '2026-12-25',
     privacyAcknowledged: true as const,
-    privacyVersion: '2026-12-24',
+    privacyVersion: '2026-12-25',
   };
 
   function build(sendImpl: () => Promise<unknown>) {

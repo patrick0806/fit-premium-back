@@ -33,7 +33,7 @@ export function inviteOf(
   const whatsapp = usable.find(
     (link) => link.purpose === StudentLinkPurpose.INVITE_WHATSAPP,
   );
-  const channels = [email, whatsapp].filter(Boolean);
+  const channels = [email, whatsapp].filter((link) => link !== undefined);
   const valid = channels.some((link) => link.expiresAt > now);
   return {
     state: valid ? 'VALID' : channels.length ? 'EXPIRED' : 'NOT_SENT',

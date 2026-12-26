@@ -1,237 +1,109 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Premium Fit — API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST em NestJS (Fastify), com PostgreSQL, Drizzle ORM e Zod. Os princípios do código estão em `docs/backend-principios.md`, na raiz do produto.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Instalação
 
-## Description
+Requisitos: Node.js 22 ou superior, pnpm 10 ou superior e PostgreSQL 16.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ pnpm install
-```
-
-## Compile and run the project
-
-```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ pnpm run test:unit
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
-```
-
-## Desenvolvimento local
-
-Pré-requisitos: Node.js 22, pnpm e uma instância PostgreSQL local. Copie `.env.example` para `.env` e substitua os placeholders por valores locais. Não versione `.env` nem use credenciais reais em arquivos de exemplo.
-
-O backend e as migrations montam a conexão PostgreSQL a partir de `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` e `DATABASE_NAME`. Configure esses campos no `.env` com os dados do PostgreSQL local.
-
-Na pasta `apps/backend`, aplique as migrations e inicie a API:
-
-```bash
-pnpm install
-pnpm run db:migrate
-pnpm run start:dev
-```
-
-Em desenvolvimento, as imagens enviadas (logo e fotos da página) ficam em `apps/backend/uploads/` (fora do Git); em `hml` e `prod` vão para um bucket S3 privado, configurado pelas variáveis `S3_*` do `.env.example`.
-
-A API fica em `http://localhost:3005`; rotas versionadas usam `/api/v1` (por exemplo, `http://localhost:3005/api/v1/auth/sign-in`). A base URL que o frontend deve configurar é `http://localhost:3005/api/v1`. A referência Scalar fica em `http://localhost:3005/api/docs`; o health check fica em `http://localhost:3005/api/v1/health`.
-
-`pnpm run db:migrate` e `pnpm run db:migrate:runtime` executam `scripts/migrate.mjs` sobre `src/config/database/migrations`. O comando é idempotente: executá-lo novamente não reaplica migrations já registradas. No container, a mesma rotina usa `/app/migrations`, copiada durante o build. O container não migra no `CMD`; execute `node scripts/migrate.mjs` como etapa de pré-deploy antes de iniciar réplicas.
-
-A migration `students_and_invitations` passa a exigir telefone único entre as contas de personal e entre os alunos de uma mesma organização. Se houver repetição ela falha sem alterar nada. Encontre os registros com a consulta abaixo, corrija ou remova o telefone de um deles (com a confirmação de quem é o número) e rode a migration novamente:
-
-```sql
-SELECT 'users' AS tabela, id, organization_id
-FROM users
-WHERE phone_number IN (
-  SELECT phone_number FROM users GROUP BY phone_number HAVING count(*) > 1
-)
-UNION ALL
-SELECT 'students', id, organization_id
-FROM students
-WHERE (organization_id, phone_number) IN (
-  SELECT organization_id, phone_number FROM students
-  GROUP BY organization_id, phone_number HAVING count(*) > 1
-);
-```
-
-## Exercícios em desenvolvimento
-
-O catálogo global é carregado a partir de `catalog/exercises.json`, depois do build e das migrations:
-
-```bash
-pnpm run build
-pnpm run catalog:sync --dry-run
-pnpm run catalog:sync
-```
-
-Na imagem de produção, rode `node scripts/catalog-sync.mjs` como etapa de deploy, depois das migrations. Os arquivos enviados aos exercícios ficam em `uploads/` em desenvolvimento, servidos por endereços assinados em `/api/v1/files`.
-
-## Treinos em desenvolvimento
-
-Modelos ficam em `/api/v1/organization/training-templates`, o plano de um aluno em `/api/v1/organization/students/<id>/training-plan` e a consulta do aluno em `/api/v1/student/training-plan`. As tabelas vêm da migration `training_plans`; aplique as migrations antes de subir a API.
-
-## Alunos em desenvolvimento
-
-Com `NODE_ENV=dev`, os e-mails não são enviados: aparecem no log da API, inclusive os links de convite (`/aluno/<código>/convite`) e de senha. `APP_URL` precisa apontar para o frontend.
-
-## Plano e assinatura em desenvolvimento
-
-Para testar limite de alunos e bloqueio sem provedor de pagamento, altere a assinatura de uma organização local pelo e-mail do dono:
-
-```bash
-pnpm run dev:entitlement --email dono@example.com --plan STANDARD
-pnpm run dev:entitlement --email dono@example.com --status EXPIRED
-pnpm run dev:entitlement --email dono@example.com --status TRIAL --trial-ends-at 2027-01-08T12:00:00Z
-```
-
-O bloqueio só vale com `SUBSCRIPTION_ENFORCED_FROM` preenchida (instante ISO no passado, por exemplo `2026-01-01T00:00:00Z`) e a API reiniciada. O limite de alunos vale sempre.
-
-O comando exige `NODE_ENV` igual a `dev` ou `test` e banco em `localhost`, recusa plano menor do que os alunos ativos e não é copiado para a imagem de produção. Não use um `.env` local com túnel para um banco remoto.
-
-## Testes de integração
-
-`pnpm run test:e2e` usa um PostgreSQL real, em um banco exclusivo cujo nome termina em `_test`. O banco é apagado entre os testes, e a suíte se recusa a rodar em qualquer outro nome.
-
-1. Tenha o PostgreSQL local rodando, com o `.env` apontando para ele (host, porta, usuário e senha).
-2. Crie o banco uma única vez:
+1. Instale as dependências:
 
    ```bash
-   psql -h localhost -U <usuario> -d postgres -c "create database premiumfit_test"
+   pnpm install
    ```
 
-   Se o PostgreSQL estiver em um container: `docker exec <container> psql -U <usuario> -d postgres -c "create database premiumfit_test"`.
-3. Rode `pnpm run test:e2e`. As migrations são aplicadas automaticamente, os e-mails ficam em memória e nada é enviado.
+2. Tenha um PostgreSQL com um banco para desenvolvimento e outro para os testes de integração. Com Docker:
 
-Para usar outro banco, defina `TEST_DATABASE_NAME` (também terminado em `_test`).
+   ```bash
+   docker run -d --name premiumfit-postgres -p 5432:5432 -e POSTGRES_USER=premiumfit -e POSTGRES_PASSWORD=senha-local -e POSTGRES_DB=premiumfit postgres:16-alpine
+   ```
 
-### GitHub Actions
+   ```bash
+   docker exec premiumfit-postgres createdb -U premiumfit premiumfit_test
+   ```
 
-Every pull request targeting `master` runs the `Unit tests` check. Integration tests are intentionally not part of this required check because they need external infrastructure and credentials.
+3. Crie o `.env`:
 
-After the first workflow run, configure the repository branch protection/ruleset for `master` and mark `Unit tests` as a required status check. Also enable the option that requires the branch to be up to date before merging if that is desired by the team.
+   ```bash
+   cp .env.example .env
+   ```
 
-After a successful merge to `master`, the workflow builds and publishes the API image to GitHub Container Registry:
+   Ajuste `DATABASE_PASSWORD` e, se necessário, os demais campos. Cada um está explicado no arquivo. Em `dev`, os e-mails vão para o log e os arquivos para `uploads/`.
 
-```text
-ghcr.io/<owner>/<repository>:latest
-```
+4. Crie as tabelas:
 
-The workflow uses the built-in `GITHUB_TOKEN`; no registry secret is required. The repository/package must allow GitHub Actions to write packages.
+   ```bash
+   pnpm run db:migrate
+   ```
 
-### Docker
+5. Carregue o catálogo global de exercícios (precisa do build):
 
-Build and run the API locally:
+   ```bash
+   pnpm run build
+   ```
 
-```bash
-docker build -t api .
-docker run --env-file .env -p 3005:3005 api
-```
+   ```bash
+   pnpm run catalog:sync
+   ```
 
-The API listens on `0.0.0.0:3005` inside the container. Its base URL is `http://localhost:3005/api`, and the API reference is available at `http://localhost:3005/api/docs`.
+6. Suba a API:
 
-The container still requires the environment variables listed in `.env`; the database, mail, AWS and Mercado Pago services are not bundled into the image.
+   ```bash
+   pnpm run start:dev
+   ```
 
-No Coolify, configure o Build Pack como `Dockerfile` para usar a imagem deste projeto. Se utilizar o Railpack, mantenha `NODE_ENV=prod` como variável somente de runtime, não disponível durante o build.
+A API responde em `http://localhost:3005/api/v1`. A saúde fica em `/api/v1/health` e, em `dev` e `test`, a documentação em `/api/docs`.
 
-No Coolify, configure o comando de pré-deploy como `node scripts/migrate.mjs` para aplicar as migrations antes de iniciar uma nova versão. Use o comando `node` diretamente, sem `pnpm`, pois o container final roda como usuário não-root e não deve tentar reinstalar ou alterar `node_modules`. O container não executa migrations automaticamente no `CMD`, evitando que múltiplas réplicas tentem migrar simultaneamente.
+O frontend precisa estar na origem de `CORS_ORIGIN` e `APP_URL` (por padrão, `http://localhost:3000`).
 
-Configure `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` e `DATABASE_NAME` com os dados do PostgreSQL. No Coolify, use o host interno exibido em PostgreSQL → Access; `localhost` e `127.0.0.1` apontam para o próprio container da API.
+## Comandos
 
-For local development, the integration tests remain available separately:
+| Comando | O que faz |
+|---|---|
+| `pnpm run lint` | oxlint com tipos |
+| `pnpm run typecheck` | TypeScript, incluindo os testes |
+| `pnpm run build` | Gera `dist/` |
+| `pnpm run test:unit` | Testes unitários (Vitest) |
+| `pnpm run test:cov` | Unitários com cobertura e limite mínimo |
+| `pnpm run test:e2e` | Integração com banco real |
+| `pnpm run db:generate` | Cria uma migração a partir do schema |
+| `pnpm run db:migrate` | Aplica as migrações |
+| `pnpm run catalog:sync [--dry-run]` | Aplica `catalog/exercises.json` |
+| `pnpm run dev:entitlement --email <dono>` | Só local: muda plano, situação ou fim do teste |
 
-```bash
-pnpm run test:e2e
-```
+Os testes de integração usam o banco `premiumfit_test`, ou o de `TEST_DATABASE_NAME`, cujo nome precisa terminar em `_test`. Eles apagam os dados desse banco e aplicam as migrações sozinhos.
 
-## Observability
+## Operação
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+Comandos do operador, para pedidos de titulares e encerramento de contas. Leia antes `docs/operacao/solicitacoes-de-titulares.md`. Precisam do build.
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+| Comando | O que faz |
+|---|---|
+| `pnpm run privacy:export` | Reúne em arquivo os dados de um titular |
+| `pnpm run organization:delete` | Mostra o que seria apagado e, com confirmação, exclui uma organização |
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+Sem argumentos, cada comando mostra o modo de uso. Nada é apagado automaticamente.
 
-To add it to this project:
+## Publicação
 
-```bash
-$ pnpm install @nestjs/observe
-```
+A CI (`.github/workflows/ci.yml`) executa lint, tipos, build, unitários com cobertura e integração. A imagem vai para o GitHub Container Registry, com as tags `latest` e a do commit, somente no push para a branch principal.
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
+A imagem escuta na porta 3005 e não aplica migrações ao iniciar. A cada publicação:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+1. Aplique as migrações dentro do container da nova versão:
 
-## Resources
+   ```bash
+   node scripts/migrate.mjs
+   ```
 
-Check out a few resources that may come in handy when working with NestJS:
+2. Se o catálogo mudou:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+   ```bash
+   node scripts/catalog-sync.mjs
+   ```
 
-## Support
+3. Publique o frontend da mesma versão quando a mudança afetar o contrato ou a versão dos documentos legais (`src/shared/constants/legal.ts` aqui, `src/lib/legal.ts` lá).
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Os comandos do operador também estão na imagem: `node scripts/privacy-export.mjs` e `node scripts/organization-delete.mjs`.
 
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Em `hml` e `prod` a API não inicia sem os campos do S3 e `SUPPORT_EMAIL`, com o `JWT_SECRET` de exemplo, com pagamento simulado ou com o bloqueio de assinatura ligado. Atrás de um proxy, defina `TRUST_PROXY`.

@@ -3,14 +3,38 @@ name: CI
 on:
   pull_request:
     branches: [master, main]
+  push:
+    branches: [master, main]
 
 permissions:
   contents: read
 
 jobs:
-  unit-tests:
-    name: Unit tests
+  verify:
+    name: Lint, types and tests
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: premiumfit
+          POSTGRES_PASSWORD: ci-only-password
+          # The integration tests refuse a database whose name does not end in `_test`.
+          POSTGRES_DB: premiumfit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U premiumfit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_HOST: localhost
+      DATABASE_PORT: 5432
+      DATABASE_USER: premiumfit
+      DATABASE_PASSWORD: ci-only-password
 
     steps:
       - name: Checkout
@@ -30,12 +54,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run unit tests
-        run: pnpm run test:unit
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Check types
+        run: pnpm run typecheck
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Unit tests with coverage
+        run: pnpm run test:cov
+
+      - name: Integration tests
+        run: pnpm run test:e2e
 
   publish-image:
     name: Publish Docker image
-    needs: unit-tests
+    needs: verify
+    # Only what is already in the main branch: never from a pull request.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -16,23 +16,21 @@ import {
   StudentStatus,
   students,
   type Student,
-  type Subscription,
 } from '@config/database/schema';
 import { studentSubject } from '@shared/students/subject';
 import { isEmailLogin } from '@shared/validation/login.schema';
 import { violatedConstraint } from '@shared/utils/isUniqueViolation.util';
+import { revokeSessionsOf } from './revokeSessions';
 import { consumeLink, removeLinks } from './studentLinks.repository';
+import {
+  lockedSeats,
+  oneOf,
+  type ContactTaken,
+  type LockedSeats,
+} from './studentSeats';
+import { openSuspension } from './studentSuspensionRows';
 import { SubscriptionsRepository } from './subscriptions.repository';
 import { containsText, foldedColumn } from './textSearch';
-
-export interface NewStudent {
-  name: string;
-  email: string;
-  phoneNumber?: string;
-}
-
-/** Which unique value of the organization another student already has. */
-export type ContactTaken = 'email' | 'phone';
 
 export interface StudentChanges {
   name?: string;
@@ -49,21 +47,7 @@ export interface StudentListQuery {
   pageSize: number;
 }
 
-/** What can be read and written while the seats of an organization are locked. */
-export interface LockedSeats {
-  subscription: Subscription;
-  activeStudents: number;
-  findStudent(studentId: string): Promise<Student | null>;
-  insertPending(student: NewStudent): Promise<Student | ContactTaken>;
-  /** With a password when the student activates the account. */
-  activate(studentId: string, password?: string): Promise<Student>;
-  /** `false` when the link no longer exists. */
-  consumeLink(token: string): Promise<boolean>;
-  removeInvites(studentId: string): Promise<void>;
-}
-
-const oneOf = (organizationId: string, studentId: string) =>
-  and(eq(students.organizationId, organizationId), eq(students.id, studentId));
+export type { ContactTaken, LockedSeats, NewStudent } from './studentSeats';
 
 /** Every query is restricted to the organization received. */
 @Injectable()
@@ -84,57 +68,7 @@ export class StudentsRepository {
         if (!locked) {
           throw new NotFoundException('Organization not found');
         }
-        const { tx, subscription, activeStudents } = locked;
-        return work({
-          subscription,
-          activeStudents,
-          findStudent: async (studentId) => {
-            const [student] = await tx
-              .select()
-              .from(students)
-              .where(oneOf(organizationId, studentId));
-            return student ?? null;
-          },
-          insertPending: async (student) => {
-            const [saved] = await tx
-              .insert(students)
-              .values({ ...student, organizationId })
-              .onConflictDoNothing()
-              .returning();
-            if (saved) {
-              return saved;
-            }
-            const [sameEmail] = await tx
-              .select({ id: students.id })
-              .from(students)
-              .where(
-                and(
-                  eq(students.organizationId, organizationId),
-                  eq(students.email, student.email),
-                ),
-              );
-            return sameEmail ? 'email' : 'phone';
-          },
-          consumeLink: (token) => consumeLink(tx, token),
-          removeInvites: (studentId) =>
-            removeLinks(tx, studentId, [
-              StudentLinkPurpose.INVITE_EMAIL,
-              StudentLinkPurpose.INVITE_WHATSAPP,
-            ]),
-          activate: async (studentId, password) => {
-            const now = new Date();
-            const [saved] = await tx
-              .update(students)
-              .set({
-                status: StudentStatus.ACTIVE,
-                updatedAt: now,
-                ...(password && { password, activatedAt: now }),
-              })
-              .where(oneOf(organizationId, studentId))
-              .returning();
-            return saved;
-          },
-        });
+        return work(lockedSeats(locked, organizationId));
       },
     );
   }
@@ -191,22 +125,55 @@ export class StudentsRepository {
       .where(oneOf(organizationId, studentId));
   }
 
-  /** Frees a seat, so it needs no lock. `null` when the student was not active. */
-  async suspendActive(
+  /**
+   * Spends the reset link, changes the password and ends the sessions, all or
+   * nothing. `false` when the link was already used.
+   */
+  resetPassword(
+    organizationId: string,
+    studentId: string,
+    token: string,
+    password: string,
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      if (!(await consumeLink(tx, token))) {
+        return false;
+      }
+      await tx
+        .update(students)
+        .set({ password, updatedAt: new Date() })
+        .where(oneOf(organizationId, studentId));
+      await revokeSessionsOf(tx, studentSubject(studentId));
+      return true;
+    });
+  }
+
+  /**
+   * Frees a seat, so it needs no seat lock. Opens the suspension period only for
+   * who was active; `null` when the student was not. The sessions end with it.
+   */
+  suspendActive(
     organizationId: string,
     studentId: string,
   ): Promise<Student | null> {
-    const [student] = await this.db
-      .update(students)
-      .set({ status: StudentStatus.SUSPENDED, updatedAt: new Date() })
-      .where(
-        and(
-          oneOf(organizationId, studentId),
-          eq(students.status, StudentStatus.ACTIVE),
-        ),
-      )
-      .returning();
-    return student ?? null;
+    return this.db.transaction(async (tx) => {
+      const [student] = await tx
+        .update(students)
+        .set({ status: StudentStatus.SUSPENDED, updatedAt: new Date() })
+        .where(
+          and(
+            oneOf(organizationId, studentId),
+            eq(students.status, StudentStatus.ACTIVE),
+          ),
+        )
+        .returning();
+      if (!student) {
+        return null;
+      }
+      await openSuspension(tx, organizationId, student.id);
+      await revokeSessionsOf(tx, studentSubject(student.id));
+      return student;
+    });
   }
 
   /** One page of the organization, with the total of the filtered rows. */
@@ -251,13 +218,18 @@ export class StudentsRepository {
 
   /**
    * With `onlyPending`, changes nothing unless the student is still pending.
-   * `removeLinks` go in the same transaction. `null` when nothing matched.
+   * `removeLinks` and, with `endSessions`, the end of the sessions go in the
+   * same transaction. `null` when nothing matched.
    */
   async update(
     organizationId: string,
     studentId: string,
     changes: StudentChanges,
-    { onlyPending = false, removePurposes = [] as StudentLinkPurpose[] } = {},
+    {
+      onlyPending = false,
+      removePurposes = [] as StudentLinkPurpose[],
+      endSessions = false,
+    } = {},
   ): Promise<Student | ContactTaken | null> {
     try {
       return await this.db.transaction(async (tx) => {
@@ -295,6 +267,9 @@ export class StudentsRepository {
           // Activated in between: the removed links go back.
           tx.rollback();
         }
+        if (endSessions) {
+          await revokeSessionsOf(tx, studentSubject(studentId));
+        }
         return saved;
       });
     } catch (error) {
@@ -310,14 +285,6 @@ export class StudentsRepository {
       }
       throw error;
     }
-  }
-
-  /** Ends every session the student has, on any device. */
-  async revokeSessions(studentId: string): Promise<void> {
-    await this.db
-      .update(authRefreshTokenFamilies)
-      .set({ revoked: true })
-      .where(eq(authRefreshTokenFamilies.userId, studentSubject(studentId)));
   }
 
   /**
@@ -342,7 +309,4 @@ export class StudentsRepository {
 }
 
 const matching = (search: string) =>
-  or(
-    containsText(students.name, search),
-    containsText(students.email, search),
-  );
+  or(containsText(students.name, search), containsText(students.email, search));

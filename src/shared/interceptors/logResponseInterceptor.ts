@@ -5,13 +5,14 @@ import {
   Logger,
   type NestInterceptor,
 } from '@nestjs/common';
-import type { FastifyRequest } from 'fastify';
-import { map, Observable } from 'rxjs';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { Observable, tap } from 'rxjs';
 
 import { HEADERS } from '@shared/constants';
 import { getHeader } from '@shared/utils';
 import { pathOf } from '@shared/utils/pathOf.util';
 
+/** Records the successful requests, without touching their answers. */
 @Injectable()
 export class LogResponseInterceptor implements NestInterceptor {
   private logger = new Logger('Success Request Interceptor');
@@ -19,10 +20,11 @@ export class LogResponseInterceptor implements NestInterceptor {
   intercept(
     context: ExecutionContext,
     next: CallHandler<any>,
-  ): Observable<any> | Promise<Observable<any>> {
+  ): Observable<any> {
     return next.handle().pipe(
-      map((params) => {
-        const request = context.switchToHttp().getRequest<FastifyRequest>();
+      tap(() => {
+        const http = context.switchToHttp();
+        const request = http.getRequest<FastifyRequest>();
 
         if (!request.url.includes('health')) {
           this.logger.log({
@@ -32,12 +34,10 @@ export class LogResponseInterceptor implements NestInterceptor {
             transactionId: getHeader(request.headers, HEADERS.TRANSACTION_ID),
             path: pathOf(request.url),
             method: request.method,
-            statusCode: 200,
-            //...params,
+            // Set by the framework before the handler runs.
+            statusCode: http.getResponse<FastifyReply>().statusCode,
           });
         }
-
-        return params?.data || params;
       }),
     );
   }

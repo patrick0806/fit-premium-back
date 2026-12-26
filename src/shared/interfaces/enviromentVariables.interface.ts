@@ -18,6 +18,8 @@ export interface EnviromentVariables {
   DATABASE_NAME: string;
   RESEND_API_KEY: string;
   MAIL_FROM: string;
+  /** Where an owner asks for help. Required in `hml` and `prod`. */
+  SUPPORT_EMAIL?: string;
   APP_URL: string;
   CORS_ORIGIN: string;
   TRUST_PROXY?: number;
@@ -30,8 +32,6 @@ export interface EnviromentVariables {
   S3_FORCE_PATH_STYLE?: boolean | '';
   /** ISO instant from which ended accounts are blocked. Empty: blocking off. */
   SUBSCRIPTION_ENFORCED_FROM?: string;
-  /** Deletes accounts past retention. Off by default. */
-  ACCOUNT_DELETION_ENABLED?: boolean;
   /** `mock` simulates payments, in `dev` and `test` only. Empty: none. */
   PAYMENT_PROVIDER?: '' | 'mock';
 }
@@ -59,6 +59,9 @@ const S3_REQUIRED = [
   'S3_SECRET_ACCESS_KEY',
 ] as const;
 
+/** The one in `.env.example`: public, so it signs nothing once published. */
+const EXAMPLE_JWT_SECRET = 'replace-with-a-random-secret-at-least-32-chars';
+
 const environmentFields = z.object({
   NODE_ENV: z.enum([
     EnviromentStage.DEVELOPMENT,
@@ -67,7 +70,7 @@ const environmentFields = z.object({
     EnviromentStage.TEST,
   ]),
   PORT: z.coerce.number().default(3005),
-  JWT_SECRET: z.string().min(6).max(100),
+  JWT_SECRET: z.string().min(32).max(100),
   DATABASE_HOST: z.string().min(2).max(100),
   DATABASE_PORT: z.coerce.number().min(1).max(65535).default(5432),
   DATABASE_USER: z.string().min(2).max(400),
@@ -75,6 +78,7 @@ const environmentFields = z.object({
   DATABASE_NAME: z.string().min(2).max(400),
   RESEND_API_KEY: z.string().min(10).max(400),
   MAIL_FROM: z.string().min(3).max(255),
+  SUPPORT_EMAIL: z.union([z.literal(''), z.email()]).optional(),
   APP_URL: z.url(),
   CORS_ORIGIN: corsOriginSchema,
   TRUST_PROXY: z.coerce.number().int().min(0).max(10).optional(),
@@ -88,25 +92,22 @@ const environmentFields = z.object({
   SUBSCRIPTION_ENFORCED_FROM: z
     .union([z.literal(''), z.iso.datetime({ offset: true })])
     .default(''),
-  ACCOUNT_DELETION_ENABLED: z
-    .union([z.literal('').transform(() => false), z.stringbool()])
-    .default(false),
   PAYMENT_PROVIDER: z.enum(['', 'mock']).default(''),
 });
 
 /**
  * Deployed environments keep files in a bucket, and cannot block accounts while
- * there is no payment provider: nobody could renew. Deletion needs blocking.
+ * there is no payment provider: nobody could renew.
  */
 export const EnviromentSchema = environmentFields.superRefine((env, context) => {
   const refuse = (name: string, message: string) =>
     context.addIssue({ code: 'custom', path: [name], message: `${name} ${message}` });
 
-  if (env.ACCOUNT_DELETION_ENABLED && !env.SUBSCRIPTION_ENFORCED_FROM) {
-    refuse('ACCOUNT_DELETION_ENABLED', 'requires SUBSCRIPTION_ENFORCED_FROM');
-  }
   if (env.NODE_ENV !== EnviromentStage.PRODUCTION && env.NODE_ENV !== EnviromentStage.HML) {
     return;
+  }
+  if (env.JWT_SECRET === EXAMPLE_JWT_SECRET) {
+    refuse('JWT_SECRET', 'cannot be the example value in a deployed environment');
   }
   if (env.PAYMENT_PROVIDER === 'mock') {
     refuse('PAYMENT_PROVIDER', 'cannot be simulated in a deployed environment');
@@ -114,7 +115,7 @@ export const EnviromentSchema = environmentFields.superRefine((env, context) => 
   if (env.SUBSCRIPTION_ENFORCED_FROM) {
     refuse('SUBSCRIPTION_ENFORCED_FROM', 'must be empty while there is no payment provider');
   }
-  for (const name of S3_REQUIRED) {
+  for (const name of [...S3_REQUIRED, 'SUPPORT_EMAIL'] as const) {
     if (!env[name]) {
       refuse(name, 'is required');
     }

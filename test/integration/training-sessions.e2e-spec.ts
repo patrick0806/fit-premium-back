@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp, type TestApp } from './support/app';
-import { authorize, create, mp4, uploadVideo } from './support/exercises';
+import { authorize, mp4, uploadVideo } from './support/exercises';
 import {
   complete,
   finish,
@@ -100,7 +100,7 @@ describe('starting', () => {
 
     const answers = await Promise.all([post(), post(), post()]);
 
-    expect(answers.map((r) => r.status).sort()).toEqual([201, 409, 409]);
+    expect(answers.map((r) => r.status).sort((a, b) => a - b)).toEqual([201, 409, 409]);
     expect(answers.find((r) => r.status === 409)!.body.code).toBe(
       'session_in_progress',
     );

@@ -62,7 +62,7 @@ function hasValidCheckDigits(cnpj: string): boolean {
     return false;
   }
   const digitFor = (base: string) => {
-    const sum = [...base].reduce((total, char, index) => {
+    const sum = Array.from(base).reduce((total, char, index) => {
       const weight = ((base.length - 1 - index) % 8) + 2;
       return total + (char.charCodeAt(0) - 48) * weight;
     }, 0);

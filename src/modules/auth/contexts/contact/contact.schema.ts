@@ -11,6 +11,11 @@ export const updateContactSchema = z.object({
 export type UpdateContactDto = z.infer<typeof updateContactSchema>;
 
 export const updateContactResponse = meResponse.extend({
+  accessToken: z
+    .string()
+    .optional()
+    .describe('Of the new session, present when something changed.'),
+  expiresIn: z.number().optional(),
   verificationEmailSent: z
     .boolean()
     .optional()

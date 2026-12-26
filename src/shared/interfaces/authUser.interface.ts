@@ -1,8 +1,6 @@
 import type { User } from '@config/database/schema';
 
-export type AuthUser = Omit<User, 'password'> & {
-    mfa?: 'pending' | 'verified';
-};
+export type AuthUser = Omit<User, 'password'>;
 declare module '@nestjs/authentication' {
     interface AuthenticationTypes {
         user: AuthUser;
@@ -10,4 +8,3 @@ declare module '@nestjs/authentication' {
     }
 }
 
-export { };

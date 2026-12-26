@@ -40,3 +40,9 @@ export const repsNotUsed = () =>
   new BadRequestException('This exercise has no repetitions', {
     errorCode: 'reps_not_used',
   });
+
+/** A month still to come, or before the student activated the access. */
+export const monthOutOfRange = () =>
+  new BadRequestException('There is no frequency for this month', {
+    errorCode: 'month_out_of_range',
+  });

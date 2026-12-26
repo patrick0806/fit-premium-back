@@ -73,7 +73,7 @@ describe('repeated phone', () => {
       ),
     );
 
-    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([201, 409]);
     expect(results.find((r) => r.status === 409)!.body.code).toBe(
       'phone_taken',
     );

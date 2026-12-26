@@ -11,14 +11,25 @@ const student = fakeStudent({
   notes: 'private note',
 });
 
-function contact({ valid = true, saved = student as unknown } = {}) {
+function contact({
+  valid = true,
+  saved = student as unknown,
+  noticeFails = false,
+} = {}) {
   const students = {
     findById: vi.fn().mockResolvedValue(student),
     update: vi.fn().mockResolvedValue(saved),
   };
+  const mailer = {
+    sendContactChanged: vi.fn(async () => {
+      if (noticeFails) throw new Error('refused');
+    }),
+  };
   const service = new StudentContactService(
     students as never,
     { verify: vi.fn().mockResolvedValue(valid) } as never,
+    { of: vi.fn().mockResolvedValue({ brandName: 'Studio Ana' }) } as never,
+    mailer as never,
   );
   const run = (email: string, phoneNumber: string | null) =>
     service.execute(principal, {
@@ -26,11 +37,12 @@ function contact({ valid = true, saved = student as unknown } = {}) {
       phoneNumber,
       currentPassword: 'password',
     });
-  return { students, run };
+  return { students, mailer, run };
 }
 
 describe('student profile', () => {
   it('never carries the note or the password', async () => {
+    const legal = { pending: vi.fn().mockResolvedValue([]) };
     const service = new StudentProfileService(
       {
         findById: vi.fn().mockResolvedValue(student),
@@ -39,6 +51,7 @@ describe('student profile', () => {
       {
         findById: vi.fn().mockResolvedValue({ studentAccessCode: 'abc' }),
       } as never,
+      legal as never,
     );
 
     await expect(service.execute(principal)).resolves.toEqual({
@@ -46,6 +59,38 @@ describe('student profile', () => {
       email: 'joao@example.com',
       phoneNumber: '11987654321',
       accessCode: 'abc',
+      pendingDocuments: [],
+    });
+    expect(legal.pending).toHaveBeenCalledWith({ studentId: 's1' });
+  });
+
+  it('renames only inside the organization of the session', async () => {
+    const students = { update: vi.fn() };
+    const service = new StudentProfileService(
+      students as never,
+      {} as never,
+      {} as never,
+    );
+
+    await service.rename(principal, 'João Souza');
+
+    expect(students.update).toHaveBeenCalledWith('org', 's1', {
+      name: 'João Souza',
+    });
+  });
+
+  it.each([
+    ['student', null, { studentAccessCode: 'abc' }],
+    ['organization', student, null],
+  ])('answers not found without the %s', async (_, found, organization) => {
+    const service = new StudentProfileService(
+      { findById: vi.fn().mockResolvedValue(found) } as never,
+      { findById: vi.fn().mockResolvedValue(organization) } as never,
+      {} as never,
+    );
+
+    await expect(service.execute(principal)).rejects.toMatchObject({
+      status: 404,
     });
   });
 
@@ -56,9 +101,38 @@ describe('student profile', () => {
     await run('joao@example.com', '21987654321');
 
     expect(students.update.mock.calls.map((call) => call[3])).toEqual([
-      { removePurposes: ['PASSWORD_RESET'] },
-      { removePurposes: [] },
+      { removePurposes: ['PASSWORD_RESET'], endSessions: true },
+      { removePurposes: [], endSessions: true },
     ]);
+  });
+
+  it('warns the previous address in the brand of the personal', async () => {
+    const { mailer, run } = contact();
+
+    await expect(run('novo@example.com', '11987654321')).resolves.toBe(true);
+
+    expect(mailer.sendContactChanged).toHaveBeenCalledWith(
+      'joao@example.com',
+      'Studio Ana',
+      { emailChanged: true, phoneChanged: false },
+    );
+  });
+
+  it('ends no session and warns nobody when nothing changes', async () => {
+    const { students, mailer, run } = contact();
+
+    await expect(run('joao@example.com', '11987654321')).resolves.toBe(false);
+
+    expect(students.update.mock.calls[0][3]).toMatchObject({
+      endSessions: false,
+    });
+    expect(mailer.sendContactChanged).not.toHaveBeenCalled();
+  });
+
+  it('keeps the change when the notice cannot be sent', async () => {
+    const { run } = contact({ noticeFails: true });
+
+    await expect(run('novo@example.com', null)).resolves.toBe(true);
   });
 
   it('changes nothing with a wrong password', async () => {

@@ -8,7 +8,8 @@ import {
 import { StudentStatus } from '@config/database/schema';
 import { StudentsRepository } from '@shared/repository/students.repository';
 import { studentIdOf } from './subject';
-import { STUDENT_AUDIENCE, TOKEN_ISSUER } from './studentToken';
+import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
+import { STUDENT_AUDIENCE } from './studentToken';
 
 /** Who is signed in on a student route. */
 export interface StudentPrincipal {
@@ -30,7 +31,7 @@ export class StudentAuthProvider extends JwtBearerProvider<StudentPrincipal> {
   ) {
     super({
       key: config.getOrThrow<string>('JWT_SECRET'),
-      issuer: TOKEN_ISSUER,
+      issuer: tokenIssuer(config.getOrThrow<string>('APP_URL')),
       audience: STUDENT_AUDIENCE,
     });
     // After the owner provider: only student routes ask for this one.

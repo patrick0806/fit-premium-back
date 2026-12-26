@@ -13,10 +13,7 @@ import { toSessionDetail } from '../sessionView';
 export class CompleteSessionService {
   constructor(private readonly sessions: TrainingSessionsRepository) {}
 
-  async execute(
-    { organizationId, id }: StudentPrincipal,
-    sessionId: string,
-  ) {
+  async execute({ organizationId, id }: StudentPrincipal, sessionId: string) {
     await this.sessions.transaction(organizationId, async (writer) => {
       const session = await writer.lockSession(id, sessionId);
       if (!session) throw sessionNotFound();

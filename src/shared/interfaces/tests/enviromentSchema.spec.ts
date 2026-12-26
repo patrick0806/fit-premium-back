@@ -3,7 +3,7 @@ import { EnviromentSchema } from '../enviromentVariables.interface';
 
 const base = {
   NODE_ENV: 'dev',
-  JWT_SECRET: 'secret-value',
+  JWT_SECRET: 'a-secret-only-for-these-tests-32b',
   DATABASE_HOST: 'localhost',
   DATABASE_USER: 'user',
   DATABASE_PASSWORD: 'password',
@@ -18,6 +18,7 @@ const S3 = {
   S3_REGION: 'region',
   S3_ACCESS_KEY_ID: 'id',
   S3_SECRET_ACCESS_KEY: 'key',
+  SUPPORT_EMAIL: 'suporte@example.test',
 };
 const FROM = '2027-01-15T00:00:00-03:00';
 
@@ -25,24 +26,17 @@ const refused = (env: object) =>
   EnviromentSchema.safeParse({ ...base, ...env }).error?.issues.map((issue) => issue.path[0]) ?? [];
 
 describe('subscription configuration', () => {
-  it.each([{}, { SUBSCRIPTION_ENFORCED_FROM: '', ACCOUNT_DELETION_ENABLED: '' }])(
+  it.each([{}, { SUBSCRIPTION_ENFORCED_FROM: '' }])(
     'is off by default: %o',
     (env) => {
       expect(EnviromentSchema.parse({ ...base, ...env })).toMatchObject({
         SUBSCRIPTION_ENFORCED_FROM: '',
-        ACCOUNT_DELETION_ENABLED: false,
       });
     },
   );
 
-  it('accepts blocking and deletion together in development', () => {
-    expect(refused({ SUBSCRIPTION_ENFORCED_FROM: FROM, ACCOUNT_DELETION_ENABLED: 'true' })).toEqual(
-      [],
-    );
-  });
-
-  it('refuses deletion without blocking and an instant that is not one', () => {
-    expect(refused({ ACCOUNT_DELETION_ENABLED: 'true' })).toEqual(['ACCOUNT_DELETION_ENABLED']);
+  it('accepts blocking in development and refuses an instant that is not one', () => {
+    expect(refused({ SUBSCRIPTION_ENFORCED_FROM: FROM })).toEqual([]);
     expect(refused({ SUBSCRIPTION_ENFORCED_FROM: 'amanhã' })).toEqual([
       'SUBSCRIPTION_ENFORCED_FROM',
     ]);
@@ -65,5 +59,27 @@ describe('subscription configuration', () => {
       ]);
     }
     expect(refused({ PAYMENT_PROVIDER: 'stripe' })).toEqual(['PAYMENT_PROVIDER']);
+  });
+});
+
+describe('signing secret', () => {
+  const EXAMPLE = 'replace-with-a-random-secret-at-least-32-chars';
+
+  it('needs 32 characters, and the refusal never shows the value', () => {
+    const short = 'short-secret';
+    const result = EnviromentSchema.safeParse({ ...base, JWT_SECRET: short });
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(['JWT_SECRET']);
+    expect(JSON.stringify(result.error?.issues)).not.toContain(short);
+    expect(refused({ JWT_SECRET: 'x'.repeat(32) })).toEqual([]);
+  });
+
+  it('accepts the example value only outside published environments', () => {
+    for (const stage of ['dev', 'test']) {
+      expect(refused({ NODE_ENV: stage, JWT_SECRET: EXAMPLE })).toEqual([]);
+    }
+    for (const stage of ['hml', 'prod']) {
+      expect(refused({ ...S3, NODE_ENV: stage, JWT_SECRET: EXAMPLE })).toEqual(['JWT_SECRET']);
+    }
   });
 });

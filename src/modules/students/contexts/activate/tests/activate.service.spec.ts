@@ -6,6 +6,7 @@ import {
   SubscriptionStatus,
   type Student,
 } from '@config/database/schema';
+import { LEGAL_VERSIONS } from '@shared/constants/legal';
 import { fakeStudent } from '../../tests/fakeStudent';
 import { ActivateStudentService } from '../activate.service';
 
@@ -14,6 +15,8 @@ const input = {
   accessCode: 'abc123abc123',
   token: 'tok',
   password: 'senha-forte-123',
+  termsVersion: LEGAL_VERSIONS.TERMS,
+  privacyVersion: LEGAL_VERSIONS.PRIVACY_POLICY,
 };
 
 function setup({
@@ -32,6 +35,7 @@ function setup({
     findStudent: vi.fn().mockResolvedValue(student),
     consumeLink: vi.fn().mockResolvedValue(consumed),
     removeInvites: vi.fn(),
+    acceptLegal: vi.fn(),
     activate: vi.fn().mockResolvedValue(student),
   };
   const repository = {
@@ -52,7 +56,12 @@ function setup({
       isBlocked: vi.fn().mockReturnValue(blocked),
     } as never,
   );
-  return { seats, repository, run: () => service.execute(input, NOW) };
+  return {
+    seats,
+    repository,
+    run: (changes: object = {}) =>
+      service.execute({ ...input, ...changes }, NOW),
+  };
 }
 
 describe('ActivateStudentService', () => {
@@ -90,6 +99,35 @@ describe('ActivateStudentService', () => {
     });
     expect(seats.activate).not.toHaveBeenCalled();
   });
+
+  it('records the acceptance of both documents with the activation', async () => {
+    const { seats, run } = setup();
+
+    await run();
+
+    expect(seats.acceptLegal).toHaveBeenCalledWith(
+      's1',
+      [
+        { document: 'TERMS', version: LEGAL_VERSIONS.TERMS },
+        { document: 'PRIVACY_POLICY', version: LEGAL_VERSIONS.PRIVACY_POLICY },
+      ],
+      NOW,
+    );
+  });
+
+  it.each(['termsVersion', 'privacyVersion'])(
+    'keeps the link with an outdated %s',
+    async (field) => {
+      const { seats, run } = setup();
+
+      await expect(run({ [field]: '2020-01-01' })).rejects.toMatchObject({
+        status: 409,
+        errorCode: 'legal_outdated',
+      });
+      expect(seats.consumeLink).not.toHaveBeenCalled();
+      expect(seats.acceptLegal).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([{ activeStudents: 10 }, { blocked: true }])(
     'keeps the link with %o',

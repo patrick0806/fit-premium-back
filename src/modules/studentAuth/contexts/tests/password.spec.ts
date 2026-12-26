@@ -80,8 +80,7 @@ function reset({
 } = {}) {
   const students = {
     findById: vi.fn().mockResolvedValue(student),
-    updatePassword: vi.fn(),
-    revokeSessions: vi.fn(),
+    resetPassword: vi.fn().mockResolvedValue(consumed),
   };
   const links = {
     findByToken: vi.fn().mockResolvedValue({
@@ -90,7 +89,6 @@ function reset({
       expiresAt,
       email: 'joao@example.com',
     }),
-    consume: vi.fn().mockResolvedValue(consumed),
   };
   const service = new StudentPasswordResetService(
     { find: vi.fn().mockResolvedValue({ id: 'org' }) } as never,
@@ -107,13 +105,17 @@ function reset({
 }
 
 describe('StudentPasswordResetService', () => {
-  it('changes the password and ends the sessions', async () => {
+  it('spends the link, changes the password and ends the sessions at once', async () => {
     const { students, result } = reset();
 
     await result;
 
-    expect(students.updatePassword).toHaveBeenCalledWith('org', 's1', 'hashed');
-    expect(students.revokeSessions).toHaveBeenCalledWith('s1');
+    expect(students.resetPassword).toHaveBeenCalledWith(
+      'org',
+      's1',
+      'tok',
+      'hashed',
+    );
   });
 
   it.each([
@@ -124,20 +126,25 @@ describe('StudentPasswordResetService', () => {
       'a suspended student',
       { student: fakeStudent({ status: StudentStatus.SUSPENDED }) },
     ],
-    ['a used link', { consumed: false }],
   ])('refuses %s', async (_label, options) => {
     const { students, result } = reset(options);
 
     await expect(result).rejects.toMatchObject({ errorCode: 'link_invalid' });
-    expect(students.updatePassword).not.toHaveBeenCalled();
+    expect(students.resetPassword).not.toHaveBeenCalled();
+  });
+
+  it('refuses a link that another request has just used', async () => {
+    const { result } = reset({ consumed: false });
+
+    await expect(result).rejects.toMatchObject({ errorCode: 'link_invalid' });
   });
 
   it('keeps the link while the organization is blocked', async () => {
-    const { links, result } = reset({ blocked: true });
+    const { students, result } = reset({ blocked: true });
 
     await expect(result).rejects.toMatchObject({
       errorCode: 'access_unavailable',
     });
-    expect(links.consume).not.toHaveBeenCalled();
+    expect(students.resetPassword).not.toHaveBeenCalled();
   });
 });

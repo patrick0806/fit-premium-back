@@ -12,6 +12,9 @@ export default defineConfig({
       '@shared': `${sourceRoot}shared`,
     },
   },
+  // Unit tests build the classes by hand. Without the metadata, the coverage
+  // does not count a branch per injected type that no code of ours has.
+  oxc: { decorator: { legacy: true, emitDecoratorMetadata: false } },
   test: {
     globals: true,
     root: './',
@@ -25,7 +28,6 @@ export default defineConfig({
         'src/**/index.ts',
         'src/config/**',
         'src/**/*.controller.ts',
-        'src/shared/guards/**',
         'src/shared/polices/**',
         'src/shared/logging/**',
         'src/main.ts',
@@ -38,8 +40,16 @@ export default defineConfig({
         'src/shared/exceptions/**',
         'src/shared/interceptors/**',
         'src/shared/mail/**',
-        'src/shared/filters/**',
       ],
+      // The goal of the project is for the service layer only.
+      thresholds: {
+        '**/*.service.ts': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+      },
     },
   },
 });

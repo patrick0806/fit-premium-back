@@ -31,10 +31,7 @@ export class SessionMediaService {
       exerciseId,
     );
     if (!found) throw sessionNotFound();
-    if (
-      found.status !== TrainingSessionStatus.IN_PROGRESS ||
-      !found.mediaId
-    ) {
+    if (found.status !== TrainingSessionStatus.IN_PROGRESS || !found.mediaId) {
       throw sessionMediaNotFound();
     }
     const media = await this.mediaRepository.findVisible(

@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 import {
+  LegalDocument,
   StudentLinkPurpose,
   StudentStatus,
   type Student,
 } from '@config/database/schema';
+import { isCurrent, legalOutdated } from '@shared/legal/documents';
 import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
 import { StudentAccessService } from '@shared/students/studentAccess.service';
 import { accessUnavailable, linkInvalid } from '@shared/subscriptions/errors';
@@ -15,6 +17,8 @@ export interface Activation {
   accessCode: string;
   token: string;
   password: string;
+  termsVersion: string;
+  privacyVersion: string;
 }
 
 const INVITES = [
@@ -24,8 +28,9 @@ const INVITES = [
 
 /**
  * Pending to active: a valid invite, a password and a free seat at this moment.
- * Public route, so the access policy is checked here. A refusal for the seat or
- * the subscription keeps the link.
+ * Public route, so the access policy is checked here. The acceptance of the
+ * documents is recorded with the activation. A refusal for an outdated version,
+ * the seat or the subscription keeps the link.
  */
 @Injectable()
 export class ActivateStudentService {
@@ -38,9 +43,16 @@ export class ActivateStudentService {
   ) {}
 
   async execute(
-    { accessCode, token, password }: Activation,
+    { accessCode, token, password, ...versions }: Activation,
     now: Date = new Date(),
   ): Promise<Student> {
+    const documents = [
+      { document: LegalDocument.TERMS, version: versions.termsVersion },
+      {
+        document: LegalDocument.PRIVACY_POLICY,
+        version: versions.privacyVersion,
+      },
+    ];
     const organization = await this.studentAccess.find(accessCode);
     const link = await this.studentLinksRepository.findByToken(token);
     if (
@@ -51,7 +63,7 @@ export class ActivateStudentService {
     ) {
       throw linkInvalid();
     }
-    const invited = (student: Student | null) =>
+    const invited = (student: Student | null): student is Student =>
       student?.status === StudentStatus.PENDING && student.email === link.email;
     // Of another organization, the student is not found here.
     const student = await this.studentsRepository.findById(
@@ -60,6 +72,9 @@ export class ActivateStudentService {
     );
     if (!invited(student)) {
       throw linkInvalid();
+    }
+    if (!documents.every(isCurrent)) {
+      throw legalOutdated();
     }
     // Hashed before the lock, which every seat of the organization waits for.
     const hash = await this.passwordHasher.hash(password);
@@ -79,6 +94,7 @@ export class ActivateStudentService {
           throw linkInvalid();
         }
         await seats.removeInvites(student.id);
+        await seats.acceptLegal(student.id, documents, now);
         return seats.activate(student.id, hash);
       },
     );

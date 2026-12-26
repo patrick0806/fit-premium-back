@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Logger, Post, Res } from '@nestjs/common';
+import { Body, Controller, Logger, Post, Res } from '@nestjs/common';
 import type { FastifyReply } from 'fastify';
 import {
   EmailVerificationService,

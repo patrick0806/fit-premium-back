@@ -1,29 +1,5 @@
 import z from 'zod';
 
-export const PaginationSchema = z
-  .object({
-    page: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(1)
-      .describe('1-indexed page number. Defaults to 1.'),
-    pageSize: z.coerce
-      .number()
-      .int()
-      .positive()
-      .max(100)
-      .default(10)
-      .describe(
-        'Number of items returned per page. Capped at 100. Defaults to 10.',
-      ),
-  })
-  .describe(
-    'Pagination parameters consumed by list endpoints. `page` is 1-indexed and `pageSize` controls how many records are returned per page.',
-  );
-
-export type PaginationDTO = z.infer<typeof PaginationSchema>;
-
 export const PaginatedResponseSchema = <T extends z.ZodTypeAny>(item: T) =>
   z
     .object({
@@ -46,11 +22,3 @@ export const PaginatedResponseSchema = <T extends z.ZodTypeAny>(item: T) =>
       content: z.array(item).describe('Items for the current page.'),
     })
     .describe('Generic paginated response wrapper.');
-
-export type PaginatedResponse<T> = {
-  page: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-  content: T[];
-};
