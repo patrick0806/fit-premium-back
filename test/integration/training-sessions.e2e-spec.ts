@@ -48,6 +48,7 @@ describe('starting', () => {
         ...e,
         id: expect.any(String),
         doneSets: [],
+        previous: null,
       })),
     );
 
@@ -230,6 +231,42 @@ describe('sets and completion', () => {
     expect(await suggested(lia.token)).toBe(lia.plan.workouts[0].id);
     // Another one can start without confirming anything.
     await start(api, lia.token, lia.plan.workouts[0].id);
+  });
+});
+
+describe('the last time of each exercise', () => {
+  const previousOf = (session: any) => session.exercises[0].previous;
+
+  it('comes from the latest completed session of this student only', async () => {
+    const lia = await studentWithPlan(api, ana);
+    const bia = await studentWithPlan(api, ana, { email: 'bia@example.com' });
+    const bruno = await createCoach(api, 'bruno@example.com');
+    const leo = await studentWithPlan(api, bruno);
+    const [a] = lia.plan.workouts;
+    const done = async (student: typeof lia, loadKg: number) => {
+      const workout = student.plan.workouts[0].id;
+      const session = await start(api, student.token, workout);
+      await mark(api, student.token, session, 0, 2, { loadKg, reps: 8 });
+      await complete(api, student.token, session);
+    };
+    await done(lia, 20);
+    await done(lia, 25);
+    await done(bia, 90);
+    await done(leo, 70);
+    // Left behind, it is not a reference.
+    const left = await start(api, lia.token, a.id);
+    await mark(api, lia.token, left, 0, 2, { loadKg: 99 });
+    await makeYesterday(api, left.id);
+
+    const session = await start(api, lia.token, a.id);
+
+    expect(previousOf(session)).toMatchObject({
+      sets: [{ number: 2, loadKg: 25, reps: 8 }],
+    });
+    // The second exercise was only marked: nothing was informed.
+    expect(session.exercises[1].previous).toBeNull();
+    const read = (await get(lia.token, `${SESSIONS}/current`)).body.session;
+    expect(previousOf(read)).toEqual(previousOf(session));
   });
 });
 

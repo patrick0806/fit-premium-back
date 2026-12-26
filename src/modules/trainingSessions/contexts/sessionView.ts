@@ -10,6 +10,18 @@ import { exerciseView, toExerciseView } from '@shared/training/exerciseView';
 
 const count = z.number().int().nonnegative();
 
+const doneSet = z.object({
+  number: z.number().int().positive(),
+  loadKg: z.number().nullable(),
+  reps: z.number().int().nullable(),
+});
+
+const toDoneSet = (set: {
+  setNumber: number;
+  loadKg: number | null;
+  reps: number | null;
+}) => ({ number: set.setNumber, loadKg: set.loadKg, reps: set.reps });
+
 const sessionHead = z.object({
   id: z.uuid(),
   status: z.enum(TrainingSessionStatus),
@@ -22,13 +34,13 @@ const sessionHead = z.object({
 export const sessionDetail = sessionHead.extend({
   exercises: z.array(
     exerciseView.extend({
-      doneSets: z.array(
-        z.object({
-          number: z.number().int().positive(),
-          loadKg: z.number().nullable(),
-          reps: z.number().int().nullable(),
-        }),
-      ),
+      doneSets: z.array(doneSet),
+      previous: z
+        .object({ day: z.iso.date(), sets: z.array(doneSet) })
+        .nullable()
+        .describe(
+          'Latest completed session with an exercise of this name; only while open.',
+        ),
     }),
   ),
 });
@@ -83,11 +95,10 @@ export const toSessionDetail = (
         ? previews
         : undefined,
     ),
-    doneSets: item.doneSets.map((set) => ({
-      number: set.setNumber,
-      loadKg: set.loadKg,
-      reps: set.reps,
-    })),
+    doneSets: item.doneSets.map(toDoneSet),
+    previous: item.previous
+      ? { day: item.previous.day, sets: item.previous.sets.map(toDoneSet) }
+      : null,
   })),
 });
 

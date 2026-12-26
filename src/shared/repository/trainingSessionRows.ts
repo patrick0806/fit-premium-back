@@ -11,11 +11,14 @@ import {
 import type { MediaRecords } from '@shared/exercises/preview';
 import { sessionStatus } from '@shared/training/sessionDay';
 import { loadMedia } from './mediaRecords';
+import { loadPreviousSets, type PreviousSets } from './previousSets';
 import type { Transaction } from './trainingPlanRows';
 
 export type DoneSet = Pick<TrainingSessionSet, 'setNumber' | 'loadKg' | 'reps'>;
 export type SessionExercise = Omit<TrainingSessionExercise, 'sessionId'> & {
   doneSets: DoneSet[];
+  /** Only while the session is open. */
+  previous?: PreviousSets;
 };
 export type SessionTree = TrainingSession & {
   exercises: SessionExercise[];
@@ -72,11 +75,21 @@ export async function loadSession(
     tx,
     exercises.map((exercise) => exercise.mediaId),
   );
+  const derived = withDerivedStatus(session);
+  const previous =
+    derived.status === TrainingSessionStatus.IN_PROGRESS
+      ? await loadPreviousSets(
+          tx,
+          session,
+          exercises.map((exercise) => exercise.name),
+        )
+      : undefined;
   return {
     media,
-    ...withDerivedStatus(session),
+    ...derived,
     exercises: exercises.map(({ sessionId: _s, ...exercise }) => ({
       ...exercise,
+      previous: previous?.get(exercise.name),
       doneSets: sets
         .filter((set) => set.sessionExerciseId === exercise.id)
         .map(({ setNumber, loadKg, reps }) => ({ setNumber, loadKg, reps })),
