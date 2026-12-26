@@ -21,6 +21,7 @@ import { createTestApp, type TestApp } from './support/app';
 const ACCOUNT_ROUTES = [
   'GET auth/me',
   'PUT auth/me/contact',
+  'PUT auth/me/password',
   'POST auth/me/legal-acceptances',
   'POST auth/mail/verification',
 ];

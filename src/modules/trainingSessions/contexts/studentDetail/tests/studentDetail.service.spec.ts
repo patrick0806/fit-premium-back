@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { describe, expect, it, vi } from 'vitest';
 import type { StudentsRepository } from '@shared/repository';
 import { fakeSessions } from '../../tests/fakeSessions';
@@ -9,8 +10,7 @@ const serviceFor = (found: object | null) => {
     {
       findById: vi.fn().mockResolvedValue(found),
     } as unknown as StudentsRepository,
-    sessions.repository,
-  );
+    sessions.repository, noPreviews);
   return { service, ...sessions };
 };
 

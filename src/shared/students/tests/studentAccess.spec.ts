@@ -39,10 +39,10 @@ describe('student access', () => {
   });
 
   it('opens only a known address of an organization that is not blocked', async () => {
-    const findByStudentAccessCode = vi.fn().mockResolvedValue({ id: 'org' });
+    const findBySlug = vi.fn().mockResolvedValue({ id: 'org' });
     const isOrganizationBlocked = vi.fn().mockResolvedValue(false);
     const service = new StudentAccessService(
-      { findByStudentAccessCode } as never,
+      { findBySlug } as never,
       { isOrganizationBlocked } as never,
     );
 
@@ -50,7 +50,7 @@ describe('student access', () => {
       id: 'org',
     });
     await expect(service.findOpen("' OR 1=1")).resolves.toBeNull();
-    expect(findByStudentAccessCode).toHaveBeenCalledTimes(1);
+    expect(findBySlug).toHaveBeenCalledTimes(1);
     isOrganizationBlocked.mockResolvedValue(true);
     await expect(service.findOpen('abc123abc123')).resolves.toBeNull();
   });
@@ -60,7 +60,7 @@ describe('student access', () => {
       {
         findById: vi
           .fn()
-          .mockResolvedValue({ studentAccessCode: 'abc123abc123' }),
+          .mockResolvedValue({ slug: 'abc123abc123' }),
       } as never,
       {
         findByOrganizationId: vi
@@ -73,7 +73,7 @@ describe('student access', () => {
 
     expect(area.brandName).toBe('Ana');
     expect(area.link('convite', 't')).toBe(
-      'https://app.test/aluno/abc123abc123/convite?token=t',
+      'https://app.test/p/abc123abc123/aluno/convite?token=t',
     );
   });
 });

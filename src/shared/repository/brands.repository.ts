@@ -18,12 +18,13 @@ export type BrandValues = Pick<
   'name' | 'logoImageId' | 'primaryColor' | 'secondaryColor'
 >;
 export type PageValues = Partial<
-  Pick<CoachPage, 'slug' | 'template' | 'content' | 'publishedAt'>
+  Pick<CoachPage, 'template' | 'content' | 'publishedAt'>
 >;
 
 /** What can be read and written while the brand of an organization is locked. */
 export interface LockedBrand {
   organizationName: string;
+  organizationSlug: string;
   brand: Brand;
   page: CoachPage;
   /** Which of the ids are images of this organization. */
@@ -40,6 +41,7 @@ export interface LockedBrand {
 
 export interface BrandRecords {
   organizationName: string;
+  organizationSlug: string;
   brand: Brand | null;
   page: CoachPage | null;
 }
@@ -55,6 +57,7 @@ export class BrandsRepository {
     const [row] = await this.db
       .select({
         organizationName: organizations.name,
+        organizationSlug: organizations.slug,
         brand: brands,
         page: coachPages,
       })
@@ -70,7 +73,10 @@ export class BrandsRepository {
       .select({ brand: brands, page: coachPages })
       .from(coachPages)
       .innerJoin(brands, eq(brands.organizationId, coachPages.organizationId))
-      .where(and(eq(coachPages.slug, slug), isNotNull(coachPages.publishedAt)));
+      .innerJoin(organizations, eq(organizations.id, coachPages.organizationId))
+      .where(
+        and(eq(organizations.slug, slug), isNotNull(coachPages.publishedAt)),
+      );
     return row ?? null;
   }
 
@@ -94,7 +100,7 @@ export class BrandsRepository {
   ): Promise<T> {
     return this.db.transaction(async (tx) => {
       const [organization] = await tx
-        .select({ name: organizations.name })
+        .select({ name: organizations.name, slug: organizations.slug })
         .from(organizations)
         .where(eq(organizations.id, organizationId));
       if (!organization) return work(null);
@@ -120,6 +126,7 @@ export class BrandsRepository {
       const ownImages = eq(brandImages.organizationId, organizationId);
       return work({
         organizationName: organization.name,
+        organizationSlug: organization.slug,
         brand,
         page,
         existingImages: async (ids) => {

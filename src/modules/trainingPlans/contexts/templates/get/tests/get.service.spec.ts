@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { describe, expect, it } from 'vitest';
 import { fakePlans, tree } from '../../../tests/fakePlans';
 import { GetTemplateService } from '../get.service';
@@ -7,7 +8,7 @@ describe('GetTemplateService', () => {
     const { repository, mocks } = fakePlans();
     mocks.findTemplate.mockResolvedValue(tree({ studentId: null }));
 
-    const result = await new GetTemplateService(repository).execute('org', 'plan');
+    const result = await new GetTemplateService(repository, noPreviews).execute('org', 'plan');
 
     const [item] = result.workouts[0].exercises;
     expect(item).toMatchObject({ id: 'item', exerciseId: 'ex', hasFile: true });
@@ -19,7 +20,7 @@ describe('GetTemplateService', () => {
     mocks.findTemplate.mockResolvedValue(null);
 
     await expect(
-      new GetTemplateService(repository).execute('org', 'plan'),
+      new GetTemplateService(repository, noPreviews).execute('org', 'plan'),
     ).rejects.toMatchObject({ errorCode: 'template_not_found' });
   });
 });

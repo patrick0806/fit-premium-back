@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { previewFields } from './preview';
 import {
   ExerciseCategory,
   MediaKind,
@@ -67,6 +68,7 @@ const summaryFields = {
 export const exerciseSummary = z.object({
   ...summaryFields,
   hasMedia: z.boolean().describe('Has a file or an external link.'),
+  ...previewFields,
 });
 export type ExerciseSummary = z.infer<typeof exerciseSummary>;
 

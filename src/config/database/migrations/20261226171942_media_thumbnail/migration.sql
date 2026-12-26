@@ -1,0 +1,1 @@
+ALTER TABLE "exercise_media" ADD COLUMN "has_thumbnail" boolean DEFAULT false NOT NULL;

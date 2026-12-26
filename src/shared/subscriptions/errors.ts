@@ -68,6 +68,11 @@ export const passwordIncorrect = () =>
     errorCode: 'password_incorrect',
   });
 
+export const passwordUnchanged = () =>
+  new UnprocessableEntityException('The new password is the current one', {
+    errorCode: 'password_unchanged',
+  });
+
 export const studentStatusConflict = () =>
   new ConflictException('Operation not allowed in the current student status', {
     errorCode: 'student_status_conflict',

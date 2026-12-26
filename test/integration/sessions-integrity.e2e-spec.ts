@@ -74,12 +74,12 @@ describe('indivisible changes of access', () => {
   it('keeps password and link when the reset fails half way', async () => {
     const lia = await signedInStudent();
     await api.request('POST', '/student-auth/password/forgot', {
-      body: { accessCode: ana.code, email: 'lia@example.com' },
+      body: { slug: ana.slug, email: 'lia@example.com' },
     });
     const token = await api.linkToken('lia@example.com', '/redefinir-senha');
     const reset = () =>
       api.request('POST', '/student-auth/password/reset', {
-        body: { accessCode: ana.code, token, password: 'outra-senha-456' },
+        body: { slug: ana.slug, token, password: 'outra-senha-456' },
       });
 
     await breakingRevocation(async () => {

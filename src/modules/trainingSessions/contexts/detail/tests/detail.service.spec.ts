@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { describe, expect, it } from 'vitest';
 import { fakeSessions, student, tree } from '../../tests/fakeSessions';
 import { SessionDetailService } from '../detail.service';
@@ -7,7 +8,7 @@ describe('SessionDetailService', () => {
     const { repository, mocks } = fakeSessions();
     mocks.findById.mockResolvedValue(tree({ day: '2020-01-01' }));
 
-    const session = await new SessionDetailService(repository).execute(
+    const session = await new SessionDetailService(repository, noPreviews).execute(
       student,
       'session',
     );
@@ -24,7 +25,7 @@ describe('SessionDetailService', () => {
     mocks.findById.mockResolvedValue(null);
 
     await expect(
-      new SessionDetailService(repository).execute(student, 'session'),
+      new SessionDetailService(repository, noPreviews).execute(student, 'session'),
     ).rejects.toMatchObject({ response: { errorCode: 'session_not_found' } });
   });
 });

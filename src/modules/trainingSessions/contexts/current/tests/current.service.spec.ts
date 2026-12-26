@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { describe, expect, it } from 'vitest';
 import { fakeSessions, student, tree } from '../../tests/fakeSessions';
 import { CurrentSessionService } from '../current.service';
@@ -7,7 +8,7 @@ describe('CurrentSessionService', () => {
     const { repository, mocks } = fakeSessions();
     mocks.findCurrent.mockResolvedValue(tree());
 
-    const { session } = await new CurrentSessionService(repository).execute(
+    const { session } = await new CurrentSessionService(repository, noPreviews).execute(
       student,
     );
 
@@ -22,7 +23,7 @@ describe('CurrentSessionService', () => {
     const { repository } = fakeSessions();
 
     await expect(
-      new CurrentSessionService(repository).execute(student),
+      new CurrentSessionService(repository, noPreviews).execute(student),
     ).resolves.toEqual({ session: null });
   });
 });

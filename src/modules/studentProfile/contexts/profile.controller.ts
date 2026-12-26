@@ -30,6 +30,12 @@ import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
 import { StudentTokenService } from '@shared/students/studentToken.service';
 import { studentSubject } from '@shared/students/subject';
 import { studentRefreshCookie } from '@shared/utils/refreshCookie.util';
+import {
+  changePasswordSchema,
+  newSessionResponse,
+  type ChangePasswordDto,
+} from '@shared/validation/password.schema';
+import { ChangeStudentPasswordService } from './password/password.service';
 import { StudentContactService } from './contact/contact.service';
 import { StudentProfileService } from './me/me.service';
 import {
@@ -52,6 +58,7 @@ export class StudentProfileController {
     private readonly contactService: StudentContactService,
     private readonly tokenService: StudentTokenService,
     private readonly legalService: LegalAcceptanceService,
+    private readonly passwordService: ChangeStudentPasswordService,
   ) {}
 
   @ApiOperation({ summary: 'Own student data' })
@@ -124,5 +131,31 @@ export class StudentProfileController {
       accessToken: tokens.accessToken,
       expiresIn: tokens.expiresIn,
     };
+  }
+
+  @ApiOperation({
+    summary: 'Change the own password',
+    description:
+      'Ends the other sessions and reset links, and returns a new access token for this one.',
+  })
+  @ApiResponse({ status: 200, standardSchema: newSessionResponse })
+  @ApiResponse({
+    status: 422,
+    description: '`password_incorrect` or `password_unchanged`.',
+  })
+  @StudentRoute()
+  @SessionThrottle(5, minutes(10))
+  @Put('me/password')
+  async password(
+    @CurrentStudent() student: StudentPrincipal,
+    @Body({ schema: changePasswordSchema }) body: ChangePasswordDto,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    await this.passwordService.execute(student, body);
+    const tokens = await this.tokenService.issue(studentSubject(student.id), {
+      method: 'password',
+    });
+    studentRefreshCookie.set(reply, tokens.refreshToken);
+    return { accessToken: tokens.accessToken, expiresIn: tokens.expiresIn };
   }
 }

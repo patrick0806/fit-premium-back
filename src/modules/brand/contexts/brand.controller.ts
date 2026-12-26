@@ -13,8 +13,6 @@ import { pageViewResponse } from './pageView';
 import { PublishPageService } from './publish/publish.service';
 import { saveBrandSchema, type SaveBrandDto } from './save/save.schema';
 import { SaveBrandService } from './save/save.service';
-import { setSlugSchema, type SetSlugDto } from './slug/slug.schema';
-import { SetSlugService } from './slug/slug.service';
 
 const view = () =>
   ApiResponse({ status: 200, standardSchema: pageViewResponse });
@@ -25,7 +23,6 @@ export class BrandController {
   constructor(
     private readonly currentService: CurrentBrandService,
     private readonly saveService: SaveBrandService,
-    private readonly slugService: SetSlugService,
     private readonly publishService: PublishPageService,
   ) {}
 
@@ -53,20 +50,6 @@ export class BrandController {
     @Body({ schema: saveBrandSchema }) body: SaveBrandDto,
   ) {
     return this.saveService.execute(organizationId, body);
-  }
-
-  @ApiOperation({ summary: 'Choose or change the page address' })
-  @view()
-  @ApiConflictResponse({
-    description: '`slug_taken`: in use by another organization.',
-  })
-  @OrganizationRoute()
-  @Put('slug')
-  slug(
-    @CurrentOrganizationId() organizationId: string,
-    @Body({ schema: setSlugSchema }) body: SetSlugDto,
-  ) {
-    return this.slugService.execute(organizationId, body.slug);
   }
 
   @ApiOperation({

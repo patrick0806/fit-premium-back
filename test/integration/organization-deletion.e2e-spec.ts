@@ -56,6 +56,12 @@ describe('organization deletion', () => {
     expect((await api.request('GET', `/public/pages/${bia.slug}`)).status).toBe(
       200,
     );
+    // The address is free for whoever comes next.
+    expect(
+      await api.query('SELECT 1 FROM organizations WHERE slug = $1', [
+        ana.slug,
+      ]),
+    ).toHaveLength(0);
   });
 
   it('ends what was open, and a new sign-up starts from nothing', async () => {

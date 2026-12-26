@@ -82,6 +82,28 @@ export class UsersRepository {
     }
   }
 
+  /**
+   * The new password, the reset links ended and every session with them, all or
+   * nothing. A pending email verification stays.
+   */
+  changePassword(id: string, passwordHash: string): Promise<void> {
+    return this.db.transaction(async (tx) => {
+      await tx
+        .update(users)
+        .set({ password: passwordHash, updatedAt: new Date() })
+        .where(eq(users.id, id));
+      await tx
+        .delete(authEmailTokens)
+        .where(
+          and(
+            eq(authEmailTokens.userId, id),
+            eq(authEmailTokens.purpose, 'password-reset'),
+          ),
+        );
+      await revokeSessionsOf(tx, id);
+    });
+  }
+
   /** For password sign-in only. */
   async findCredentials(
     email: string,

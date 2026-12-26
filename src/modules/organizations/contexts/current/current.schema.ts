@@ -6,6 +6,10 @@ export const currentOrganizationResponse = z.object({
   cnpj: z.string().nullable().describe('CNPJ without mask.'),
   studentAccessAddress: z
     .url()
-    .describe('Where the students sign in. It never changes.'),
+    .describe('Where the students sign in.'),
+  studentAddressChangedAt: z.iso
+    .datetime()
+    .nullable()
+    .describe('Set while the owner has to send the new address again.'),
 });
 export type CurrentOrganizationResponseDto = z.infer<typeof currentOrganizationResponse>;

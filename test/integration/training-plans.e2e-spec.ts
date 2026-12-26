@@ -146,7 +146,11 @@ describe('saving', () => {
   };
 
   it('keeps ids while reordering, moving and removing', async () => {
-    const { exercise, template } = await setUp();
+    const exercise = await create(api, coach.token);
+    const other = await create(api, coach.token);
+    const body = content(exercise.id);
+    body.workouts[1].exercises = [item(other.id)];
+    const template = await createTemplate(api, coach.token, body);
     const [a, b] = template.workouts;
     const change = editable(template);
     change.workouts.reverse();
@@ -168,6 +172,24 @@ describe('saving', () => {
     expect(
       (await api.query('SELECT 1 FROM training_exercises')).length,
     ).toBe(2);
+  });
+
+  it('refuses the same exercise twice in a workout, new or already saved', async () => {
+    const { exercise, template } = await setUp();
+    const repeated = content(exercise.id);
+    repeated.workouts[0].exercises.push(item(exercise.id));
+    const created = await call('POST', TEMPLATES, repeated);
+    expect(created.status).toBe(400);
+    expect(created.body.code).toBe('exercise_repeated');
+
+    const path = `${TEMPLATES}/${template.id}`;
+    expect(template.workouts[0].exercises[0].exerciseId).toBe(exercise.id);
+    const change = editable(template);
+    change.workouts[0].exercises.push(item(exercise.id) as never);
+    const saved = await call('PUT', path, change);
+    expect(saved.status).toBe(400);
+    expect(saved.body.code).toBe('exercise_repeated');
+    expect((await call('GET', path)).body).toEqual(template);
   });
 
   it('keeps the copy when the library changes', async () => {

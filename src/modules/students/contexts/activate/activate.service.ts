@@ -14,7 +14,7 @@ import { hasFreeSeat } from '@shared/subscriptions/seats';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 
 export interface Activation {
-  accessCode: string;
+  slug: string;
   token: string;
   password: string;
   termsVersion: string;
@@ -43,7 +43,7 @@ export class ActivateStudentService {
   ) {}
 
   async execute(
-    { accessCode, token, password, ...versions }: Activation,
+    { slug, token, password, ...versions }: Activation,
     now: Date = new Date(),
   ): Promise<Student> {
     const documents = [
@@ -53,7 +53,7 @@ export class ActivateStudentService {
         version: versions.privacyVersion,
       },
     ];
-    const organization = await this.studentAccess.find(accessCode);
+    const organization = await this.studentAccess.find(slug);
     const link = await this.studentLinksRepository.findByToken(token);
     if (
       !organization ||

@@ -12,6 +12,7 @@ import {
   DIRECT_UPLOADS,
   isDirectUploadType,
   mediaKey,
+  thumbnailKey,
   uploadKey,
 } from '@shared/exercises/media';
 import { keysOf, verifyUpload } from '@shared/exercises/mediaFiles';
@@ -44,13 +45,17 @@ export class CatalogMediaService {
       contentType: 'image/webp',
       size: data.length,
       status: MediaStatus.READY,
+      hasThumbnail: true,
     };
     const key = mediaKey({ ...media, organizationId: null });
+    const small = thumbnailKey({ ...media, organizationId: null });
+    const thumbnail = await this.imageProcessor.thumbnail(data);
     await this.disk.put(key, data, { contentType: media.contentType });
+    await this.disk.put(small, thumbnail, { contentType: media.contentType });
     try {
       await this.storage.register(media);
     } catch (error) {
-      await this.storage.removeFiles([key]);
+      await this.storage.removeFiles([key, small]);
       throw error;
     }
     return { id: media.id, kind: media.kind };

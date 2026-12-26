@@ -58,7 +58,7 @@ export class StudentAuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const student = await this.activateService.execute({
-      accessCode: body.accessCode,
+      slug: body.slug,
       token: body.token,
       password: body.password,
       termsVersion: body.termsVersion,
@@ -81,7 +81,7 @@ export class StudentAuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const student = await this.signInService.execute(
-      body.accessCode,
+      body.slug,
       body.login,
       body.password,
     );
@@ -136,7 +136,7 @@ export class StudentAuthController {
   @Throttle({ default: { limit: 10, ttl: minutes(15) } })
   @AccountThrottle(3, minutes(15))
   forgot(@Body({ schema: studentForgotSchema }) body: StudentForgotDto): void {
-    void this.forgotService.execute(body.accessCode, body.email);
+    void this.forgotService.execute(body.slug, body.email);
   }
 
   @ApiOperation({ summary: 'New student password from the link' })
@@ -145,7 +145,7 @@ export class StudentAuthController {
   @Throttle({ default: { limit: 5, ttl: minutes(15) } })
   reset(@Body({ schema: studentResetSchema }) body: StudentResetDto) {
     return this.resetService.execute(
-      body.accessCode,
+      body.slug,
       body.token,
       body.password,
     );

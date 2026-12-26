@@ -65,12 +65,13 @@ describe('training frequency', () => {
       [bruno, 'caio@example.com'],
     ] as const) {
       const exercise = await create(api, coach.token);
+      const second = await create(api, coach.token);
       const other = await activeStudent(api, coach, email);
       const { plan } = await assign(
         api,
         coach.token,
         other.id,
-        twoWorkouts(exercise.id),
+        twoWorkouts(exercise.id, second.id),
       );
       const workout = plan.workouts[0].id;
       await complete(api, other.token, await start(api, other.token, workout));
@@ -161,8 +162,9 @@ describe('training frequency', () => {
 
   it('has nothing for a pending invite, even with a plan', async () => {
     const exercise = await create(api, ana.token);
+    const second = await create(api, ana.token);
     const { id } = await invite(api, ana);
-    await assign(api, ana.token, id, twoWorkouts(exercise.id));
+    await assign(api, ana.token, id, twoWorkouts(exercise.id, second.id));
 
     const response = await get(frequencyPath(id), ana.token);
     expect(response.status).toBe(200);

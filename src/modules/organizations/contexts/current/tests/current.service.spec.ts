@@ -17,7 +17,7 @@ describe('CurrentOrganizationService', () => {
       id: 'org-1',
       name: 'Ana Souza Personal',
       cnpj: '11222333000181',
-      studentAccessCode: 'abc123abc123',
+      slug: 'abc123abc123',
       createdAt: new Date(),
       updatedAt: new Date(),
     });
@@ -26,7 +26,8 @@ describe('CurrentOrganizationService', () => {
       id: 'org-1',
       name: 'Ana Souza Personal',
       cnpj: '11222333000181',
-      studentAccessAddress: 'https://app.test/aluno/abc123abc123',
+      studentAccessAddress: 'https://app.test/p/abc123abc123/aluno',
+      studentAddressChangedAt: null,
     });
     expect(repository.findById).toHaveBeenCalledWith('org-1');
   });

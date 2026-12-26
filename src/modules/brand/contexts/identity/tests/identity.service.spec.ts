@@ -6,7 +6,7 @@ describe('BrandIdentityService', () => {
   it('gives only the brand, with nothing of the page or the organization', async () => {
     const fake = fakeBrand({
       brand: { logoImageId: LOGO },
-      page: { slug: 'ana' },
+      page: {},
     });
 
     const identity = await new BrandIdentityService(fake.repository).execute(

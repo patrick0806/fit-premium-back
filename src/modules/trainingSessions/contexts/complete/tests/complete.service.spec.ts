@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TrainingSessionStatus } from '@config/database/schema';
 import { fakeSessions, read, student } from '../../tests/fakeSessions';
@@ -8,7 +9,7 @@ describe('CompleteSessionService', () => {
   let service: CompleteSessionService;
   beforeEach(() => {
     fake = fakeSessions();
-    service = new CompleteSessionService(fake.repository);
+    service = new CompleteSessionService(fake.repository, noPreviews);
   });
 
   it('completes with the last set of the last exercise done', async () => {

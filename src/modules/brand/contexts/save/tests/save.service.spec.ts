@@ -54,7 +54,7 @@ describe('SaveBrandService', () => {
 
   it('refuses to drop a required field while published', async () => {
     const { fake, result } = run(
-      { page: { slug: 'ana', publishedAt: new Date() } },
+      { page: { publishedAt: new Date() } },
       input({ content: { contact: content.contact } }),
     );
 

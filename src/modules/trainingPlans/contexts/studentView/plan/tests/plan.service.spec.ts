@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   TrainingPlansRepository,
@@ -12,7 +13,7 @@ const findLastCompleted = vi.fn();
 const serviceFor = (repository: TrainingPlansRepository) =>
   new ViewOwnPlanService(repository, {
     findLastCompleted,
-  } as unknown as TrainingSessionsRepository);
+  } as unknown as TrainingSessionsRepository, noPreviews);
 
 describe('ViewOwnPlanService', () => {
   beforeEach(() => {

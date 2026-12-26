@@ -17,7 +17,7 @@ export const fakeStudent = (changes: Partial<Student> = {}): Student => ({
 
 export const AREA = {
   brandName: 'Studio Ana',
-  address: 'https://app.test/aluno/abc123abc123',
+  address: 'https://app.test/p/abc123abc123/aluno',
   link: (page: string, token: string) =>
-    `https://app.test/aluno/abc123abc123/${page}?token=${token}`,
+    `https://app.test/p/abc123abc123/aluno/${page}?token=${token}`,
 };

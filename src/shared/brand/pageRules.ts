@@ -1,16 +1,14 @@
 import type { PageContent } from './pageContent.schema';
 
-export type Requirement = 'slug' | 'name' | 'logo' | 'whatsapp' | 'description';
+export type Requirement = 'name' | 'logo' | 'whatsapp' | 'description';
 
 /** What a page needs to be on the air. */
 export function missingRequirements(page: {
-  slug?: string | null;
   name: string;
   logoImageId?: string | null;
   content: PageContent;
 }): Requirement[] {
   const required: [Requirement, unknown][] = [
-    ['slug', page.slug],
     ['name', page.name],
     ['logo', page.logoImageId],
     ['whatsapp', page.content.contact.whatsapp],

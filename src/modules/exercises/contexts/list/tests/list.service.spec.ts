@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { describe, expect, it } from 'vitest';
 import { exercise, fakeExercises } from '../../tests/fakeExercises';
 import { ListExercisesService } from '../list.service';
@@ -13,7 +14,7 @@ describe('ListExercisesService', () => {
         exercise({ id: 'c', videoUrl: 'https://x.test/v' }),
       ],
     });
-    const service = new ListExercisesService(repository);
+    const service = new ListExercisesService(repository, noPreviews);
 
     const result = await service.execute('org', {
       search: '',

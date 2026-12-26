@@ -22,8 +22,10 @@ export class CurrentOrganizationService {
       cnpj: organization.cnpj,
       studentAccessAddress: studentAccessAddress(
         this.config.getOrThrow<string>('APP_URL'),
-        organization.studentAccessCode,
+        organization.slug,
       ),
+      studentAddressChangedAt:
+        organization.studentAddressChangedAt?.toISOString() ?? null,
     };
   }
 }

@@ -11,6 +11,7 @@ export async function fullOrganization(api: TestApp, email: string) {
   const slug = email.split('@')[0] + '-personal';
 
   await preparePage(api, token, slug);
+  coach.slug = slug;
   expect((await publish(api, token)).status).toBe(200);
   const media = await api.upload(
     token,
@@ -52,7 +53,7 @@ export async function fullOrganization(api: TestApp, email: string) {
   await api.request('POST', `${STUDENTS}/${student.id}/suspend`, { token });
   await api.request('POST', `${STUDENTS}/${student.id}/reactivate`, { token });
   await api.request('POST', '/student-auth/password/forgot', {
-    body: { accessCode: coach.code, email: 'lia@example.com' },
+    body: { slug: coach.slug, email: 'lia@example.com' },
   });
   // A link of the owner still to be used. Both mails leave after the answer:
   // wait for them, so no row appears later.

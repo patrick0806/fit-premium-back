@@ -24,12 +24,12 @@ export class StudentPasswordForgotService {
    * up, so it is the same whether it exists or not. Never rejects.
    */
   async execute(
-    accessCode: string,
+    slug: string,
     email: string,
     now: Date = new Date(),
   ): Promise<void> {
     try {
-      const organization = await this.studentAccess.findOpen(accessCode);
+      const organization = await this.studentAccess.findOpen(slug);
       if (!organization) {
         return;
       }

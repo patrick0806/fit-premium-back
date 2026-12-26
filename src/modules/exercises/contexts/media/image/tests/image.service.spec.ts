@@ -42,6 +42,15 @@ describe('UploadExerciseImageService', () => {
       contentType: 'image/webp',
       size: stored.length,
       status: 'READY',
+      hasThumbnail: true,
+    });
+    const small = await disk.getBuffer(
+      `organizations/org/exercises/${result.id}.thumb.webp`,
+    );
+    expect(await sharp(small).metadata()).toMatchObject({
+      format: 'webp',
+      width: 160,
+      height: 160,
     });
   });
 
@@ -77,6 +86,7 @@ describe('UploadExerciseImageService', () => {
     await expect(service.execute('org', await photo())).rejects.toThrow('full');
     expect(storage.removeFiles).toHaveBeenCalledWith([
       expect.stringMatching(/^organizations\/org\/exercises\/.+\.webp$/),
+      expect.stringMatching(/\.thumb\.webp$/),
     ]);
   });
 });

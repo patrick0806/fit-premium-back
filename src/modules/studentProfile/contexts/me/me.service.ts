@@ -32,7 +32,7 @@ export class StudentProfileService {
       name: student.name,
       email: student.email,
       phoneNumber: student.phoneNumber,
-      accessCode: organization.studentAccessCode,
+      slug: organization.slug,
       pendingDocuments: await this.legal.pending({ studentId: id }),
     };
   }

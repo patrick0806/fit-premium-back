@@ -5,16 +5,16 @@ import { createTenant } from './students';
 
 export const STUDENTS = '/organization/students';
 
-/** An owner with the access code of the organization. */
+/** An owner with the address of the organization. */
 export async function createCoach(api: TestApp, email = 'ana@example.com') {
   const coach = await createTenant(api, { email });
   const organization = await api.request('GET', '/organization', {
     token: coach.token,
   });
-  const code = organization.body.studentAccessAddress
+  const slug = organization.body.studentAccessAddress
     .split('/')
-    .pop() as string;
-  return { ...coach, code };
+    .at(-2) as string;
+  return { ...coach, slug };
 }
 
 export type Coach = Awaited<ReturnType<typeof createCoach>>;
@@ -53,7 +53,7 @@ export const accept = (
   password = PASSWORD,
 ) =>
   api.request('POST', '/student-auth/accept-invite', {
-    body: { accessCode: coach.code, token, password, ...ACCEPTED },
+    body: { slug: coach.slug, token, password, ...ACCEPTED },
   });
 
 export const studentSignIn = (
@@ -64,7 +64,7 @@ export const studentSignIn = (
   ip?: string,
 ) =>
   api.request('POST', '/student-auth/sign-in', {
-    body: { accessCode: coach.code, login, password },
+    body: { slug: coach.slug, login, password },
     ip,
   });
 

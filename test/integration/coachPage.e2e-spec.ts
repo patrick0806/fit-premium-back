@@ -30,7 +30,7 @@ describe('coach page', () => {
     expect(first.body).toMatchObject({
       brand: { name: 'Ana Souza Personal', logoImageId: null },
       published: false,
-      suggestedSlug: 'ana-souza-personal',
+      slug: 'ana-souza-personal',
     });
     const refused = await publish(api, token);
     expect(refused.status).toBe(409);
@@ -39,7 +39,7 @@ describe('coach page', () => {
       refused.body.details[0].additionalProperties.map(
         (p: { name: string }) => p.name,
       ),
-    ).toEqual(['slug', 'logo', 'whatsapp', 'description']);
+    ).toEqual(['logo', 'whatsapp', 'description']);
 
     const logo = await preparePage(api, token, 'ana-souza');
     expect((await publicPage('ana-souza')).status).toBe(404);
@@ -70,17 +70,26 @@ describe('coach page', () => {
     expect(removed.status).toBe(409);
     expect((await publicPage('ana-souza')).body.brand.logoImageId).toBe(logo);
 
-    await api.request('PUT', '/organization/brand/slug', {
-      token,
-      body: { slug: 'ana-forte' },
+    // Renaming the brand keeps the address, and no field of the body moves it.
+    await save(token, {
+      ...brandBody(logo, completeContent, 'Outra Marca'),
+      slug: 'ana-forte',
     });
-    expect((await publicPage('ana-souza')).status).toBe(404);
-    expect((await publicPage('ana-forte')).status).toBe(200);
+    expect((await publicPage('ana-souza')).body.brand.name).toBe('Outra Marca');
+    expect((await publicPage('ana-forte')).status).toBe(404);
+    expect(
+      (
+        await api.request('PUT', '/organization/brand/slug', {
+          token,
+          body: { slug: 'ana-forte' },
+        })
+      ).status,
+    ).toBe(404);
 
     await api.request('POST', '/organization/brand/unpublish', { token });
-    expect((await publicPage('ana-forte')).status).toBe(404);
+    expect((await publicPage('ana-souza')).status).toBe(404);
     expect((await own(token)).body).toMatchObject({
-      slug: 'ana-forte',
+      slug: 'ana-souza',
       published: false,
     });
   });
@@ -171,37 +180,6 @@ describe('between organizations', () => {
 
     expect((await own(ana.token)).body.brand.name).toBe('Ana Forte');
     expect((await own(bia.token)).body.brand.name).toBe('Ana Souza Personal');
-  });
-
-  it('gives a slug chosen at once to exactly one', async () => {
-    const { ana, bia } = await two();
-    for (const slug of ['um', 'dois', 'tres', 'quatro', 'cinco']) {
-      const results = await Promise.all(
-        [ana, bia].map(({ token }) =>
-          api.request('PUT', '/organization/brand/slug', {
-            token,
-            body: { slug: `disputa-${slug}` },
-          }),
-        ),
-      );
-
-      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([200, 409]);
-      expect(results.find((r) => r.status === 409)!.body.code).toBe(
-        'slug_taken',
-      );
-    }
-  });
-
-  it('frees a slug right away for another organization', async () => {
-    const { ana, bia } = await two();
-    const choose = (token: string, slug: string) =>
-      api.request('PUT', '/organization/brand/slug', { token, body: { slug } });
-    await choose(ana.token, 'ana-souza');
-    expect((await choose(bia.token, 'ana-souza')).status).toBe(409);
-
-    await choose(ana.token, 'ana-forte');
-
-    expect((await choose(bia.token, 'ana-souza')).status).toBe(200);
   });
 
   it('never leaves a published page incomplete when publishing races an edition', async () => {

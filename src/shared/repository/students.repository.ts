@@ -37,6 +37,8 @@ export interface StudentChanges {
   email?: string;
   phoneNumber?: string | null;
   notes?: string | null;
+  /** Already hashed. */
+  password?: string;
 }
 
 export interface StudentListQuery {

@@ -8,7 +8,7 @@ export const studentProfileResponse = z.object({
   name: z.string(),
   email: z.email(),
   phoneNumber: z.string().nullable().describe('Digits only.'),
-  accessCode: z
+  slug: z
     .string()
     .describe('Of the organization of the session: compare with the address.'),
   pendingDocuments: pendingDocumentsSchema,

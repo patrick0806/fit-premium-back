@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   row,
@@ -17,7 +18,7 @@ describe('StartSessionService', () => {
   beforeEach(() => {
     fake = fakeSessions();
     fake.writer.findPlan.mockResolvedValue(plan({ workouts }));
-    service = new StartSessionService(fake.repository);
+    service = new StartSessionService(fake.repository, noPreviews);
   });
 
   it('copies the chosen workout of the plan of this student', async () => {

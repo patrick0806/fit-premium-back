@@ -15,7 +15,7 @@ function activator(api: TestApp) {
   const links = api.app.get(StudentLinksRepository, { strict: false });
   return async (organizationId: string, studentId: string) => {
     const [row] = await api.query<{ email: string; code: string }>(
-      `SELECT s.email, o.student_access_code AS code
+      `SELECT s.email, o.slug AS code
          FROM students s, organizations o
         WHERE s.id = $1 AND o.id = $2`,
       [studentId, organizationId],
@@ -29,7 +29,7 @@ function activator(api: TestApp) {
       expiresAt: new Date(now.getTime() + 60_000),
     });
     return service.execute({
-      accessCode: row.code,
+      slug: row.code,
       token: token!,
       password: PASSWORD,
       termsVersion: LEGAL_VERSIONS.TERMS,

@@ -37,8 +37,10 @@ describe('MediaStorageService', () => {
     expect(remove).toHaveBeenCalledWith([
       'uploads/org/old',
       'organizations/org/exercises/old.mp4',
+      'organizations/org/exercises/old.thumb.webp',
       'uploads/catalog/cat',
       'catalog/exercises/cat.mp4',
+      'catalog/exercises/cat.thumb.webp',
     ]);
   });
 

@@ -21,11 +21,11 @@ export class StudentSignInService {
    * suspension is told only to who knows the password.
    */
   async execute(
-    accessCode: string,
+    slug: string,
     login: string,
     password: string,
   ): Promise<Student> {
-    const organization = await this.studentAccess.findOpen(accessCode);
+    const organization = await this.studentAccess.findOpen(slug);
     if (!organization) {
       throw accessUnavailable();
     }

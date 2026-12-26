@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import { TrainingSessionStatus } from '@config/database/schema';
 import { TrainingSessionsRepository } from '@shared/repository';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
@@ -11,7 +12,10 @@ import { toSessionDetail } from '../sessionView';
 
 @Injectable()
 export class CompleteSessionService {
-  constructor(private readonly sessions: TrainingSessionsRepository) {}
+  constructor(
+    private readonly sessions: TrainingSessionsRepository,
+    private readonly signer: MediaSigner,
+  ) {}
 
   async execute({ organizationId, id }: StudentPrincipal, sessionId: string) {
     await this.sessions.transaction(organizationId, async (writer) => {
@@ -34,6 +38,9 @@ export class CompleteSessionService {
     });
     const session = await this.sessions.findById(organizationId, id, sessionId);
     if (!session) throw sessionNotFound();
-    return toSessionDetail(session);
+    return toSessionDetail(
+      session,
+      await this.signer.previews(session.media),
+    );
   }
 }

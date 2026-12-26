@@ -6,6 +6,7 @@ export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Against small files that explode when decompressed. */
 export const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_SIDE = 1600;
+const THUMBNAIL_SIDE = 160;
 
 /** By the content of the file: the declared type and name are not trusted. */
 function isAcceptedFormat(data: Buffer): boolean {
@@ -54,5 +55,13 @@ export class ImageProcessor {
       }
       throw imageTypeUnsupported();
     }
+  }
+
+  /** A square cut of an image already processed, to show beside a name. */
+  thumbnail(image: Buffer): Promise<Buffer> {
+    return sharp(image)
+      .resize({ width: THUMBNAIL_SIDE, height: THUMBNAIL_SIDE, fit: 'cover' })
+      .webp({ quality: 75 })
+      .toBuffer();
   }
 }

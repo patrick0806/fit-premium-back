@@ -49,7 +49,7 @@ describe('StudentPasswordForgotService', () => {
     );
     expect(mailer.sendPasswordReset).toHaveBeenCalledWith('joao@example.com', {
       brandName: 'Studio Ana',
-      url: 'https://app.test/aluno/abc123abc123/redefinir-senha?token=tok',
+      url: 'https://app.test/p/abc123abc123/aluno/redefinir-senha?token=tok',
     });
   });
 

@@ -26,7 +26,7 @@ const CURRENT = [
 
 const activate = (token: string, body: object) =>
   api.request('POST', '/student-auth/accept-invite', {
-    body: { accessCode: ana.code, token, password: PASSWORD, ...body },
+    body: { slug: ana.slug, token, password: PASSWORD, ...body },
   });
 
 const acceptedBy = (column: 'student_id' | 'user_id') =>

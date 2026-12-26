@@ -60,9 +60,9 @@ export class PublicController {
   @ApiOperation({ summary: 'Brand of a student access address' })
   @ApiResponse({ status: 200, standardSchema: brandIdentitySchema })
   @ApiNotFoundResponse({ description: 'Unknown or blocked.' })
-  @Get('student-access/:code')
-  studentAccess(@Param('code') code: string) {
-    return this.studentAccessService.execute(code);
+  @Get('student-access/:slug')
+  studentAccess(@Param('slug') slug: string) {
+    return this.studentAccessService.execute(slug);
   }
 
   @ApiOperation({ summary: 'Image of a brand or page' })

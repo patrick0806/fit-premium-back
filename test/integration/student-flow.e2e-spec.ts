@@ -27,12 +27,12 @@ const asCoach = (method: 'GET' | 'POST' | 'DELETE', path: string) =>
 
 const forgot = (of: Coach, email = 'lia@example.com') =>
   api.request('POST', '/student-auth/password/forgot', {
-    body: { accessCode: of.code, email },
+    body: { slug: of.slug, email },
   });
 
 const reset = (of: Coach, token: string, password = NEW_PASSWORD) =>
   api.request('POST', '/student-auth/password/reset', {
-    body: { accessCode: of.code, token, password },
+    body: { slug: of.slug, token, password },
   });
 
 describe('life of a student', () => {
@@ -52,7 +52,7 @@ describe('life of a student', () => {
       email: 'lia@example.com',
       phoneNumber: '11987654321',
       pendingDocuments: [],
-      accessCode: coach.code,
+      slug: coach.slug,
     });
     expect((await accept(api, coach, token)).body.code).toBe('link_invalid');
 
@@ -145,7 +145,7 @@ describe('life of a student', () => {
   it('shows the brand on the address and hides a blocked one', async () => {
     const open = await api.request(
       'GET',
-      `/public/student-access/${coach.code}`,
+      `/public/student-access/${coach.slug}`,
     );
     const unknown = await api.request(
       'GET',

@@ -10,6 +10,7 @@ import {
 } from '@shared/repository';
 import { StudentAreaService } from '@shared/students/studentArea.service';
 import { StudentContactService } from './contexts/contact/contact.service';
+import { ChangeStudentPasswordService } from './contexts/password/password.service';
 import { StudentProfileService } from './contexts/me/me.service';
 import { StudentProfileController } from './contexts/profile.controller';
 
@@ -27,6 +28,7 @@ import { StudentProfileController } from './contexts/profile.controller';
     StudentMailer,
     StudentContactService,
     StudentProfileService,
+    ChangeStudentPasswordService,
   ],
 })
 export class StudentProfileModule {}

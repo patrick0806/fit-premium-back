@@ -27,17 +27,14 @@ export class SaveBrandService {
           throw imageNotFound();
         }
         if (locked.page.publishedAt) {
-          const missing = missingRequirements({
-            ...brand,
-            slug: locked.page.slug,
-            content,
-          });
+          const missing = missingRequirements({ ...brand, content });
           if (missing.length) {
             throw pageRequirementsMissing(missing);
           }
         }
         return toPageView({
           organizationName: locked.organizationName,
+          organizationSlug: locked.organizationSlug,
           // Optional in the inferred type only because `strictNullChecks` is off.
           brand: await locked.saveBrand({
             ...brand,

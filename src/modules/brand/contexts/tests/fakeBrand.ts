@@ -35,6 +35,7 @@ export function fakeBrand({
 } = {}): FakeBrand {
   const rows = {
     organizationName: 'Ana Souza Personal',
+    organizationSlug: 'ana-souza-personal',
     brand: {
       organizationId: 'org',
       name: 'Ana',
@@ -45,7 +46,6 @@ export function fakeBrand({
     } as Brand,
     page: {
       organizationId: 'org',
-      slug: null,
       template: PageTemplate.MODERN,
       content: {},
       publishedAt: null,

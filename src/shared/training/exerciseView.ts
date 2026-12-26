@@ -4,6 +4,11 @@ import {
   ExerciseTarget,
   MuscleGroup,
 } from '@config/database/schema';
+import {
+  previewFields,
+  previewOf,
+  type MediaPreviews,
+} from '@shared/exercises/preview';
 import type { ExerciseRow } from '@shared/repository/trainingPlanRows';
 
 export const exerciseView = z.object({
@@ -14,6 +19,7 @@ export const exerciseView = z.object({
   instructions: z.string().nullable(),
   videoUrl: z.string().nullable(),
   hasFile: z.boolean().describe('Ask for its temporary address when opening.'),
+  ...previewFields,
   sets: z.number().int(),
   target: z.enum(ExerciseTarget),
   repsMin: z.number().int().nullable(),
@@ -25,7 +31,10 @@ export const exerciseView = z.object({
 });
 
 /** Field by field: nothing of the rows goes out by accident. */
-export const toExerciseView = (item: Omit<ExerciseRow, 'exerciseId'>) => ({
+export const toExerciseView = (
+  item: Omit<ExerciseRow, 'exerciseId'>,
+  previews?: MediaPreviews,
+) => ({
   id: item.id,
   name: item.name,
   muscleGroup: item.muscleGroup,
@@ -33,6 +42,7 @@ export const toExerciseView = (item: Omit<ExerciseRow, 'exerciseId'>) => ({
   instructions: item.instructions,
   videoUrl: item.videoUrl,
   hasFile: item.mediaId !== null,
+  ...previewOf(previews, item.mediaId),
   sets: item.sets,
   target: item.target,
   repsMin: item.repsMin,

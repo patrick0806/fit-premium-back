@@ -36,13 +36,18 @@ export const uploadKey = (organizationId: string | null, mediaId: string) =>
   `uploads/${organizationId ?? 'catalog'}/${mediaId}`;
 
 /** Every private file stays under the organization, to be removed with it. */
+const folderOf = (organizationId: string | null) =>
+  organizationId ? `organizations/${organizationId}` : 'catalog';
+
 export const mediaKey = (media: {
   id: string;
   organizationId: string | null;
   contentType: string;
-}) => {
-  const folder = media.organizationId
-    ? `organizations/${media.organizationId}`
-    : 'catalog';
-  return `${folder}/exercises/${media.id}.${EXTENSIONS[media.contentType]}`;
-};
+}) =>
+  `${folderOf(media.organizationId)}/exercises/${media.id}.${EXTENSIONS[media.contentType]}`;
+
+export const thumbnailKey = (media: {
+  id: string;
+  organizationId: string | null;
+}) =>
+  `${folderOf(media.organizationId)}/exercises/${media.id}.thumb.webp`;

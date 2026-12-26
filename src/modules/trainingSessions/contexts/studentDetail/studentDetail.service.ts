@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import {
   StudentsRepository,
   TrainingSessionsRepository,
@@ -12,6 +13,7 @@ export class StudentSessionDetailService {
   constructor(
     private readonly students: StudentsRepository,
     private readonly sessions: TrainingSessionsRepository,
+    private readonly signer: MediaSigner,
   ) {}
 
   async execute(organizationId: string, studentId: string, sessionId: string) {
@@ -24,6 +26,9 @@ export class StudentSessionDetailService {
       sessionId,
     );
     if (!session) throw sessionNotFound();
-    return toSessionDetail(session);
+    return toSessionDetail(
+      session,
+      await this.signer.previews(session.media),
+    );
   }
 }

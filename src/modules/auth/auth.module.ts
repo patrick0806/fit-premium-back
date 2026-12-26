@@ -29,6 +29,8 @@ import { MeController } from './contexts/me/me.controller';
 import { MeService } from './contexts/me/me.service';
 import { ContactController } from './contexts/contact/contact.controller';
 import { UpdateContactService } from './contexts/contact/contact.service';
+import { PasswordController } from './contexts/password/password.controller';
+import { ChangePasswordService } from './contexts/password/password.service';
 
 @Module({
     imports: [],
@@ -43,6 +45,7 @@ import { UpdateContactService } from './contexts/contact/contact.service';
         SignoutController,
         MeController,
         ContactController,
+        PasswordController,
         LegalAcceptanceController,
     ],
     providers: [
@@ -63,6 +66,7 @@ import { UpdateContactService } from './contexts/contact/contact.service';
         LegalAcceptancesRepository,
         LegalAcceptanceService,
         UpdateContactService,
+        ChangePasswordService,
     ],
 })
 export class AuthModule { }

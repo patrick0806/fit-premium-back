@@ -57,6 +57,7 @@ export type AuditAction =
   | 'admin.reset'
   | 'organization.viewed'
   | 'organization.plan_changed'
+  | 'organization.slug_changed'
   | 'plans.changed'
   | 'catalog.exercise_created'
   | 'catalog.exercise_updated'

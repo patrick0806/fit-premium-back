@@ -94,7 +94,7 @@ describe('privacy export', () => {
       customPriceCents: null,
     });
     expect(data.trainingTemplates).toHaveLength(1);
-    expect(data.page[0].slug).toBe(ana.slug);
+    expect(data.organization.slug).toBe(ana.slug);
     expect(text).not.toMatch(SECRETS);
     expect(text).not.toContain('bia');
   });

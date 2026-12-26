@@ -11,6 +11,7 @@ describe('CurrentBrandService', () => {
   it('gives the defaults before the first edition', async () => {
     const view = await run({
       organizationName: 'Ana Souza Personal',
+      organizationSlug: 'ana-souza-personal',
       brand: null,
       page: null,
     });
@@ -23,10 +24,9 @@ describe('CurrentBrandService', () => {
         secondaryColor: '#18181B',
       },
       template: 'MODERN',
-      slug: null,
-      suggestedSlug: 'ana-souza-personal',
+      slug: 'ana-souza-personal',
       published: false,
-      missing: ['slug', 'logo', 'whatsapp', 'description'],
+      missing: ['logo', 'whatsapp', 'description'],
     });
     expect(view.content.offers).toEqual([]);
   });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { MediaPreviews } from '@shared/exercises/preview';
 import type { PlanTree } from '@shared/repository/trainingPlans.repository';
 import { exerciseView, toExerciseView } from '@shared/training/exerciseView';
 
@@ -29,14 +30,17 @@ export const planView = z.object({
 });
 export type PlanView = z.infer<typeof planView>;
 
-export const workoutsOf = (plan: PlanTree) =>
+export const workoutsOf = (plan: PlanTree, previews?: MediaPreviews) =>
   plan.workouts.map((workout) => ({
     id: workout.id,
     name: workout.name,
-    exercises: workout.exercises.map(toExerciseView),
+    exercises: workout.exercises.map((item) => toExerciseView(item, previews)),
   }));
 
-export const toPlanView = (plan: PlanTree): PlanView => ({
+export const toPlanView = (
+  plan: PlanTree,
+  previews?: MediaPreviews,
+): PlanView => ({
   id: plan.id,
   revision: plan.revision,
   name: plan.name,
@@ -45,7 +49,7 @@ export const toPlanView = (plan: PlanTree): PlanView => ({
     id: workout.id,
     name: workout.name,
     exercises: workout.exercises.map((item) => ({
-      ...toExerciseView(item),
+      ...toExerciseView(item, previews),
       exerciseId: item.exerciseId,
     })),
   })),

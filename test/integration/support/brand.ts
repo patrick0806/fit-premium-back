@@ -41,7 +41,7 @@ export const completeContent = {
   contact: { whatsapp: '(11) 98765-4321' },
 };
 
-/** Saves the required fields and chooses an address. Returns the logo id. */
+/** Saves the required fields and gives the organization a known address. */
 export async function preparePage(api: TestApp, token: string, slug: string) {
   const logo = await uploadImage(api, token);
   const saved = await api.request('PUT', '/organization/brand', {
@@ -49,11 +49,12 @@ export async function preparePage(api: TestApp, token: string, slug: string) {
     body: brandBody(logo, completeContent),
   });
   expect(saved.status).toBe(200);
-  const chosen = await api.request('PUT', '/organization/brand/slug', {
-    token,
-    body: { slug },
-  });
-  expect(chosen.status).toBe(200);
+  // Fixed for the owner: set here so the tests know it.
+  const own = await api.request('GET', '/organization', { token });
+  await api.query('UPDATE organizations SET slug = $1 WHERE id = $2', [
+    slug,
+    own.body.id,
+  ]);
   return logo;
 }
 

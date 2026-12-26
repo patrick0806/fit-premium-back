@@ -8,6 +8,8 @@ import {
   type TrainingPlan,
   type TrainingWorkout,
 } from '@config/database/schema';
+import type { MediaRecords } from '@shared/exercises/preview';
+import { loadMedia } from './mediaRecords';
 
 export type Transaction = Parameters<
   Parameters<NodePgDatabase['transaction']>[0]
@@ -23,7 +25,9 @@ export interface PlanRows {
   workouts: WorkoutRow[];
 }
 export type PlanTree = PlanRows &
-  Pick<TrainingPlan, 'id' | 'studentId' | 'revision' | 'updatedAt'>;
+  Pick<TrainingPlan, 'id' | 'studentId' | 'revision' | 'updatedAt'> & {
+    media?: MediaRecords;
+  };
 
 /** Workouts and exercises of a plan already checked to be of the organization. */
 export async function loadTree(
@@ -47,7 +51,12 @@ export async function loadTree(
         )
         .orderBy(asc(trainingExercises.position))
     : [];
+  const media = await loadMedia(
+    tx,
+    items.map((item) => item.mediaId),
+  );
   return {
+    media,
     id: plan.id,
     studentId: plan.studentId,
     revision: plan.revision,

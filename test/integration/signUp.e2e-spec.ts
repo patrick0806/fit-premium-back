@@ -112,3 +112,66 @@ describe('sign-up', () => {
     expect(await counts()).toMatchObject({ users: 1 });
   });
 });
+
+describe('address of a new organization', () => {
+  let api: TestApp;
+  beforeAll(async () => (api = await createTestApp()));
+  beforeEach(() => api.reset());
+  afterAll(() => api.close());
+
+  const signUp = (extra: object) =>
+    api.request('POST', '/auth/sign-up', { body: api.signUpBody(extra) });
+  const slugs = async () =>
+    (
+      await api.query<{ slug: string }>(
+        'SELECT slug FROM organizations ORDER BY slug',
+      )
+    ).map((row) => row.slug);
+
+  it('comes from the name, with a suffix when repeated', async () => {
+    await signUp({ organizationName: 'Estúdio Ana Souza' });
+    await signUp({
+      organizationName: 'Estúdio Ana Souza',
+      email: 'bia@example.com',
+    });
+
+    expect(await slugs()).toEqual([
+      'estudio-ana-souza',
+      'estudio-ana-souza-2',
+    ]);
+  });
+
+  it('completes simultaneous sign-ups of the same name', async () => {
+    for (let round = 0; round < 3; round++) {
+      await api.reset();
+
+      const results = await Promise.all(
+        ['ana', 'bia', 'cris'].map((who) =>
+          signUp({ email: `${who}@example.com` }),
+        ),
+      );
+
+      expect(results.map((r) => r.status)).toEqual([201, 201, 201]);
+      expect(await slugs()).toEqual([
+        'ana-souza-personal',
+        'ana-souza-personal-2',
+        'ana-souza-personal-3',
+      ]);
+    }
+  });
+
+  it('keeps the refusals of repeated email and phone', async () => {
+    await signUp({ phoneNumber: '(11) 98765-4321' });
+
+    expect((await signUp({})).body.code).toBe('email_taken');
+    expect(
+      (
+        await signUp({
+          email: 'bia@example.com',
+          phoneNumber: '(11) 98765-4321',
+        })
+      ).body.code,
+    ).toBe('phone_taken');
+    expect(await slugs()).toHaveLength(1);
+  });
+});

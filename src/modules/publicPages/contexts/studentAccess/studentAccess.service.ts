@@ -12,8 +12,8 @@ export class PublicStudentAccessService {
   ) {}
 
   /** Unknown and blocked answer the same. No identifier leaves here. */
-  async execute(code: string) {
-    const organization = await this.studentAccess.findOpen(code);
+  async execute(slug: string) {
+    const organization = await this.studentAccess.findOpen(slug);
     const records =
       organization &&
       (await this.brandsRepository.findByOrganizationId(organization.id));

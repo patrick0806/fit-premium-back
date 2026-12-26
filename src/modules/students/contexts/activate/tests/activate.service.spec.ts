@@ -12,7 +12,7 @@ import { ActivateStudentService } from '../activate.service';
 
 const NOW = new Date('2026-03-01T10:00:00Z');
 const input = {
-  accessCode: 'abc123abc123',
+  slug: 'abc123abc123',
   token: 'tok',
   password: 'senha-forte-123',
   termsVersion: LEGAL_VERSIONS.TERMS,

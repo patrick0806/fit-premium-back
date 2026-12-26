@@ -8,14 +8,19 @@ import {
   type TrainingSessionExercise,
   type TrainingSessionSet,
 } from '@config/database/schema';
+import type { MediaRecords } from '@shared/exercises/preview';
 import { sessionStatus } from '@shared/training/sessionDay';
+import { loadMedia } from './mediaRecords';
 import type { Transaction } from './trainingPlanRows';
 
 export type DoneSet = Pick<TrainingSessionSet, 'setNumber' | 'loadKg' | 'reps'>;
 export type SessionExercise = Omit<TrainingSessionExercise, 'sessionId'> & {
   doneSets: DoneSet[];
 };
-export type SessionTree = TrainingSession & { exercises: SessionExercise[] };
+export type SessionTree = TrainingSession & {
+  exercises: SessionExercise[];
+  media?: MediaRecords;
+};
 
 export const ofStudent = (organizationId: string, studentId: string) =>
   and(
@@ -63,7 +68,12 @@ export async function loadSession(
         )
         .orderBy(asc(trainingSessionSets.setNumber))
     : [];
+  const media = await loadMedia(
+    tx,
+    exercises.map((exercise) => exercise.mediaId),
+  );
   return {
+    media,
     ...withDerivedStatus(session),
     exercises: exercises.map(({ sessionId: _s, ...exercise }) => ({
       ...exercise,

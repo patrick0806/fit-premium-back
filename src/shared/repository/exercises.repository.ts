@@ -11,6 +11,7 @@ import {
   type MuscleGroup,
 } from '@config/database/schema';
 import { containsText, foldedColumn } from './textSearch';
+import { loadMedia } from './mediaRecords';
 
 export type ExerciseValues = Pick<
   Exercise,
@@ -77,7 +78,11 @@ export class ExercisesRepository {
         .offset((query.page - 1) * query.pageSize),
       this.db.$count(exercises, where),
     ]);
-    return { rows, total };
+    const media = await loadMedia(
+      this.db,
+      rows.map((row) => row.mediaId),
+    );
+    return { rows, total, media };
   }
 
   async findVisible(

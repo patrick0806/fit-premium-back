@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { MediaPreviews } from '@shared/exercises/preview';
 import { TrainingSessionStatus } from '@config/database/schema';
 import { PaginatedResponseSchema } from '@shared/dtos/pagination.dto';
 import type {
@@ -69,10 +70,19 @@ const head = (session: SessionTree | SessionSummary) => ({
   workoutPosition: session.workoutPosition,
 });
 
-export const toSessionDetail = (session: SessionTree): SessionDetail => ({
+/** Only a session still open shows the pictures: the history does not. */
+export const toSessionDetail = (
+  session: SessionTree,
+  previews?: MediaPreviews,
+): SessionDetail => ({
   ...head(session),
   exercises: session.exercises.map((item) => ({
-    ...toExerciseView(item),
+    ...toExerciseView(
+      item,
+      session.status === TrainingSessionStatus.IN_PROGRESS
+        ? previews
+        : undefined,
+    ),
     doneSets: item.doneSets.map((set) => ({
       number: set.setNumber,
       loadKg: set.loadKg,

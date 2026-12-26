@@ -1,5 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { like } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   legalAcceptances,
@@ -11,6 +13,11 @@ import {
   type Subscription,
   type User,
 } from '@config/database/schema';
+import {
+  firstFreeSlug,
+  slugBase,
+  withSlugSuffix,
+} from '@shared/brand/slug';
 import {
   isUniqueViolation,
   violatedConstraint,
@@ -36,6 +43,41 @@ export interface Account {
   subscription: Subscription;
 }
 
+type Tx = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
+
+const ORDERED_ATTEMPTS = 5;
+
+/**
+ * With an address no other organization has. A conflict does not abort the
+ * transaction: another one is tried, and at last a random suffix.
+ */
+async function insertOrganization(
+  tx: Tx,
+  data: NewAccount,
+): Promise<Organization> {
+  const base = slugBase(data.organizationName);
+  for (let attempt = 0; attempt <= ORDERED_ATTEMPTS; attempt++) {
+    let slug: string;
+    if (attempt < ORDERED_ATTEMPTS) {
+      // The first 40 characters are kept by every suffixed candidate.
+      const rows = await tx
+        .select({ slug: organizations.slug })
+        .from(organizations)
+        .where(like(organizations.slug, `${base.slice(0, 40)}%`));
+      slug = firstFreeSlug(base, new Set(rows.map((row) => row.slug)));
+    } else {
+      slug = withSlugSuffix(base, randomBytes(3).toString('hex'));
+    }
+    const [organization] = await tx
+      .insert(organizations)
+      .values({ name: data.organizationName, cnpj: data.cnpj, slug })
+      .onConflictDoNothing({ target: organizations.slug })
+      .returning();
+    if (organization) return organization;
+  }
+  throw new Error('No address available for the organization');
+}
+
 @Injectable()
 export class AccountsRepository {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
@@ -48,10 +90,7 @@ export class AccountsRepository {
   async create(data: NewAccount): Promise<Account | 'email' | 'phone'> {
     try {
       return await this.db.transaction(async (tx) => {
-        const [organization] = await tx
-          .insert(organizations)
-          .values({ name: data.organizationName, cnpj: data.cnpj })
-          .returning();
+        const organization = await insertOrganization(tx, data);
         const [user] = await tx
           .insert(users)
           .values({

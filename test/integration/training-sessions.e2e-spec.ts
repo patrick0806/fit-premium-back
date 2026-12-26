@@ -43,7 +43,8 @@ describe('starting', () => {
       workoutPosition: 0,
     });
     expect(session.exercises).toEqual(
-      a.exercises.map((e: any) => ({
+      // Where each copy came from is only for the owner's editor.
+      a.exercises.map(({ exerciseId: _origin, ...e }: any) => ({
         ...e,
         id: expect.any(String),
         doneSets: [],

@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import { TrainingPlansRepository } from '@shared/repository';
 import { templateNotFound } from '@shared/training/errors';
 import { toPlanView } from '../../planView';
 
 @Injectable()
 export class GetTemplateService {
-  constructor(private readonly plansRepository: TrainingPlansRepository) {}
+  constructor(
+    private readonly plansRepository: TrainingPlansRepository,
+    private readonly signer: MediaSigner,
+  ) {}
 
   async execute(organizationId: string, templateId: string) {
     const template = await this.plansRepository.findTemplate(
@@ -13,6 +17,9 @@ export class GetTemplateService {
       templateId,
     );
     if (!template) throw templateNotFound();
-    return toPlanView(template);
+    return toPlanView(
+      template,
+      await this.signer.previews(template.media),
+    );
   }
 }

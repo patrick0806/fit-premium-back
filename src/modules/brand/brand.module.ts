@@ -9,7 +9,6 @@ import { UploadImageController } from './contexts/images/upload.controller';
 import { UploadImageService } from './contexts/images/upload.service';
 import { PublishPageService } from './contexts/publish/publish.service';
 import { SaveBrandService } from './contexts/save/save.service';
-import { SetSlugService } from './contexts/slug/slug.service';
 
 @Module({
   controllers: [BrandController, UploadImageController],
@@ -18,7 +17,6 @@ import { SetSlugService } from './contexts/slug/slug.service';
     OrganizationPolicy,
     CurrentBrandService,
     SaveBrandService,
-    SetSlugService,
     PublishPageService,
     ImageProcessor,
     UploadImageService,

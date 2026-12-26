@@ -22,7 +22,7 @@ export async function exportOrganization(db: NodePgDatabase, id: string) {
     .select({
       name: organizations.name,
       cnpj: organizations.cnpj,
-      studentAccessCode: organizations.studentAccessCode,
+      slug: organizations.slug,
       createdAt: organizations.createdAt,
     })
     .from(organizations)
@@ -83,7 +83,6 @@ export async function exportOrganization(db: NodePgDatabase, id: string) {
       .where(eq(brands.organizationId, id)),
     page: await db
       .select({
-        slug: coachPages.slug,
         template: coachPages.template,
         content: coachPages.content,
         publishedAt: coachPages.publishedAt,

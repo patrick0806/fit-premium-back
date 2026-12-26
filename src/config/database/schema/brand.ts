@@ -49,7 +49,7 @@ export const brands = pgTable('brands', {
 
 export const coachPages = pgTable('coach_pages', {
   organizationId: tenant().primaryKey(),
-  /** Unique on the whole platform: `/p/<slug>` does not carry the organization. */
+  /** No longer read: the address is `organizations.slug`. To be removed. */
   slug: varchar('slug', { length: 50 }).unique(),
   template: pageTemplateEnum('template').notNull().default(PageTemplate.MODERN),
   /** Read and written whole; its shape is defined by `pageContentSchema`. */

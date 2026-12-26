@@ -1,13 +1,19 @@
 import { StorageFileNotFoundError, type StorageDisk } from '@nestjs/storage';
 import type { ExerciseMedia } from '@config/database/schema';
-import { matchesContent, mediaKey, uploadKey } from './media';
+import {
+  matchesContent,
+  mediaKey,
+  thumbnailKey,
+  uploadKey,
+} from './media';
 
 export type UploadProblem = 'not_uploaded' | 'size' | 'content';
 
-/** Both places the file of a record may be in. */
+/** Every place a file of the record may be in. */
 export const keysOf = (media: ExerciseMedia) => [
   uploadKey(media.organizationId, media.id),
   mediaKey(media),
+  thumbnailKey(media),
 ];
 
 /**

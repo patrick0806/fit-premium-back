@@ -7,8 +7,6 @@ import {
 } from '@nestjs/common';
 import type { Requirement } from './pageRules';
 
-export const slugTaken = () =>
-  new ConflictException('Address already in use', { errorCode: 'slug_taken' });
 
 /** `details` follows the shape of the validation errors, so clients read one format. */
 export const pageRequirementsMissing = (missing: Requirement[]) =>

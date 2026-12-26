@@ -16,11 +16,19 @@ export class OrganizationsRepository {
     return organization ?? null;
   }
 
-  async findByStudentAccessCode(code: string): Promise<Organization | null> {
+  async findBySlug(slug: string): Promise<Organization | null> {
     const [organization] = await this.db
       .select()
       .from(organizations)
-      .where(eq(organizations.studentAccessCode, code));
+      .where(eq(organizations.slug, slug));
     return organization ?? null;
+  }
+
+  /** The owner already sent the new address to the students. */
+  async clearStudentAddressNotice(organizationId: string): Promise<void> {
+    await this.db
+      .update(organizations)
+      .set({ studentAddressChangedAt: null })
+      .where(eq(organizations.id, organizationId));
   }
 }

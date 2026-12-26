@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { describe, expect, it } from 'vitest';
 import { fakePlans, tree } from '../../../tests/fakePlans';
 import { GetStudentPlanService } from '../get.service';
@@ -5,7 +6,7 @@ import { GetStudentPlanService } from '../get.service';
 describe('GetStudentPlanService', () => {
   it('returns the plan and the frequency, or their absence', async () => {
     const { repository, mocks } = fakePlans();
-    const service = new GetStudentPlanService(repository);
+    const service = new GetStudentPlanService(repository, noPreviews);
 
     mocks.findStudentPlan.mockResolvedValue({ plan: tree(), weeklyFrequency: 3 });
     await expect(service.execute('org', 's')).resolves.toMatchObject({
@@ -24,7 +25,7 @@ describe('GetStudentPlanService', () => {
     mocks.findStudentPlan.mockResolvedValue(null);
 
     await expect(
-      new GetStudentPlanService(repository).execute('org', 's'),
+      new GetStudentPlanService(repository, noPreviews).execute('org', 's'),
     ).rejects.toThrow('Student not found');
   });
 });

@@ -44,3 +44,26 @@ export function suggestSlug(name: string): string {
   const extended = `${base}-consultoria`.replace(/^-/, '');
   return base && isValidSlug(extended) ? extended : '';
 }
+
+export const SLUG_MAX_LENGTH = 50;
+
+/** Where the address of a new organization starts from. Always valid. */
+export const slugBase = (organizationName: string) =>
+  suggestSlug(organizationName) || 'personal';
+
+/** Cuts the base so the suffix fits. */
+export function withSlugSuffix(base: string, suffix: string): string {
+  const head = base
+    .slice(0, SLUG_MAX_LENGTH - suffix.length - 1)
+    .replace(/-+$/, '');
+  return `${head}-${suffix}`;
+}
+
+/** The base itself, or the lowest of `-2`, `-3`… that is not taken. */
+export function firstFreeSlug(base: string, taken: ReadonlySet<string>) {
+  let candidate = base;
+  for (let n = 2; taken.has(candidate); n++) {
+    candidate = withSlugSuffix(base, String(n));
+  }
+  return candidate;
+}

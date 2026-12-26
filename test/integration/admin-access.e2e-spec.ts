@@ -61,6 +61,11 @@ describe('administrator access', () => {
       body: { name: 'Outro', email: 'outro@example.com', currentPassword: OWN_PASSWORD },
     });
     expect(contact.status).toBe(403);
+    const password = await api.request('PUT', '/auth/me/password', {
+      token: admin.token,
+      body: { currentPassword: OWN_PASSWORD, newPassword: 'outra-senha-456' },
+    });
+    expect(password.status).toBe(403);
     expect((await signIn({ password: PASSWORD })).status).toBe(401);
     const asOwner = await api.request('POST', '/admin/auth/sign-in', {
       body: { email: owner.email, password: PASSWORD },

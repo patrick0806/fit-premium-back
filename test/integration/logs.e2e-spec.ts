@@ -63,8 +63,27 @@ describe('logs of authentication', () => {
       token: resetToken,
       password: newPassword,
     }); // spent
+    const again = await post('/auth/sign-in', {
+      login: owner.email,
+      password: newPassword,
+    });
+    await api.request('PUT', '/auth/me/password', {
+      token: again.body.accessToken,
+      body: {
+        currentPassword: 'wrong-current-321',
+        newPassword: 'changed-password-654',
+      },
+    });
+    await api.request('PUT', '/auth/me/password', {
+      token: again.body.accessToken,
+      body: {
+        currentPassword: newPassword,
+        newPassword: 'changed-password-654',
+      },
+    });
 
     const output = lines.join('\n');
+    expect(output).toContain('/api/v1/auth/me/password');
     // Proves the capture works: requests and errors were recorded.
     expect(output).toContain('/api/v1/auth/sign-up');
     expect(output).toContain('/api/v1/auth/password/reset');
@@ -73,6 +92,8 @@ describe('logs of authentication', () => {
       newPassword,
       'short7!',
       'wrong-secret-789',
+      'wrong-current-321',
+      'changed-password-654',
       verifyToken,
       resetToken,
       owner.token,
@@ -117,14 +138,23 @@ describe('logs of students', () => {
     await accept(api, coach, token, 'curta7!');
     await studentSignIn(api, coach, 'segredo@aluno.test', 'errada-do-aluno-2');
     await api.request('POST', '/student-auth/password/forgot', {
-      body: { accessCode: coach.code, email: 'segredo@aluno.test' },
+      body: { slug: coach.slug, email: 'segredo@aluno.test' },
     });
     const resetToken = await api.linkToken(
       'segredo@aluno.test',
       '/redefinir-senha',
     );
 
+    await api.request('PUT', '/student/me/password', {
+      token: student.body.accessToken,
+      body: {
+        currentPassword: 'senha-do-aluno-1',
+        newPassword: 'trocada-do-aluno-3',
+      },
+    });
+
     const output = lines.join('\n');
+    expect(output).toContain('/api/v1/student/me/password');
     expect(output).toContain('/api/v1/student-auth/sign-in');
     for (const secret of [
       'segredo',
@@ -134,6 +164,7 @@ describe('logs of students', () => {
       'senha-do-aluno-1',
       'curta7!',
       'errada-do-aluno-2',
+      'trocada-do-aluno-3',
       token,
       resetToken,
       new URL(whatsapp.body.message.split(' ').pop()).searchParams.get('token'),

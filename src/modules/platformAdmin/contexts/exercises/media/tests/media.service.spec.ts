@@ -42,7 +42,7 @@ function setup({
   const service = new CatalogMediaService(
     repository,
     storage,
-    { process } as never,
+    { process, thumbnail: vi.fn(async () => Buffer.from('small')) } as never,
     { sign: vi.fn().mockResolvedValue({ id: 'signed' }) } as never,
     disk,
   );
@@ -70,6 +70,7 @@ describe('CatalogMediaService', () => {
     await expect(service.image(Buffer.from('png'))).rejects.toThrow('database');
     expect(removeFiles).toHaveBeenCalledWith([
       expect.stringContaining('.webp'),
+      expect.stringContaining('.thumb.webp'),
     ]);
   });
 

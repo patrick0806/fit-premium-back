@@ -18,12 +18,12 @@ export class StudentPasswordResetService {
 
   /** A new password ends every session of the student. */
   async execute(
-    accessCode: string,
+    slug: string,
     token: string,
     password: string,
     now: Date = new Date(),
   ): Promise<void> {
-    const organization = await this.studentAccess.find(accessCode);
+    const organization = await this.studentAccess.find(slug);
     const link = await this.studentLinksRepository.findByToken(token);
     if (
       !organization ||

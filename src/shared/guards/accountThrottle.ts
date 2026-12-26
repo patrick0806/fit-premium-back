@@ -10,7 +10,7 @@ const ACCOUNT_THROTTLE_KEY = 'premiumfit:accountThrottle';
 
 /**
  * Second limit, per (account, IP), for the routes where the body names an
- * account: `login` or `email`, inside the `accessCode` when there is one. It
+ * account: `login` or `email`, inside the organization `slug` when there is one. It
  * adds to the per-IP limit and never replaces it, so varying the value does not
  * give a caller new attempts. Mask variations of a phone count together.
  */
@@ -30,7 +30,7 @@ export const accountThrottler: ThrottlerOptions = {
   getTracker: (req) => {
     const text = (value: unknown) => (typeof value === 'string' ? value : '');
     const account = normalizeLogin(text(req.body?.login ?? req.body?.email));
-    return `${text(req.body?.accessCode)}|${account}|${req.ip}`;
+    return `${text(req.body?.slug)}|${account}|${req.ip}`;
   },
 };
 

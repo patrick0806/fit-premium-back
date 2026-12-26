@@ -40,7 +40,7 @@ describe('InviteDeliveryService', () => {
     );
     expect(mailer.sendInvite).toHaveBeenCalledWith('joao@example.com', {
       brandName: 'Studio Ana',
-      url: 'https://app.test/aluno/abc123abc123/convite?token=tok',
+      url: 'https://app.test/p/abc123abc123/aluno/convite?token=tok',
     });
   });
 

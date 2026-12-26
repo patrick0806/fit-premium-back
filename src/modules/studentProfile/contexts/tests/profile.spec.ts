@@ -49,7 +49,7 @@ describe('student profile', () => {
         update: vi.fn(),
       } as never,
       {
-        findById: vi.fn().mockResolvedValue({ studentAccessCode: 'abc' }),
+        findById: vi.fn().mockResolvedValue({ slug: 'abc' }),
       } as never,
       legal as never,
     );
@@ -58,7 +58,7 @@ describe('student profile', () => {
       name: 'João Lima',
       email: 'joao@example.com',
       phoneNumber: '11987654321',
-      accessCode: 'abc',
+      slug: 'abc',
       pendingDocuments: [],
     });
     expect(legal.pending).toHaveBeenCalledWith({ studentId: 's1' });
@@ -80,7 +80,7 @@ describe('student profile', () => {
   });
 
   it.each([
-    ['student', null, { studentAccessCode: 'abc' }],
+    ['student', null, { slug: 'abc' }],
     ['organization', student, null],
   ])('answers not found without the %s', async (_, found, organization) => {
     const service = new StudentProfileService(

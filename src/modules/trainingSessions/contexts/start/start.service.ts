@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import { TrainingSessionStatus } from '@config/database/schema';
 import { TrainingSessionsRepository } from '@shared/repository';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
@@ -14,7 +15,10 @@ import type { StartSessionDto } from './start.schema';
 
 @Injectable()
 export class StartSessionService {
-  constructor(private readonly sessions: TrainingSessionsRepository) {}
+  constructor(
+    private readonly sessions: TrainingSessionsRepository,
+    private readonly signer: MediaSigner,
+  ) {}
 
   async execute(
     { organizationId, id: studentId }: StudentPrincipal,
@@ -61,6 +65,9 @@ export class StartSessionService {
       sessionId,
     );
     if (!session) throw sessionNotFound();
-    return toSessionDetail(session);
+    return toSessionDetail(
+      session,
+      await this.signer.previews(session.media),
+    );
   }
 }

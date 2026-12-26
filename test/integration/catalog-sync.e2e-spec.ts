@@ -53,7 +53,7 @@ const totals = (values: object = {}) => ({
 /** An organization with a copy of a catalog exercise and one of its own. */
 async function withOrganization() {
   const { rows: created } = await client.query(
-    `INSERT INTO organizations (name) VALUES ('Org') RETURNING id`,
+    `INSERT INTO organizations (name, slug) VALUES ('Org', 'org') RETURNING id`,
   );
   await client.query(
     `INSERT INTO exercises (organization_id, name, muscle_group, category)

@@ -7,7 +7,6 @@ const complete = pageContentSchema.parse({
   contact: { whatsapp: '11987654321' },
 });
 const page = {
-  slug: 'ana',
   name: 'Ana',
   logoImageId: 'logo',
   content: complete,
@@ -19,7 +18,6 @@ describe('missingRequirements', () => {
   });
 
   it.each([
-    ['slug', { slug: null }],
     ['name', { name: '' }],
     ['logo', { logoImageId: null }],
     [

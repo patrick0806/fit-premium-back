@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -80,6 +81,8 @@ export const exerciseMedia = pgTable(
     contentType: varchar('content_type', { length: 50 }).notNull(),
     size: integer('size').notNull(),
     status: mediaStatusEnum('status').notNull().default(MediaStatus.PENDING),
+    /** A small version of a still image. Not counted in the space used. */
+    hasThumbnail: boolean('has_thumbnail').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

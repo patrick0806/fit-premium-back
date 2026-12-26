@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MediaSigner } from '@shared/exercises/mediaSigner';
 import {
   TrainingPlansRepository,
   TrainingSessionsRepository,
@@ -13,6 +14,7 @@ export class ViewOwnPlanService {
   constructor(
     private readonly plansRepository: TrainingPlansRepository,
     private readonly sessionsRepository: TrainingSessionsRepository,
+    private readonly signer: MediaSigner,
   ) {}
 
   async execute(student: StudentPrincipal): Promise<OwnPlanResponse> {
@@ -33,7 +35,10 @@ export class ViewOwnPlanService {
       plan: {
         name: found.plan.name,
         weeklyFrequency: found.weeklyFrequency,
-        workouts: workoutsOf(found.plan),
+        workouts: workoutsOf(
+          found.plan,
+          await this.signer.previews(found.plan.media),
+        ),
         suggestedWorkoutId: suggested,
       },
     };

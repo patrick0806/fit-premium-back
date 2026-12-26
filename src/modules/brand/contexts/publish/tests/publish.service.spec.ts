@@ -5,7 +5,7 @@ import { content, fakeBrand, LOGO } from '../../tests/fakeBrand';
 const NOW = new Date('2027-01-01T00:00:00Z');
 const complete = {
   brand: { logoImageId: LOGO },
-  page: { slug: 'ana', content },
+  page: { content },
 };
 const run = (published: boolean, options: Parameters<typeof fakeBrand>[0]) => {
   const fake = fakeBrand(options);
@@ -25,7 +25,7 @@ describe('PublishPageService', () => {
   });
 
   it('tells everything that is missing', async () => {
-    const { fake, result } = run(true, { page: { slug: 'ana' } });
+    const { fake, result } = run(true, { page: {} });
 
     await expect(result).rejects.toMatchObject({
       errorCode: 'page_requirements_missing',
@@ -65,7 +65,7 @@ describe('PublishPageService', () => {
 
     await expect(result).resolves.toMatchObject({
       published: false,
-      slug: 'ana',
+      slug: 'ana-souza-personal',
     });
     expect(fake.locked.savePage).toHaveBeenCalledWith({ publishedAt: null });
   });

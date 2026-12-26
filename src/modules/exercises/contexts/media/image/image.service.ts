@@ -3,7 +3,7 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { InjectDisk, type StorageDisk } from '@nestjs/storage';
 import { MediaKind, MediaStatus } from '@config/database/schema';
 import { mediaTooLarge, mediaTypeUnsupported } from '@shared/exercises/errors';
-import { mediaKey } from '@shared/exercises/media';
+import { mediaKey, thumbnailKey } from '@shared/exercises/media';
 import { ImageProcessor } from '@shared/media/imageProcessor';
 import { MediaStorageService } from '@shared/exercises/mediaStorage.service';
 
@@ -24,13 +24,17 @@ export class UploadExerciseImageService {
       contentType: 'image/webp',
       size: data.length,
       status: MediaStatus.READY,
+      hasThumbnail: true,
     };
     const key = mediaKey({ ...media, organizationId });
+    const small = thumbnailKey({ ...media, organizationId });
+    const thumbnail = await this.imageProcessor.thumbnail(data);
     await this.disk.put(key, data, { contentType: media.contentType });
+    await this.disk.put(small, thumbnail, { contentType: media.contentType });
     try {
       await this.storage.reserve(organizationId, media);
     } catch (error) {
-      await this.storage.removeFiles([key]);
+      await this.storage.removeFiles([key, small]);
       throw error;
     }
     return { id: media.id, kind: media.kind };

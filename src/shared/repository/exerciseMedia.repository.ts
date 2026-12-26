@@ -18,7 +18,8 @@ import { sessionDay } from '@shared/training/sessionDay';
 export type NewMedia = Pick<
   ExerciseMedia,
   'id' | 'kind' | 'contentType' | 'size' | 'status'
->;
+> &
+  Partial<Pick<ExerciseMedia, 'hasThumbnail'>>;
 
 export interface MediaReservation {
   outcome: 'saved' | 'storage_full' | 'no_organization';

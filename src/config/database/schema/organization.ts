@@ -10,9 +10,15 @@ export const organizations = pgTable('organizations', {
   /** 14 characters without punctuation. Letters are valid since July 2026. */
   cnpj: varchar('cnpj', { length: 14 }),
   /**
-   * Identifies the organization in the student area address. Not a secret, and
-   * independent of the page slug. The volatile default gives every row its own.
+   * The one public address of the organization: its page and the area of its
+   * students. Generated at sign-up, changed only by the operator.
    */
+  slug: varchar('slug', { length: 50 }).notNull().unique(),
+  /** Set when the address changed and the students have to get it again. */
+  studentAddressChangedAt: timestamp('student_address_changed_at', {
+    withTimezone: true,
+  }),
+  /** No longer read. Removed by a later migration, after the release. */
   studentAccessCode: varchar('student_access_code', { length: 12 })
     .notNull()
     .unique()

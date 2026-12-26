@@ -17,6 +17,7 @@ import {
 } from './platformAudit.repository';
 import type { Transaction } from './subscriptions.repository';
 import { containsText, foldedColumn } from './textSearch';
+import { loadMedia } from './mediaRecords';
 
 export type NewGlobalExercise = Omit<ExerciseValues, 'mediaId'> & {
   catalogKey: string;
@@ -68,7 +69,11 @@ export class CatalogExercisesRepository {
         .offset((query.page - 1) * query.pageSize),
       this.db.$count(exercises, where),
     ]);
-    return { rows, total };
+    const media = await loadMedia(
+      this.db,
+      rows.map((row) => row.mediaId),
+    );
+    return { rows, total, media };
   }
 
   async find(exerciseId: string): Promise<Exercise | null> {

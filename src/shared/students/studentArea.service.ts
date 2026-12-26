@@ -6,7 +6,7 @@ import { studentAccessAddress } from './accessAddress';
 
 export interface StudentArea {
   brandName: string;
-  /** Fixed address of the organization, independent of the public page. */
+  /** Under the address of the organization, published page or not. */
   address: string;
   /** Address of a page of the area that receives a single-use token. */
   link(page: 'convite' | 'redefinir-senha', token: string): string;
@@ -31,7 +31,7 @@ export class StudentAreaService {
     }
     const address = studentAccessAddress(
       this.config.getOrThrow<string>('APP_URL'),
-      organization.studentAccessCode,
+      organization.slug,
     );
     return {
       brandName: toBrandIdentity(records.brand, records.organizationName).name,

@@ -1,3 +1,4 @@
+import { noPreviews } from '@shared/exercises/tests/fakeSigner';
 import { describe, expect, it, vi } from 'vitest';
 import { dto, media } from '@modules/exercises/contexts/tests/fakeExercises';
 import { CreateCatalogExerciseService } from '../create/create.service';
@@ -15,7 +16,7 @@ describe('ListCatalogService', () => {
       total: 21,
     });
 
-    const page = await new ListCatalogService(repository).execute({
+    const page = await new ListCatalogService(repository, noPreviews).execute({
       search: '',
       page: 1,
       pageSize: 20,

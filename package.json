@@ -26,6 +26,8 @@
     "admin:reset": "node scripts/admin.mjs reset",
     "catalog:sync": "node scripts/catalog-sync.mjs",
     "organization:delete": "node scripts/organization-delete.mjs",
+    "organization:slug": "node scripts/organization-slug.mjs",
+    "media:thumbnails": "node scripts/media-thumbnails.mjs",
     "privacy:export": "node scripts/privacy-export.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:migrate:runtime": "node scripts/migrate.mjs",
