@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TrainingPlansRepository } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import { planNotFound } from '@shared/training/errors';
 
 @Injectable()

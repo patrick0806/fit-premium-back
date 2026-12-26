@@ -6,7 +6,7 @@ import {
   studentNotFound,
   studentPhoneRequired,
   studentStatusConflict,
-} from '@shared/subscriptions/errors';
+} from '@shared/students/errors';
 import { INVITE_TTL_MS } from './inviteDelivery.service';
 
 export interface WhatsappInvite {

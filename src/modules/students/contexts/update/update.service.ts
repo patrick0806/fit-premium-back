@@ -6,7 +6,7 @@ import {
   studentEmailTaken,
   studentNotFound,
   studentPhoneTaken,
-} from '@shared/subscriptions/errors';
+} from '@shared/students/errors';
 import { InviteDeliveryService } from '../invite/inviteDelivery.service';
 import type { UpdateStudentDto } from './update.schema';
 

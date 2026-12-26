@@ -4,7 +4,7 @@ import { StudentsRepository } from '@shared/repository';
 import {
   studentNotFound,
   studentStatusConflict,
-} from '@shared/subscriptions/errors';
+} from '@shared/students/errors';
 
 /** Active to suspended, freeing the seat. A suspended student stays as is. */
 @Injectable()

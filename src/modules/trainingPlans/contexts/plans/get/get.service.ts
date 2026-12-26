@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { MediaSigner } from '@shared/exercises/mediaSigner';
 import { TrainingPlansRepository } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import { toPlanView } from '../../planView';
 
 @Injectable()

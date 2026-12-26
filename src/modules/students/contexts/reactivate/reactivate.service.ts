@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { StudentStatus } from '@config/database/schema';
 import { StudentsRepository } from '@shared/repository';
+import { studentLimitReached } from '@shared/subscriptions/errors';
 import {
-  studentLimitReached,
   studentNotFound,
   studentStatusConflict,
-} from '@shared/subscriptions/errors';
+} from '@shared/students/errors';
 import { hasFreeSeat } from '@shared/subscriptions/seats';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 

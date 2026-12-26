@@ -4,7 +4,7 @@ import {
   StudentsRepository,
   TrainingSessionsRepository,
 } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import { sessionNotFound } from '@shared/training/sessionErrors';
 import { toSessionDetail } from '../sessionView';
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { StudentsRepository } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import type { FrequencyQuery } from '../frequencyView';
 import { MonthlyFrequencyService } from '../monthlyFrequency.service';
 

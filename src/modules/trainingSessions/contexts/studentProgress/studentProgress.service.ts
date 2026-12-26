@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { StudentsRepository } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import type { ProgressQuery } from '../progress/progress.schema';
 import { ProgressService } from '../progress/progress.service';
 

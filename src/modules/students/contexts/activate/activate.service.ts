@@ -9,7 +9,7 @@ import {
 import { isCurrent, legalOutdated } from '@shared/legal/documents';
 import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
 import { StudentAccessService } from '@shared/students/studentAccess.service';
-import { accessUnavailable, linkInvalid } from '@shared/subscriptions/errors';
+import { accessUnavailable, linkInvalid } from '@shared/students/errors';
 import { hasFreeSeat } from '@shared/subscriptions/seats';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 

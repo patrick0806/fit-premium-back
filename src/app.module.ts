@@ -45,6 +45,17 @@ databaseUrl.username = process.env.DATABASE_USER ?? '';
 databaseUrl.password = process.env.DATABASE_PASSWORD ?? '';
 databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
 
+/**
+ * So a slow or unreachable database fails a request instead of holding it, and
+ * the pool, forever. The operator commands connect on their own, without these.
+ */
+const DATABASE_LIMITS = {
+  max: 10,
+  connectionTimeoutMillis: 5_000,
+  statement_timeout: 15_000,
+  idle_in_transaction_session_timeout: 30_000,
+};
+
 /** Without a bucket, the application serves its own signed addresses. */
 const servesFiles = ([
   EnviromentStage.DEVELOPMENT,
@@ -59,7 +70,10 @@ const servesFiles = ([
     }),
     DrizzleModule.forRoot({
       drizzle,
-      connection: databaseUrl.toString(),
+      connection: {
+        connectionString: databaseUrl.toString(),
+        ...DATABASE_LIMITS,
+      },
     }),
     StorageModule.forRootAsync({
       inject: [ConfigService],

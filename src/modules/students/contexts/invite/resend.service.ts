@@ -5,7 +5,7 @@ import {
   inviteTooSoon,
   studentNotFound,
   studentStatusConflict,
-} from '@shared/subscriptions/errors';
+} from '@shared/students/errors';
 import { InviteDeliveryService } from './inviteDelivery.service';
 
 @Injectable()

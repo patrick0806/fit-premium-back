@@ -25,7 +25,11 @@ export const authRefreshTokenFamilies = pgTable('auth_refresh_token_families', {
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
     .notNull(),
-}, (t) => [index('auth_refresh_token_families_user_idx').on(t.userId)]);
+}, (t) => [
+  index('auth_refresh_token_families_user_idx').on(t.userId),
+  // Every saved token drops the families that expired.
+  index('auth_refresh_token_families_expires_idx').on(t.familyExpiresAt),
+]);
 
 export const authRefreshTokens = pgTable('auth_refresh_tokens', {
   id: text('id').primaryKey(),
@@ -39,7 +43,7 @@ export const authRefreshTokens = pgTable('auth_refresh_tokens', {
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
     .notNull(),
-});
+}, (t) => [index('auth_refresh_tokens_family_idx').on(t.familyId)]);
 
 export const authEmailTokens = pgTable('auth_email_tokens', {
   id: text('id').primaryKey(),

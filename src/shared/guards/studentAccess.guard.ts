@@ -4,7 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { resolveStudent } from '@shared/decorators/currentStudent.decorator';
-import { accessUnavailable } from '@shared/subscriptions/errors';
+import { accessUnavailable } from '@shared/students/errors';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 
 /** A blocked organization stops its students, without mentioning billing. */

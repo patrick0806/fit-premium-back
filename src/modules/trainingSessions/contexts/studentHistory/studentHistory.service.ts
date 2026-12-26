@@ -3,7 +3,7 @@ import {
   StudentsRepository,
   TrainingSessionsRepository,
 } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import { toSessionPage, type HistoryQuery } from '../sessionView';
 
 /** For the personal: any student of the organization, whatever the status. */

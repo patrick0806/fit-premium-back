@@ -1,8 +1,11 @@
 import { HttpStatus } from '@nestjs/common';
+import type { OpenAPIObject } from '@nestjs/swagger';
 
 import { Exception } from '@shared/filters/exception';
 
-type DefaultResponses = Record<string, Record<string, unknown>>;
+export type DefaultResponses = NonNullable<
+  OpenAPIObject['paths'][string]['get']
+>['responses'];
 
 const badRequestResponse: DefaultResponses = {
   '400': {

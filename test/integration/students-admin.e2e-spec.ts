@@ -34,7 +34,7 @@ describe('students administration', () => {
     (await api.request('GET', `${BASE}${query}`, { token })).body;
 
   const names = async (query: string) =>
-    (await list(query)).content.map((student) => student.name);
+    (await list(query)).content.map((student: { name: string }) => student.name);
 
   it('searches ignoring case and accents, with % and _ as themselves', async () => {
     await register('João Lima', 'joao@example.com');

@@ -3,10 +3,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { StudentStatus, type Student } from '@config/database/schema';
 import { StudentsRepository } from '@shared/repository';
 import { StudentAccessService } from '@shared/students/studentAccess.service';
-import {
-  accessUnavailable,
-  studentSuspended,
-} from '@shared/subscriptions/errors';
+import { accessUnavailable, studentSuspended } from '@shared/students/errors';
 
 @Injectable()
 export class StudentSignInService {

@@ -92,6 +92,7 @@ export const studentSuspensions = pgTable(
   },
   (t) => [
     index('student_suspensions_student_idx').on(t.studentId),
+    index('student_suspensions_organization_idx').on(t.organizationId),
     uniqueIndex('student_suspensions_open_idx')
       .on(t.studentId)
       .where(sql`${t.endedAt} IS NULL`),

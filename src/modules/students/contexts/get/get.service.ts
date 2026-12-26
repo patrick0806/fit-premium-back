@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import { toDetail, type StudentDetailDto } from '../studentView';
 
 @Injectable()

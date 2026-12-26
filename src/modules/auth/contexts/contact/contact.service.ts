@@ -5,7 +5,7 @@ import {
 } from '@nestjs/authentication';
 import { ContactChangedMailer } from '@shared/mail/contactChanged.mailer';
 import { UsersRepository } from '@shared/repository';
-import { passwordIncorrect } from '@shared/subscriptions/errors';
+import { passwordIncorrect } from '@shared/validation/accountErrors';
 import { emailTaken, phoneTaken } from '@shared/validation/accountErrors';
 
 export interface ContactChange {

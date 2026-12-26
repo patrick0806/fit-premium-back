@@ -3,7 +3,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { StudentLinkPurpose, StudentStatus } from '@config/database/schema';
 import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
 import { StudentAccessService } from '@shared/students/studentAccess.service';
-import { accessUnavailable, linkInvalid } from '@shared/subscriptions/errors';
+import { accessUnavailable, linkInvalid } from '@shared/students/errors';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 
 @Injectable()

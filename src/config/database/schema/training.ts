@@ -143,6 +143,7 @@ export const studentTrainingFrequencies = pgTable(
       t.studentId,
       t.effectiveFrom,
     ),
+    index('student_training_frequencies_organization_idx').on(t.organizationId),
     check(
       'student_training_frequencies_range',
       sql`${t.weeklyFrequency} BETWEEN 1 AND 7`,

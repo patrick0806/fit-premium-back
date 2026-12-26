@@ -1,11 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { StudentsRepository } from '@shared/repository';
 import type { NewStudent } from '@shared/repository/students.repository';
-import {
-  studentEmailTaken,
-  studentLimitReached,
-  studentPhoneTaken,
-} from '@shared/subscriptions/errors';
+import { studentEmailTaken, studentPhoneTaken } from '@shared/students/errors';
+import { studentLimitReached } from '@shared/subscriptions/errors';
 import { hasFreeSeat } from '@shared/subscriptions/seats';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 import { normalizeEmail } from '@shared/validation/email.schema';

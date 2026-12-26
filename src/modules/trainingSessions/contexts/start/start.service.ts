@@ -3,7 +3,7 @@ import { MediaSigner } from '@shared/exercises/mediaSigner';
 import { TrainingSessionStatus } from '@config/database/schema';
 import { TrainingSessionsRepository } from '@shared/repository';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import { sessionDay } from '@shared/training/sessionDay';
 import {
   sessionInProgress,

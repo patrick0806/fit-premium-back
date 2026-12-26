@@ -6,8 +6,8 @@ import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
 import {
   passwordIncorrect,
   passwordUnchanged,
-  studentNotFound,
-} from '@shared/subscriptions/errors';
+} from '@shared/validation/accountErrors';
+import { studentNotFound } from '@shared/students/errors';
 import type { ChangePasswordDto } from '@shared/validation/password.schema';
 
 @Injectable()

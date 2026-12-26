@@ -29,6 +29,8 @@ COPY --from=build /app/scripts/operator.mjs ./scripts/operator.mjs
 COPY --from=build /app/scripts/admin.mjs ./scripts/admin.mjs
 COPY --from=build /app/scripts/organization-delete.mjs ./scripts/organization-delete.mjs
 COPY --from=build /app/scripts/privacy-export.mjs ./scripts/privacy-export.mjs
+COPY --from=build /app/scripts/organization-slug.mjs ./scripts/organization-slug.mjs
+COPY --from=build /app/scripts/media-thumbnails.mjs ./scripts/media-thumbnails.mjs
 COPY --from=build /app/catalog ./catalog
 
 EXPOSE 3005

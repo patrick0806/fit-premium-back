@@ -4,7 +4,7 @@ import { UsersRepository } from '@shared/repository';
 import {
   passwordIncorrect,
   passwordUnchanged,
-} from '@shared/subscriptions/errors';
+} from '@shared/validation/accountErrors';
 import type { ChangePasswordDto } from '@shared/validation/password.schema';
 
 @Injectable()

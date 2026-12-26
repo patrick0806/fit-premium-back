@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TrainingPlansRepository } from '@shared/repository';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import type { AssignPlanDto } from '@shared/training/content.schema';
 import { planExists, templateNotFound } from '@shared/training/errors';
 import { cloneContent, holdFiles, resolveContent } from '../../resolveContent';

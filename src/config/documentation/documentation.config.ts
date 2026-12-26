@@ -6,9 +6,8 @@ import {
 } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 
-import { defaultResponses } from './defaultResponse';
+import { defaultResponses, type DefaultResponses } from './defaultResponse';
 
-type DefaultResponses = Record<string, Record<string, unknown>>;
 
 export class DocumentationConfig {
   static documentation = new DocumentBuilder()
@@ -47,7 +46,7 @@ export class DocumentationConfig {
   }: {
     document: OpenAPIObject;
     excludedPaths: string[];
-    methods: string[];
+    methods: ('get' | 'post' | 'put' | 'patch' | 'delete')[];
     responses: DefaultResponses;
   }) {
     for (const key in document.paths) {

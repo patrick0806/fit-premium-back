@@ -5,7 +5,7 @@ import {
 } from '@shared/repository';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
 import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
-import { studentNotFound } from '@shared/subscriptions/errors';
+import { studentNotFound } from '@shared/students/errors';
 import type { StudentProfileDto } from '../profile.schema';
 
 @Injectable()

@@ -53,7 +53,6 @@ export const users = pgTable(
       .notNull(),
   },
   (t) => [
-    index('email_idx').on(t.email),
     index('role_idx').on(t.role),
     /** Signs in by phone too. Accounts without one (`NULL`) do not collide. */
     uniqueIndex('users_phone_number_idx').on(t.phoneNumber),

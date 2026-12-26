@@ -5,12 +5,12 @@ import { StudentMailer } from '@shared/mail/student.mailer';
 import { StudentsRepository } from '@shared/repository';
 import { StudentAreaService } from '@shared/students/studentArea.service';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
+import { passwordIncorrect } from '@shared/validation/accountErrors';
 import {
-  passwordIncorrect,
   studentEmailTaken,
   studentNotFound,
   studentPhoneTaken,
-} from '@shared/subscriptions/errors';
+} from '@shared/students/errors';
 
 @Injectable()
 export class StudentContactService {

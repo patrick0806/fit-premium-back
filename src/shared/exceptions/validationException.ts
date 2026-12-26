@@ -10,7 +10,9 @@ export class ValidationException {
     reason: string;
   }>;
 
-  constructor(issues: any) {
+  constructor(
+    issues: readonly { message: string; path?: readonly unknown[] }[],
+  ) {
     this.fields = issues.map((issue) => ({
       name: issue.path?.map((segment) => String(segment)).join('.') || 'body',
       reason: issue.message,
