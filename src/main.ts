@@ -1,11 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { Logger } from '@nestjs/common';
 import { configureApp, createHttpAdapter } from '@config/app/configureApp';
+import { MaskingLogger } from '@shared/logging/maskingLogger';
 
 async function bootstrap() {
-  const logger = new Logger('Bootstrap');
+  const logger = new MaskingLogger();
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     createHttpAdapter(),

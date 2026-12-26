@@ -1,5 +1,6 @@
 import { Logger, type LoggerService } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { MaskingLogger } from '../../src/shared/logging/maskingLogger';
 import { createTestApp, PASSWORD, type TestApp } from './support/app';
 import {
   accept,
@@ -258,6 +259,43 @@ describe('logs of training sessions', () => {
       ...signature,
     ]) {
       expect(output).not.toContain(secret);
+    }
+  });
+});
+
+describe('the logger of the application', () => {
+  it('masks what the error filters and the interceptor record', async () => {
+    await api.reset();
+    const coach = await createCoach(api);
+    const written: string[] = [];
+    const keep = (chunk: unknown) => {
+      written.push(String(chunk));
+      return true;
+    };
+    const out = vi.spyOn(process.stdout, 'write').mockImplementation(keep);
+    const err = vi.spyOn(process.stderr, 'write').mockImplementation(keep);
+    Logger.overrideLogger(new MaskingLogger());
+    try {
+      // The path reaches the success log and the refusal as it was typed.
+      const missing = await api.request(
+        'GET',
+        '/organization/students/lia@aluno.test',
+        { token: coach.token },
+      );
+      const absent = await api.request('GET', '/nada/11987654321');
+      new Logger('Probe').warn('Contato: (11) 98765-4321, lia@aluno.test');
+
+      expect(absent.body.path).toContain('11987654321');
+      expect(missing.status).toBeGreaterThanOrEqual(400);
+      const output = written.join('');
+      expect(output).toContain('l***@aluno.test');
+      expect(output).not.toContain('lia@aluno.test');
+      expect(output).not.toContain('11987654321');
+      expect(output).not.toContain('98765-4321');
+    } finally {
+      out.mockRestore();
+      err.mockRestore();
+      Logger.overrideLogger(capture);
     }
   });
 });
