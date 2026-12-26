@@ -10,10 +10,10 @@ describe('MediaUrlService', () => {
     const disk = memoryDisk();
     const before = Date.now();
 
-    const result = await new MediaUrlService(repository, new MediaSigner(disk)).execute(
-      'org',
-      'media',
-    );
+    const result = await new MediaUrlService(
+      repository,
+      new MediaSigner(disk),
+    ).execute('org', 'media');
 
     const claims = disk.verifySignedUrl(result.url, 'GET');
     expect(claims.key).toBe('organizations/org/exercises/media.mp4');
@@ -28,7 +28,9 @@ describe('MediaUrlService', () => {
   it('reads a catalog file from the catalog folder', async () => {
     const disk = memoryDisk();
 
-    const result = await new MediaSigner(disk).sign(media({ organizationId: null }));
+    const result = await new MediaSigner(disk).sign(
+      media({ organizationId: null }),
+    );
 
     expect(disk.verifySignedUrl(result.url, 'GET').key).toBe(
       'catalog/exercises/media.mp4',

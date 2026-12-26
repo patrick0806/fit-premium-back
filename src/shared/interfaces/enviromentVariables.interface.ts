@@ -54,6 +54,11 @@ const corsOriginSchema = z.url().refine(
   'CORS_ORIGIN must be an origin such as https://app.example.com, without path, query or credentials',
 );
 
+const isHttpsOrigin = (value: string) => {
+  const url = new URL(value);
+  return url.protocol === 'https:' && url.origin === value;
+};
+
 const S3_REQUIRED = [
   'S3_BUCKET',
   'S3_REGION',
@@ -128,5 +133,15 @@ export const EnviromentSchema = environmentFields.superRefine((env, context) => 
     if (!env[name]) {
       refuse(name, 'is required');
     }
+  }
+  // Without it every client shares the address of the proxy, and its limits.
+  if (!env.TRUST_PROXY) {
+    refuse('TRUST_PROXY', 'must be the number of proxies in front of the API, at least 1');
+  }
+  // Every link sent by email is built from it.
+  if (!isHttpsOrigin(env.APP_URL)) {
+    refuse('APP_URL', 'must be an https origin, without path or trailing slash');
+  } else if (env.APP_URL !== new URL(env.CORS_ORIGIN).origin) {
+    refuse('APP_URL', 'and CORS_ORIGIN must be the same address');
   }
 });

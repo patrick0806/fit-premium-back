@@ -4,7 +4,7 @@ import {
   exerciseNameSchema,
   instructionsSchema,
   videoUrlSchema,
-} from '../contexts/exercise.schema';
+} from './exercise.schema';
 
 const entry = z.strictObject({
   /** Identifies the exercise between syncs: never reuse or rename it. */
@@ -39,8 +39,16 @@ export const catalogSchema = z
 
 /** Validates the whole file, naming each invalid item. */
 export function parseCatalog(input: unknown): CatalogEntry[] {
+  const result = readCatalog(input);
+  if (result.entries) return result.entries;
+  throw new Error(`Invalid catalog:\n${result.problems.join('\n')}`);
+}
+
+export function readCatalog(
+  input: unknown,
+): { entries: CatalogEntry[] } | { entries?: undefined; problems: string[] } {
   const result = catalogSchema.safeParse(input);
-  if (result.success) return result.data;
+  if (result.success) return { entries: result.data };
   const problems = result.error.issues.map((issue) => {
     const [index, field] = issue.path;
     if (typeof index !== 'number') return issue.message;
@@ -48,5 +56,5 @@ export function parseCatalog(input: unknown): CatalogEntry[] {
     const name = key ? ` (${key})` : '';
     return `item ${index + 1}${name}, ${String(field ?? '')}: ${issue.message}`;
   });
-  throw new Error(`Invalid catalog:\n${problems.join('\n')}`);
+  return { problems };
 }

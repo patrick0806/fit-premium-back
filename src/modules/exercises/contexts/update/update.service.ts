@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { mediaNotFound } from '@shared/exercises/errors';
 import { ExercisesRepository } from '@shared/repository';
-import type { ExerciseDto } from '../exercise.schema';
+import type { ExerciseDto } from '@shared/exercises/exercise.schema';
 import { refuseWrite } from '../refuseWrite';
 
 @Injectable()

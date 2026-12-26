@@ -1,12 +1,10 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectDisk, type StorageDisk } from '@nestjs/storage';
-import type { ExerciseMedia } from '@config/database/schema';
 import { mediaStorageFull } from '@shared/exercises/errors';
+import { keysOf } from '@shared/exercises/mediaFiles';
 import {
   MAX_ORGANIZATION_MEDIA_BYTES,
-  mediaKey,
   UNUSED_MEDIA_LIFETIME_MS,
-  uploadKey,
 } from '@shared/exercises/media';
 import { ExerciseMediaRepository } from '@shared/repository';
 import type { NewMedia } from '@shared/repository/exerciseMedia.repository';
@@ -38,6 +36,18 @@ export class MediaStorageService {
     }
   }
 
+  /**
+   * Records a file of the platform catalog, which has no quota, removing what
+   * was unused for 24 hours along the way.
+   */
+  async register(media: NewMedia, now = new Date()) {
+    const unused = await this.mediaRepository.addPlatform(
+      media,
+      new Date(now.getTime() - UNUSED_MEDIA_LIFETIME_MS),
+    );
+    await this.removeFiles(unused.flatMap((old) => keysOf(old)));
+  }
+
   /** A file left behind is harmless; only its key is logged. */
   async removeFiles(keys: string[]) {
     if (!keys.length) return;
@@ -48,11 +58,3 @@ export class MediaStorageService {
     }
   }
 }
-
-/** Both places the file of a record may be in. */
-export const keysOf = (media: ExerciseMedia) => [
-  ...(media.organizationId
-    ? [uploadKey(media.organizationId, media.id)]
-    : []),
-  mediaKey(media),
-];

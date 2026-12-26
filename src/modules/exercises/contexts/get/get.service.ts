@@ -5,8 +5,8 @@ import {
   ExerciseMediaRepository,
   ExercisesRepository,
 } from '@shared/repository';
-import type { ExerciseDetail } from '../exercise.schema';
-import { summaryBase } from '../exerciseView';
+import type { ExerciseDetail } from '@shared/exercises/exercise.schema';
+import { summaryBase } from '@shared/exercises/view';
 
 @Injectable()
 export class GetExerciseService {

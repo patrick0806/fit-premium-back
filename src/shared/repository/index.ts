@@ -19,3 +19,4 @@ export { AuthMfaRepository } from './authMfa.repository';
 export { PlatformAuditRepository } from './platformAudit.repository';
 export { AdminOrganizationsRepository } from './adminOrganizations.repository';
 export { AdminPlansRepository } from './adminPlans.repository';
+export { CatalogExercisesRepository } from './catalogExercises.repository';

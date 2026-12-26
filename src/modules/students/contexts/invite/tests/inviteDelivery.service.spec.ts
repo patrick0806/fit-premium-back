@@ -24,7 +24,7 @@ const setup = ({ token = 'tok' as string | null, fails = false } = {}) => {
 };
 
 describe('InviteDeliveryService', () => {
-  it('sends a link of 2 hours, keeping a link of the last minute', async () => {
+  it('sends a link of 24 hours, keeping a link of the last minute', async () => {
     const { links, mailer, send } = setup();
 
     await expect(send()).resolves.toBe('sent');
@@ -34,7 +34,7 @@ describe('InviteDeliveryService', () => {
         purpose: 'INVITE_EMAIL',
         email: 'joao@example.com',
         createdAt: NOW,
-        expiresAt: new Date('2026-03-01T12:00:00Z'),
+        expiresAt: new Date('2026-03-02T10:00:00Z'),
       },
       new Date('2026-03-01T09:59:00Z'),
     );

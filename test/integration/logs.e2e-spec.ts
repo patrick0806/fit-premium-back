@@ -1,7 +1,8 @@
-import { Logger, type LoggerService } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MaskingLogger } from '../../src/shared/logging/maskingLogger';
 import { createTestApp, PASSWORD, type TestApp } from './support/app';
+import { captureLogs } from './support/logs';
 import {
   accept,
   createCoach,
@@ -20,30 +21,11 @@ import {
   studentWithPlan,
 } from './support/sessions';
 
-const lines: string[] = [];
-const record = (...parts: unknown[]) => {
-  lines.push(
-    parts
-      .map((p) => (p instanceof Error ? p.stack : JSON.stringify(p)))
-      .join(' '),
-  );
-};
-const capture: LoggerService = {
-  log: record,
-  error: record,
-  warn: record,
-  debug: record,
-  verbose: record,
-  fatal: record,
-};
-
 let api: TestApp;
+const { lines, start: captureOutput } = captureLogs();
 beforeAll(async () => {
   api = await createTestApp();
-  Logger.overrideLogger(capture);
-  for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const) {
-    vi.spyOn(console, method).mockImplementation(record);
-  }
+  captureOutput();
   await api.reset();
 });
 afterAll(async () => {
@@ -295,7 +277,7 @@ describe('the logger of the application', () => {
     } finally {
       out.mockRestore();
       err.mockRestore();
-      Logger.overrideLogger(capture);
+      captureOutput();
     }
   });
 });

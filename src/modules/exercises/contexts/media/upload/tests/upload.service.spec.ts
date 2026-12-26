@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { memoryDisk } from '../../../tests/fakeExercises';
-import type { MediaStorageService } from '../../storage/storage.service';
+import type { MediaStorageService } from '@shared/exercises/mediaStorage.service';
 import { CreateUploadService } from '../upload.service';
 
 const MB = 1024 * 1024;
@@ -58,7 +58,9 @@ describe('CreateUploadService', () => {
   });
 
   it('gives no address when there is no space', async () => {
-    const { disk, service } = setup(vi.fn().mockRejectedValue(new Error('full')));
+    const { disk, service } = setup(
+      vi.fn().mockRejectedValue(new Error('full')),
+    );
     const sign = vi.spyOn(disk, 'signedUpload');
 
     await expect(

@@ -34,11 +34,14 @@ export interface LockedMedia {
 
 type Transaction = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
 
-const own = (organizationId: string, mediaId: string) =>
-  and(
-    eq(exerciseMedia.organizationId, organizationId),
-    eq(exerciseMedia.id, mediaId),
-  );
+/** `null` is the platform catalog. */
+const ownedBy = (organizationId: string | null) =>
+  organizationId
+    ? eq(exerciseMedia.organizationId, organizationId)
+    : isNull(exerciseMedia.organizationId);
+
+const own = (organizationId: string | null, mediaId: string) =>
+  and(ownedBy(organizationId), eq(exerciseMedia.id, mediaId));
 
 @Injectable()
 export class ExerciseMediaRepository {
@@ -61,6 +64,17 @@ export class ExerciseMediaRepository {
             eq(exerciseMedia.organizationId, organizationId),
           ),
         ),
+      );
+    return row ?? null;
+  }
+
+  /** A verified file of the platform catalog. */
+  async findPlatform(mediaId: string): Promise<ExerciseMedia | null> {
+    const [row] = await this.db
+      .select()
+      .from(exerciseMedia)
+      .where(
+        and(own(null, mediaId), eq(exerciseMedia.status, MediaStatus.READY)),
       );
     return row ?? null;
   }
@@ -95,13 +109,22 @@ export class ExerciseMediaRepository {
     });
   }
 
+  /** Adds a file of the catalog, removing the unused ones of the catalog. */
+  addPlatform(media: NewMedia, before: Date): Promise<ExerciseMedia[]> {
+    return this.db.transaction(async (tx) => {
+      const unused = await this.deleteUnused(tx, null, before);
+      await tx.insert(exerciseMedia).values({ ...media, organizationId: null });
+      return unused;
+    });
+  }
+
   /**
    * The only place media records are removed for being unused. Anything that
    * starts referencing media MUST be added here.
    */
   private async deleteUnused(
     tx: Transaction,
-    organizationId: string,
+    organizationId: string | null,
     before: Date,
   ): Promise<ExerciseMedia[]> {
     await this.closeExpiredSessions(tx, organizationId);
@@ -132,7 +155,7 @@ export class ExerciseMediaRepository {
       .from(exerciseMedia)
       .where(
         and(
-          eq(exerciseMedia.organizationId, organizationId),
+          ownedBy(organizationId),
           lt(exerciseMedia.createdAt, before),
           unreferenced,
         ),
@@ -155,18 +178,21 @@ export class ExerciseMediaRepository {
 
   /**
    * A student who stopped training must not hold files: sessions of past days
-   * are stored as incomplete, which releases them.
+   * are stored as incomplete, which releases them. A file of the catalog may be
+   * held by any organization, so all of them are closed.
    */
   private async closeExpiredSessions(
     tx: Transaction,
-    organizationId: string,
+    organizationId: string | null,
   ): Promise<void> {
     const closed = await tx
       .update(trainingSessions)
       .set({ status: TrainingSessionStatus.INCOMPLETE })
       .where(
         and(
-          eq(trainingSessions.organizationId, organizationId),
+          organizationId
+            ? eq(trainingSessions.organizationId, organizationId)
+            : undefined,
           eq(trainingSessions.status, TrainingSessionStatus.IN_PROGRESS),
           lt(trainingSessions.day, sessionDay(new Date())),
         ),
@@ -186,7 +212,7 @@ export class ExerciseMediaRepository {
 
   /** Serializes the verification of one upload. `null` when there is no such media. */
   withMedia<T>(
-    organizationId: string,
+    organizationId: string | null,
     mediaId: string,
     work: (locked: LockedMedia) => Promise<T>,
   ): Promise<T | null> {

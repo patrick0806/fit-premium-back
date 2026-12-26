@@ -15,7 +15,7 @@ import { ListExercisesService } from './contexts/list/list.service';
 import { CompleteUploadService } from './contexts/media/complete/complete.service';
 import { UploadExerciseImageService } from './contexts/media/image/image.service';
 import { ExerciseMediaController } from './contexts/media/media.controller';
-import { MediaStorageService } from './contexts/media/storage/storage.service';
+import { MediaStorageService } from '@shared/exercises/mediaStorage.service';
 import { CreateUploadService } from './contexts/media/upload/upload.service';
 import { MediaUrlService } from './contexts/media/url/url.service';
 import { UpdateExerciseService } from './contexts/update/update.service';

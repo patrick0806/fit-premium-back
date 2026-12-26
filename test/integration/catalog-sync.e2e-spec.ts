@@ -25,7 +25,9 @@ beforeAll(async () => {
   await client.connect();
 });
 beforeEach(() =>
-  client.query('TRUNCATE exercises, exercise_media, organizations CASCADE'),
+  client.query(
+    'TRUNCATE exercises, exercise_media, organizations, catalog_removed_keys, platform_audit_events CASCADE',
+  ),
 );
 afterAll(async () => {
   await client.query('TRUNCATE exercises, organizations CASCADE');
@@ -38,6 +40,15 @@ const rows = async (where = 'true') =>
       `SELECT * FROM exercises WHERE ${where} ORDER BY catalog_key, name`,
     )
   ).rows;
+
+const totals = (values: object = {}) => ({
+  created: 0,
+  updated: 0,
+  unchanged: 0,
+  skippedEdited: 0,
+  skippedRemoved: 0,
+  ...values,
+});
 
 /** An organization with a copy of a catalog exercise and one of its own. */
 async function withOrganization() {
@@ -57,8 +68,8 @@ describe('catalog sync', () => {
     const loaded = await rows();
     const second = await syncCatalog(client, file);
 
-    expect(first).toEqual({ created: file.length, updated: 0, removed: 0 });
-    expect(second).toEqual({ created: 0, updated: 0, removed: 0 });
+    expect(first).toEqual(totals({ created: file.length }));
+    expect(second).toEqual(totals({ unchanged: file.length }));
     expect(await rows()).toEqual(loaded);
     expect(loaded.every((row) => row.organization_id === null)).toBe(true);
   });
@@ -70,20 +81,57 @@ describe('catalog sync', () => {
     expect(await rows()).toEqual([]);
   });
 
-  it('renames in place and removes what left the file', async () => {
+  it('renames in place and never removes what left the file', async () => {
     await syncCatalog(client, file);
     await withOrganization();
     const own = await rows('organization_id IS NOT NULL');
     const [before] = await rows(`catalog_key = '${file[1].key}'`);
     const changed = [{ ...file[1], name: 'Outro nome' }, ...file.slice(2)];
 
-    const totals = await syncCatalog(client, changed);
+    const result = await syncCatalog(client, changed);
 
-    expect(totals).toEqual({ created: 0, updated: 1, removed: 1 });
+    expect(result).toEqual(totals({ updated: 1, unchanged: file.length - 2 }));
     const [after] = await rows(`catalog_key = '${file[1].key}'`);
     expect(after).toMatchObject({ id: before.id, name: 'Outro nome' });
-    expect(await rows(`catalog_key = '${file[0].key}'`)).toEqual([]);
+    expect(await rows(`catalog_key = '${file[0].key}'`)).toHaveLength(1);
     expect(await rows('organization_id IS NOT NULL')).toEqual(own);
+  });
+
+  it('respects what was edited or removed in the admin area', async () => {
+    await syncCatalog(client, file.slice(0, 2));
+    await client.query(
+      `UPDATE exercises SET name = 'Do admin', curated_at = now()
+       WHERE catalog_key = $1`,
+      [file[0].key],
+    );
+    await client.query(`DELETE FROM exercises WHERE catalog_key = $1`, [
+      file[1].key,
+    ]);
+    await client.query(`INSERT INTO catalog_removed_keys (key) VALUES ($1)`, [
+      file[1].key,
+    ]);
+
+    const result = await syncCatalog(client, file.slice(0, 2));
+
+    expect(result).toEqual(totals({ skippedEdited: 1, skippedRemoved: 1 }));
+    expect((await rows()).map((row) => row.name)).toEqual(['Do admin']);
+  });
+
+  it('records the load as made by the operator, only when it saves', async () => {
+    await syncCatalog(client, file, { dryRun: true });
+    await syncCatalog(client, file);
+    await syncCatalog(client, file);
+
+    const { rows: events } = await client.query(
+      `SELECT actor_origin, action, after FROM platform_audit_events`,
+    );
+    expect(events).toEqual([
+      {
+        actor_origin: 'operator',
+        action: 'catalog.imported',
+        after: totals({ created: file.length }),
+      },
+    ]);
   });
 
   it('keeps global exercises that have no key', async () => {
@@ -113,9 +161,7 @@ describe('catalog sync', () => {
     await withOrganization();
 
     await expect(
-      client.query(
-        `UPDATE exercises SET catalog_key = 'x' WHERE name = 'Meu'`,
-      ),
+      client.query(`UPDATE exercises SET catalog_key = 'x' WHERE name = 'Meu'`),
     ).rejects.toThrow('exercises_catalog_key_is_global');
   });
 });

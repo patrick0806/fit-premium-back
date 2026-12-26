@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { RouterModule } from '@nestjs/core';
 import { accountThrottler } from '@shared/guards/accountThrottle';
 import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
+import { MailFailureLogger } from '@shared/mail/mailFailure.logger';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { HealthModule } from '@modules/health/health.module';
 import { AuthModule } from '@modules/auth/auth.module';
@@ -145,6 +146,9 @@ const servesFiles = ([
     ]),
   ],
   controllers: [],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    MailFailureLogger,
+  ],
 })
 export class AppModule { }

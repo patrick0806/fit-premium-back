@@ -29,6 +29,16 @@ export const overviewResponse = z.object({
       frequency: frequency.nullable(),
     }),
   ),
+  /** Active students with a plan, 7 days or more without a completed one. */
+  inactive: z.array(
+    z.object({
+      studentId: z.uuid(),
+      name: z.string(),
+      phoneNumber: z.string().nullable(),
+      days: z.number().int(),
+      lastCompletedDay: z.string().nullable(),
+    }),
+  ),
   recentSessions: z.array(
     z.object({
       sessionId: z.uuid(),

@@ -68,7 +68,7 @@ O frontend precisa estar na origem de `CORS_ORIGIN` e `APP_URL` (por padrão, `h
 | `pnpm run test:e2e` | Integração com banco real |
 | `pnpm run db:generate` | Cria uma migração a partir do schema |
 | `pnpm run db:migrate` | Aplica as migrações |
-| `pnpm run catalog:sync [--dry-run]` | Aplica `catalog/exercises.json` |
+| `pnpm run catalog:sync [--dry-run]` | Carrega `catalog/exercises.json`, sem sobrescrever o que o admin editou ou removeu |
 | `pnpm run dev:entitlement --email <dono>` | Só local: muda plano, situação ou fim do teste |
 
 Os testes de integração usam o banco `premiumfit_test`, ou o de `TEST_DATABASE_NAME`, cujo nome precisa terminar em `_test`. Eles apagam os dados desse banco e aplicam as migrações sozinhos.
@@ -111,4 +111,4 @@ A imagem escuta na porta 3005 e não aplica migrações ao iniciar. A cada publi
 
 Os comandos do operador também estão na imagem: `node scripts/privacy-export.mjs`, `node scripts/organization-delete.mjs` e `node scripts/admin.mjs`.
 
-Em `hml` e `prod` a API não inicia sem os campos do S3, `SUPPORT_EMAIL` e `MFA_ENCRYPTION_KEY` (32 caracteres ou mais, diferente do `JWT_SECRET`), com o `JWT_SECRET` de exemplo, com pagamento simulado ou com o bloqueio de assinatura ligado. Atrás de um proxy, defina `TRUST_PROXY`.
+Em `hml` e `prod` a API não inicia sem os campos do S3, `SUPPORT_EMAIL` e `MFA_ENCRYPTION_KEY` (32 caracteres ou mais, diferente do `JWT_SECRET`), com o `JWT_SECRET` de exemplo, com pagamento simulado ou com o bloqueio de assinatura ligado. Também exigem `TRUST_PROXY` com a quantidade de proxies à frente da API (1 ou mais) e `APP_URL` como origem `https`, sem barra no final, igual a `CORS_ORIGIN`.

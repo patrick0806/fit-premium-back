@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ExerciseCategory, MuscleGroup } from '@config/database/schema';
-import { parseCatalog } from '../catalog.schema';
+import { parseCatalog } from '@shared/exercises/catalog.schema';
 
 const file = JSON.parse(
   readFileSync(

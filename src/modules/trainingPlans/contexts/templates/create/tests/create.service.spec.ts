@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { exercise } from '../../../../../exercises/contexts/tests/fakeExercises';
 import { content, fakePlans, input } from '../../../tests/fakePlans';
 import { CreateTemplateService } from '../create.service';
 
 describe('CreateTemplateService', () => {
   it('copies the exercise of the library into the template', async () => {
     const { repository, writer, mocks } = fakePlans();
+    writer.libraryExercises.mockResolvedValue([
+      exercise({ mediaId: 'new' }),
+      exercise({ id: 'other', mediaId: 'new' }),
+    ]);
 
     const result = await new CreateTemplateService(repository).execute(
       'org',
-      content(input({ exerciseId: 'ex' }), input({ exerciseId: 'ex' })),
+      content(input({ exerciseId: 'ex' }), input({ exerciseId: 'other' })),
     );
 
     expect(result).toEqual({ id: 'new-plan' });
@@ -25,6 +30,21 @@ describe('CreateTemplateService', () => {
     });
     expect(second.id).not.toBe(first.id);
     expect(writer.holdMedia).toHaveBeenCalledWith(['new', 'new']);
+  });
+
+  it('refuses the same exercise twice in a workout, not in two workouts', async () => {
+    const { repository, writer } = fakePlans();
+    const service = new CreateTemplateService(repository);
+    const once = () => input({ exerciseId: 'ex' });
+
+    await expect(
+      service.execute('org', content(once(), once())),
+    ).rejects.toMatchObject({ errorCode: 'exercise_repeated' });
+    expect(writer.insert).not.toHaveBeenCalled();
+
+    const workouts = [...content(once()).workouts, ...content(once()).workouts];
+    await service.execute('org', { name: 'ABC', workouts });
+    expect(writer.insert).toHaveBeenCalledOnce();
   });
 
   it('refuses an exercise the organization cannot see', async () => {

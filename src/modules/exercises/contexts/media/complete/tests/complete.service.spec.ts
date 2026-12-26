@@ -2,7 +2,7 @@ import type { StorageDisk } from '@nestjs/storage';
 import { describe, expect, it, vi } from 'vitest';
 import type { ExerciseMedia } from '@config/database/schema';
 import { fakeMedia, media, memoryDisk } from '../../../tests/fakeExercises';
-import { MediaStorageService } from '../../storage/storage.service';
+import { MediaStorageService } from '@shared/exercises/mediaStorage.service';
 import { CompleteUploadService } from '../complete.service';
 
 const MP4 = Buffer.from('\0\0\0\x18ftypmp42....', 'latin1');
@@ -77,7 +77,11 @@ describe('CompleteUploadService', () => {
 
   it.each([
     ['another size', Buffer.concat([MP4, MP4]), 'media_too_large'],
-    ['other content', Buffer.from('<html>..........'), 'media_type_unsupported'],
+    [
+      'other content',
+      Buffer.from('<html>..........'),
+      'media_type_unsupported',
+    ],
   ])('refuses and removes a file of %s', async (_, data, errorCode) => {
     const { mocks, disk, run } = await setup(pending, { data });
 

@@ -34,11 +34,10 @@ const client = new pg.Client({
 });
 await client.connect();
 try {
-  const { created, updated, removed } = await syncCatalog(client, file, {
-    dryRun,
-  });
+  const totals = await syncCatalog(client, file, { dryRun });
   console.log(
-    `${dryRun ? 'Dry run, nothing saved. ' : ''}Created: ${created}, updated: ${updated}, removed: ${removed}.`,
+    `${dryRun ? 'Dry run, nothing saved. ' : ''}Created: ${totals.created}, updated: ${totals.updated}, unchanged: ${totals.unchanged}, ` +
+      `ignored (edited): ${totals.skippedEdited}, ignored (removed): ${totals.skippedRemoved}.`,
   );
 } finally {
   await client.end();

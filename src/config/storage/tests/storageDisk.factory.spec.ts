@@ -16,6 +16,9 @@ const base = {
   CORS_ORIGIN: 'http://localhost:3000',
 };
 const bucket = {
+  TRUST_PROXY: '1',
+  APP_URL: 'https://app.example.test',
+  CORS_ORIGIN: 'https://app.example.test',
   S3_BUCKET: 'logos',
   S3_REGION: 'us-east-1',
   S3_ACCESS_KEY_ID: 'test-key-id',
@@ -30,14 +33,14 @@ describe('file storage configuration', () => {
 
   it('accepts the empty values of .env.example', () => {
     const empty = Object.fromEntries(
-      [...Object.keys(bucket), 'S3_ENDPOINT', 'S3_FORCE_PATH_STYLE'].map((name) => [name, '']),
+      [...Object.keys(bucket).filter((name) => name.startsWith('S3_')), 'S3_ENDPOINT', 'S3_FORCE_PATH_STYLE'].map((name) => [name, '']),
     );
     expect(EnviromentSchema.safeParse({ ...base, ...empty, NODE_ENV: 'dev' }).success).toBe(true);
   });
 
   it.each(['hml', 'prod'])('needs every bucket variable in %s', (NODE_ENV) => {
     expect(EnviromentSchema.safeParse({ ...base, ...bucket, NODE_ENV }).success).toBe(true);
-    for (const name of Object.keys(bucket)) {
+    for (const name of Object.keys(bucket).filter((key) => key.startsWith('S3_'))) {
       const result = EnviromentSchema.safeParse({ ...base, ...bucket, NODE_ENV, [name]: '' });
       expect(result.success, name).toBe(false);
     }

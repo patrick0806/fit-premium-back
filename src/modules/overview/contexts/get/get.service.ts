@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { addDays, format, parseISO, startOfWeek } from 'date-fns';
+import { StudentStatus } from '@config/database/schema';
 import { OverviewRepository } from '@shared/repository';
 import type { OverviewData } from '@shared/repository/overview.repository';
+import { INACTIVE_AFTER_DAYS, inactiveDays } from '@shared/training/inactivity';
 import {
   expectedSevenths,
   monthlyFrequency,
@@ -51,6 +53,38 @@ function monthOf(data: OverviewData, today: string) {
   };
 }
 
+/** Active students with a plan who stopped training, the longest first. */
+function inactiveOf(data: OverviewData, now: Date) {
+  const lastDays = new Map(
+    data.lastCompleted.map((row) => [row.studentId, row.day]),
+  );
+  return data.students
+    .flatMap((student) => {
+      const { id, name, phoneNumber, activatedAt } = student;
+      if (
+        student.status !== StudentStatus.ACTIVE ||
+        !student.planName ||
+        !activatedAt
+      ) {
+        return [];
+      }
+      const lastCompletedDay = lastDays.get(id) ?? null;
+      const days = inactiveDays(
+        {
+          activatedAt,
+          lastCompletedDay,
+          changes: data.changes.filter((row) => row.studentId === id),
+          suspensions: data.suspensions.filter((row) => row.studentId === id),
+        },
+        now,
+      );
+      return days < INACTIVE_AFTER_DAYS
+        ? []
+        : [{ studentId: id, name, phoneNumber, days, lastCompletedDay }];
+    })
+    .sort((a, b) => b.days - a.days || a.name.localeCompare(b.name, 'pt-BR'));
+}
+
 @Injectable()
 export class GetOverviewService {
   constructor(private readonly overview: OverviewRepository) {}
@@ -87,6 +121,7 @@ export class GetOverviewService {
         previousTotal: days.reduce((sum, day) => sum + day.previous, 0),
       },
       ...monthOf(data, today),
+      inactive: inactiveOf(data, now),
       recentSessions: data.recent.map((session) => ({
         ...session,
         status: sessionStatus(session, now),

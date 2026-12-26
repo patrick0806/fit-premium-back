@@ -64,4 +64,42 @@ describe('coach overview', () => {
     expect((await overview()).status).toBe(401);
     expect((await overview(lia.token)).status).toBe(401);
   });
+
+  it('tells who stopped training, only of the own organization', async () => {
+    const lia = await studentWithPlan(api, ana);
+    await studentWithPlan(api, bruno, { email: 'rui@example.com' });
+    expect((await overview(ana.token)).body.inactive).toEqual([]);
+
+    await api.query(
+      `UPDATE students SET activated_at = now() - interval '10 days'`,
+    );
+    await api.query(
+      `UPDATE student_training_frequencies
+       SET effective_from = now() - interval '10 days'`,
+    );
+
+    const { body } = await overview(ana.token);
+    expect(body.inactive).toEqual([
+      expect.objectContaining({ days: 10, lastCompletedDay: null }),
+    ]);
+    expect(body.inactive[0].studentId).toBe(lia.id);
+
+    const session = await start(api, lia.token, lia.plan.workouts[0].id);
+    await mark(api, lia.token, session, 0, 1, { loadKg: 50, reps: 10 });
+    await complete(api, lia.token, session);
+    expect((await overview(ana.token)).body.inactive).toEqual([]);
+
+    // The last session counts even when older than the weeks on screen.
+    await api.query(`UPDATE training_sessions SET day = day - 60`);
+    await api.query(
+      `UPDATE students SET activated_at = now() - interval '90 days'`,
+    );
+    await api.query(
+      `UPDATE student_training_frequencies
+       SET effective_from = now() - interval '90 days'`,
+    );
+    expect((await overview(ana.token)).body.inactive).toEqual([
+      expect.objectContaining({ days: 60 }),
+    ]);
+  });
 });

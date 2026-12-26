@@ -8,7 +8,7 @@ import {
   isDirectUploadType,
   uploadKey,
 } from '@shared/exercises/media';
-import { MediaStorageService } from '../storage/storage.service';
+import { MediaStorageService } from '@shared/exercises/mediaStorage.service';
 import type { CreateUploadDto } from './upload.schema';
 
 const LIFETIME_MS = 15 * 60 * 1000;
@@ -21,7 +21,10 @@ export class CreateUploadService {
     @InjectDisk('files') private readonly disk: StorageDisk,
   ) {}
 
-  async execute(organizationId: string, { contentType, size }: CreateUploadDto) {
+  async execute(
+    organizationId: string,
+    { contentType, size }: CreateUploadDto,
+  ) {
     if (!isDirectUploadType(contentType)) throw mediaTypeUnsupported();
     const { kind, maxBytes } = DIRECT_UPLOADS[contentType];
     if (size > maxBytes) throw mediaTooLarge();

@@ -13,7 +13,7 @@ import type {
   ExerciseMediaRepository,
   ExercisesRepository,
 } from '@shared/repository';
-import type { ExerciseDto } from '../exercise.schema';
+import type { ExerciseDto } from '@shared/exercises/exercise.schema';
 
 export const exercise = (values: Partial<Exercise> = {}): Exercise => ({
   id: 'ex',
@@ -25,6 +25,7 @@ export const exercise = (values: Partial<Exercise> = {}): Exercise => ({
   instructions: 'Desça.\nSuba.',
   videoUrl: null,
   mediaId: null,
+  curatedAt: null,
   createdAt: new Date('2027-01-01T00:00:00Z'),
   updatedAt: new Date('2027-01-01T00:00:00Z'),
   ...values,

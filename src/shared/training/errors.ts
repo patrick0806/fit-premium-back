@@ -29,6 +29,12 @@ export const planChanged = () =>
     errorCode: 'plan_changed',
   });
 
+/** Each library exercise appears once in a workout. */
+export const exerciseRepeated = () =>
+  new BadRequestException('Exercise repeated in the workout', {
+    errorCode: 'exercise_repeated',
+  });
+
 /** A workout or exercise id that is not part of the plan being saved. */
 export const planItemNotFound = () =>
   new BadRequestException('Item is not part of the plan', {

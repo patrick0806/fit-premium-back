@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fakeMedia, media, memoryDisk } from '../../../tests/fakeExercises';
-import { MediaStorageService } from '../storage.service';
+import {
+  fakeMedia,
+  media,
+  memoryDisk,
+} from '@modules/exercises/contexts/tests/fakeExercises';
+import { MediaStorageService } from '../mediaStorage.service';
 
 const NOW = new Date('2027-01-02T00:00:00Z');
 const fresh = media({ id: 'new' });
@@ -17,7 +21,10 @@ describe('MediaStorageService', () => {
   it('records within 2 GB, removing what was unused for 24 hours', async () => {
     const { mocks, disk, service } = setup({
       outcome: 'saved',
-      unused: [media({ id: 'old' }), media({ id: 'cat', organizationId: null })],
+      unused: [
+        media({ id: 'old' }),
+        media({ id: 'cat', organizationId: null }),
+      ],
     });
     const remove = vi.spyOn(disk, 'delete');
 
@@ -30,6 +37,7 @@ describe('MediaStorageService', () => {
     expect(remove).toHaveBeenCalledWith([
       'uploads/org/old',
       'organizations/org/exercises/old.mp4',
+      'uploads/catalog/cat',
       'catalog/exercises/cat.mp4',
     ]);
   });

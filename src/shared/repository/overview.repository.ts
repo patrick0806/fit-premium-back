@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, gte } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, max } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   students,
@@ -25,6 +25,9 @@ export class OverviewRepository {
         students: await tx
           .select({
             id: students.id,
+            name: students.name,
+            phoneNumber: students.phoneNumber,
+            status: students.status,
             activatedAt: students.activatedAt,
             planName: trainingPlans.name,
           })
@@ -69,6 +72,20 @@ export class OverviewRepository {
               gte(trainingSessions.day, since),
             ),
           ),
+        /** Of all time: the last session may be older than `since`. */
+        lastCompleted: await tx
+          .select({
+            studentId: trainingSessions.studentId,
+            day: max(trainingSessions.day),
+          })
+          .from(trainingSessions)
+          .where(
+            and(
+              eq(trainingSessions.organizationId, organizationId),
+              eq(trainingSessions.status, TrainingSessionStatus.COMPLETED),
+            ),
+          )
+          .groupBy(trainingSessions.studentId),
         recent: await tx
           .select({
             sessionId: trainingSessions.id,

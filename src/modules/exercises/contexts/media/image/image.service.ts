@@ -5,7 +5,7 @@ import { MediaKind, MediaStatus } from '@config/database/schema';
 import { mediaTooLarge, mediaTypeUnsupported } from '@shared/exercises/errors';
 import { mediaKey } from '@shared/exercises/media';
 import { ImageProcessor } from '@shared/media/imageProcessor';
-import { MediaStorageService } from '../storage/storage.service';
+import { MediaStorageService } from '@shared/exercises/mediaStorage.service';
 
 /** Images are small and go through the API, which drops their metadata. */
 @Injectable()

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   AuthenticationRegistry,
   EmailVerificationHandler,
@@ -9,12 +10,14 @@ import { isResettingPassword } from '@shared/providers/passwordResetScope';
 import { UsersRepository } from '@shared/repository';
 
 @Injectable()
-export class VerifyEmailMail implements Mailable<EmailVerificationLink> {
-  render({ url }: EmailVerificationLink) {
+export class VerifyEmailMail
+  implements Mailable<EmailVerificationLink & { supportEmail: string }>
+{
+  render({ url, supportEmail }: EmailVerificationLink & { supportEmail: string }) {
     return {
       subject: 'Confirme seu e-mail no Premium Fit',
       template: 'verify-email',
-      context: { url },
+      context: { url, supportEmail },
     };
   }
 }
@@ -25,13 +28,18 @@ export class EmailVerificationMailer extends EmailVerificationHandler {
     private readonly usersRepository: UsersRepository,
     private readonly mailer: Mailer,
     registry: AuthenticationRegistry,
+    private readonly config: ConfigService,
   ) {
     super();
     registry.registerHandler('emailVerification', this);
   }
 
   async send(link: EmailVerificationLink) {
-    await this.mailer.send(VerifyEmailMail, { to: link.email, data: link });
+    const supportEmail = this.config.get<string>('SUPPORT_EMAIL') ?? '';
+    await this.mailer.send(VerifyEmailMail, {
+      to: link.email,
+      data: { ...link, supportEmail },
+    });
   }
 
   // Runs when the link is used. It verifies nothing if the address changed since.

@@ -30,6 +30,14 @@
       color: #783200;
     }
 
+    /* Long names and addresses never widen a narrow screen. */
+    .email-content,
+    .email-header,
+    .email-footer {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
     .email-body {
       width: 100%;
       background: #fafafa;
@@ -283,9 +291,10 @@
             </td>
           </tr>
           <tr>
-            <td class="email-footer">{{#if brandName}}Este é um e-mail automático de {{brandName}}.<br>Se precisar de ajuda, fale com seu
-              personal.{{else}}Este é um e-mail automático do Premium Fit.<br>Se precisar de ajuda, responda a esta
-              mensagem.{{/if}}</td>
+            <td class="email-footer">{{#if brandName}}Este é um e-mail automático de {{brandName}}. Não responda esta mensagem.<br>Se
+              precisar de ajuda, fale com seu personal.{{else}}Este é um e-mail automático do Premium Fit. Não responda esta
+              mensagem.{{#if supportEmail}}<br>Se precisar de ajuda, escreva para <a
+                href="mailto:{{supportEmail}}">{{supportEmail}}</a>.{{/if}}{{/if}}</td>
           </tr>
         </table>
       </td>

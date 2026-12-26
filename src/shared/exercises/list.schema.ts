@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ExerciseCategory, MuscleGroup } from '@config/database/schema';
 import { PaginatedResponseSchema } from '@shared/dtos/pagination.dto';
 import { hasNoNul } from '@shared/validation/text';
-import { exerciseSummary, SCOPES } from '../exercise.schema';
+import { exerciseSummary, SCOPES } from './exercise.schema';
 
 export const listExercisesSchema = z.object({
   search: z

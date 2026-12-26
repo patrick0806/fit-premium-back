@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exerciseSchema } from '../../exercise.schema';
+import { exerciseSchema } from '@shared/exercises/exercise.schema';
 import { dto, exercise, fakeExercises } from '../../tests/fakeExercises';
 import { CreateExerciseService } from '../create.service';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { TrainingSessionStatus } from '@config/database/schema';
+import { StudentStatus, TrainingSessionStatus } from '@config/database/schema';
 import type { OverviewRepository } from '@shared/repository';
 import { GetOverviewService } from '../get.service';
 
@@ -23,6 +23,7 @@ const data = (overrides: object = {}) => ({
     { studentId: 's1', day: '2026-11-30' },
     { studentId: 's3', day: '2026-12-08' },
   ],
+  lastCompleted: [],
   recent: [
     {
       sessionId: 'x1',
@@ -86,5 +87,48 @@ describe('GetOverviewService', () => {
       TrainingSessionStatus.INCOMPLETE,
     );
     expect(result.month.percent).toBeNull();
+  });
+
+  it('lists who stopped training, only active and with a plan', async () => {
+    const student = (id: string, extra: object = {}) => ({
+      id,
+      name: id,
+      phoneNumber: null,
+      status: StudentStatus.ACTIVE,
+      activatedAt: at('2026-11-01'),
+      planName: 'Força',
+      ...extra,
+    });
+    const { service } = setup({
+      students: [
+        student('bia'),
+        student('ana'),
+        student('caio', { phoneNumber: '+5511999998888' }),
+        student('em-dia'),
+        student('sem-plano', { planName: null }),
+        student('pendente', {
+          status: StudentStatus.PENDING,
+          activatedAt: null,
+        }),
+        student('suspenso', { status: StudentStatus.SUSPENDED }),
+      ],
+      changes: [],
+      lastCompleted: [
+        { studentId: 'caio', day: '2026-11-10' },
+        { studentId: 'em-dia', day: '2026-12-08' },
+      ],
+    });
+
+    const { inactive } = await service.execute('o1', NOW);
+
+    expect(inactive.map((row) => [row.name, row.days])).toEqual([
+      ['ana', 39],
+      ['bia', 39],
+      ['caio', 30],
+    ]);
+    expect(inactive[2]).toMatchObject({
+      phoneNumber: '+5511999998888',
+      lastCompletedDay: '2026-11-10',
+    });
   });
 });

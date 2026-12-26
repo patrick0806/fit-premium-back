@@ -30,13 +30,13 @@ import {
   exerciseDetail,
   exerciseSchema,
   type ExerciseDto,
-} from './exercise.schema';
+} from '@shared/exercises/exercise.schema';
 import { GetExerciseService } from './get/get.service';
 import {
   listExercisesResponse,
   listExercisesSchema,
   type ListExercisesDto,
-} from './list/list.schema';
+} from '@shared/exercises/list.schema';
 import { ListExercisesService } from './list/list.service';
 import { UpdateExerciseService } from './update/update.service';
 

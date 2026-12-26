@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { ImageProcessor } from '@shared/media/imageProcessor';
 import { memoryDisk } from '../../../tests/fakeExercises';
-import { MediaStorageService } from '../../storage/storage.service';
+import { MediaStorageService } from '@shared/exercises/mediaStorage.service';
 import { UploadExerciseImageService } from '../image.service';
 
 const photo = () =>

@@ -57,7 +57,11 @@ export type AuditAction =
   | 'admin.reset'
   | 'organization.viewed'
   | 'organization.plan_changed'
-  | 'plans.changed';
+  | 'plans.changed'
+  | 'catalog.exercise_created'
+  | 'catalog.exercise_updated'
+  | 'catalog.exercise_removed'
+  | 'catalog.imported';
 
 /**
  * What administrators and the operator did. Only inserted and read. No foreign

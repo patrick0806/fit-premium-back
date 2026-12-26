@@ -3,16 +3,15 @@ import { fakePlans, tree } from '../../../tests/fakePlans';
 import { GetTemplateService } from '../get.service';
 
 describe('GetTemplateService', () => {
-  it('returns the content without the references behind it', async () => {
+  it('returns the content with the origin of each exercise, not its file', async () => {
     const { repository, mocks } = fakePlans();
     mocks.findTemplate.mockResolvedValue(tree({ studentId: null }));
 
     const result = await new GetTemplateService(repository).execute('org', 'plan');
 
     const [item] = result.workouts[0].exercises;
-    expect(item).toMatchObject({ id: 'item', hasFile: true });
+    expect(item).toMatchObject({ id: 'item', exerciseId: 'ex', hasFile: true });
     expect(item).not.toHaveProperty('mediaId');
-    expect(item).not.toHaveProperty('exerciseId');
   });
 
   it('refuses a template the organization does not have', async () => {

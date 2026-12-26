@@ -26,7 +26,7 @@ describe('WhatsappInviteService', () => {
     expect(invite.phoneNumber).toBe('11987654321');
     expect(invite.message).toContain('Studio Ana');
     expect(invite.message).toContain('/convite?token=tok');
-    expect(invite.message).toContain('2 horas');
+    expect(invite.message).toContain('24 horas');
     expect(invite.message).not.toContain('Premium Fit');
     // Its own channel, with no interval: the email link stays.
     expect(issue.mock.calls[0]).toEqual([

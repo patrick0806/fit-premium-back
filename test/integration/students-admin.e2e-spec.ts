@@ -86,7 +86,7 @@ describe('students administration', () => {
     expect(mail.subject).toBe('Seu convite de Ana Souza Personal');
     expect(mail.from).toMatchObject({ name: 'Ana Souza Personal' });
     expect(mail.html).toContain('Ana Souza Personal');
-    expect(mail.html).toContain('2 horas');
+    expect(mail.html).toContain('24 horas');
     expect(JSON.stringify(mail)).not.toContain('Premium Fit');
     expect(mail.link('/convite').pathname).toMatch(
       /^\/aluno\/[0-9a-f]{12}\/convite$/,

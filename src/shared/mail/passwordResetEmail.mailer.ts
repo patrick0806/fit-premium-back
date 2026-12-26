@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   AuthenticationRegistry,
   PasswordResetHandler,
@@ -9,12 +10,14 @@ import { UserRole } from '@config/database/schema';
 import { UsersRepository } from '@shared/repository';
 
 @Injectable()
-export class PasswordResetMail implements Mailable<PasswordResetLink> {
-  render({ url }: PasswordResetLink) {
+export class PasswordResetMail
+  implements Mailable<PasswordResetLink & { supportEmail: string }>
+{
+  render({ url, supportEmail }: PasswordResetLink & { supportEmail: string }) {
     return {
       subject: 'Redefina sua senha do Premium Fit',
       template: 'password-reset',
-      context: { url },
+      context: { url, supportEmail },
     };
   }
 }
@@ -25,6 +28,7 @@ export class PasswordResetMailer extends PasswordResetHandler {
     private readonly usersRepository: UsersRepository,
     private readonly mailer: Mailer,
     registry: AuthenticationRegistry,
+    private readonly config: ConfigService,
   ) {
     super();
     registry.registerHandler('passwordReset', this);
@@ -50,10 +54,11 @@ export class PasswordResetMailer extends PasswordResetHandler {
     if (!user) {
       return;
     }
-    await this.mailer.send(
-      PasswordResetMail,
-      { to: link.email, data: link },
-    );
+    const supportEmail = this.config.get<string>('SUPPORT_EMAIL') ?? '';
+    await this.mailer.send(PasswordResetMail, {
+      to: link.email,
+      data: { ...link, supportEmail },
+    });
   }
 
   updatePassword(userId: string, passwordHash: string) {

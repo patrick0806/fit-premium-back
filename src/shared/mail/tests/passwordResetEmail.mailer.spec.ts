@@ -11,6 +11,7 @@ const build = (role: string) =>
     } as never,
     {} as never,
     { registerHandler: vi.fn() } as never,
+    {} as never,
   );
 
 describe('PasswordResetMailer.findUser', () => {

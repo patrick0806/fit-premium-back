@@ -14,6 +14,9 @@ const base = {
   CORS_ORIGIN: 'http://localhost:3000',
 };
 const S3 = {
+  TRUST_PROXY: '1',
+  APP_URL: 'https://app.example.test',
+  CORS_ORIGIN: 'https://app.example.test',
   S3_BUCKET: 'bucket',
   S3_REGION: 'region',
   S3_ACCESS_KEY_ID: 'id',
@@ -103,5 +106,41 @@ describe('second-factor key', () => {
       'MFA_ENCRYPTION_KEY',
     ]);
     expect(JSON.stringify(result.error?.issues)).not.toContain('short-key');
+  });
+});
+
+describe('addresses of a published environment', () => {
+  const deployed = (stage: string, env: object) =>
+    refused({ ...S3, NODE_ENV: stage, ...env });
+
+  it.each(['hml', 'prod'])('needs the proxies in front of %s', (stage) => {
+    for (const TRUST_PROXY of [undefined, '', '0']) {
+      expect(deployed(stage, { TRUST_PROXY })).toEqual(['TRUST_PROXY']);
+    }
+    expect(deployed(stage, { TRUST_PROXY: '2' })).toEqual([]);
+  });
+
+  it.each([
+    'http://localhost:3000',
+    'http://app.example.test',
+    'https://app.example.test/',
+    'https://app.example.test/painel',
+  ])('refuses %s as the address of the links', (APP_URL) => {
+    expect(deployed('prod', { APP_URL })).toEqual(['APP_URL']);
+  });
+
+  it('needs the links and the browser origin to agree', () => {
+    const result = EnviromentSchema.safeParse({
+      ...base,
+      ...S3,
+      NODE_ENV: 'prod',
+      APP_URL: 'https://other.example.test',
+    });
+
+    expect(result.error?.issues[0].message).toContain('CORS_ORIGIN');
+  });
+
+  it('asks none of it in development', () => {
+    expect(refused({ TRUST_PROXY: '0' })).toEqual([]);
   });
 });

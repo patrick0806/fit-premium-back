@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ExercisesRepository } from '@shared/repository';
-import { summaryBase } from '../exerciseView';
+import { summaryBase } from '@shared/exercises/view';
 import type {
   ListExercisesDto,
   ListExercisesResponseDto,
-} from './list.schema';
+} from '@shared/exercises/list.schema';
 
 @Injectable()
 export class ListExercisesService {

@@ -219,7 +219,7 @@ export async function createTestApp() {
 
   async function reset() {
     await pool.query(
-      'TRUNCATE exercises, exercise_media, organizations, users, subscriptions, legal_acceptances, auth_refresh_tokens, auth_refresh_token_families, auth_email_tokens, auth_mfa_totp, auth_mfa_recovery_codes, auth_mfa_failures, platform_audit_events CASCADE',
+      'TRUNCATE exercises, exercise_media, organizations, users, subscriptions, legal_acceptances, auth_refresh_tokens, auth_refresh_token_families, auth_email_tokens, auth_mfa_totp, auth_mfa_recovery_codes, auth_mfa_failures, platform_audit_events, catalog_removed_keys CASCADE',
     );
     // The catalog comes from a migration: back to its initial values.
     await pool.query(

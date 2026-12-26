@@ -4,7 +4,7 @@ import { StudentMailer } from '@shared/mail/student.mailer';
 import { StudentLinksRepository } from '@shared/repository';
 import { StudentAreaService } from '@shared/students/studentArea.service';
 
-export const INVITE_TTL_MS = 2 * 60 * 60 * 1000;
+export const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 /** Minimum time between two invites to the same email. */
 export const INVITE_INTERVAL_MS = 60 * 1000;
 

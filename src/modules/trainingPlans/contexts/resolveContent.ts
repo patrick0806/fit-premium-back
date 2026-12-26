@@ -12,6 +12,7 @@ import type {
   PlanContentDto,
 } from '@shared/training/content.schema';
 import {
+  exerciseRepeated,
   planItemNotFound,
   trainingExerciseNotFound,
 } from '@shared/training/errors';
@@ -44,6 +45,14 @@ export async function holdFiles(writer: PlanWriter, rows: PlanRows) {
     workout.exercises.flatMap((item) => item.mediaId ?? []),
   );
   if (!(await writer.holdMedia(files))) throw mediaNotFound();
+}
+
+/** An item whose exercise left the library has nothing to be compared by. */
+function refuseRepeated(rows: PlanRows) {
+  for (const { exercises } of rows.workouts) {
+    const ids = exercises.flatMap((item) => item.exerciseId ?? []);
+    if (new Set(ids).size < ids.length) throw exerciseRepeated();
+  }
 }
 
 /**
@@ -90,6 +99,7 @@ export async function resolveContent(
       };
     }),
   };
+  refuseRepeated(rows);
   await holdFiles(writer, rows);
   return rows;
 }

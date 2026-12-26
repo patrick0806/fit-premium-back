@@ -17,9 +17,9 @@ export const setPath = (
 ) => `${SESSIONS}/${sessionId}/exercises/${exerciseId}/sets/${number}`;
 
 /** Two workouts, the first with two exercises of 4 and 2 sets. */
-export const twoWorkouts = (exerciseId: string) => {
+export const twoWorkouts = (exerciseId: string, secondId: string) => {
   const body = content(exerciseId);
-  body.workouts[0].exercises.push(item(exerciseId, { sets: 2 }));
+  body.workouts[0].exercises.push(item(secondId, { sets: 2 }));
   return body;
 };
 
@@ -29,12 +29,13 @@ export async function studentWithPlan(
   { email = 'lia@example.com', exercise = {} } = {},
 ) {
   const source = await create(api, coach.token, exercise);
+  const second = await create(api, coach.token, { name: 'Segundo' });
   const student = await activeStudent(api, coach, email);
   const { plan } = await assign(
     api,
     coach.token,
     student.id,
-    twoWorkouts(source.id),
+    twoWorkouts(source.id, second.id),
   );
   return { ...student, plan, exercise: source };
 }

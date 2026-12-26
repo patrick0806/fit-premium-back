@@ -18,11 +18,11 @@ export type AdminSignIn =
   /** No authenticator yet: access to set one up, and nothing else. */
   | { setupRequired: true; accessToken: string; expiresIn: number }
   | {
-      setupRequired: false;
-      accessToken: string;
-      expiresIn: number;
-      refreshToken: string;
-    };
+    setupRequired: false;
+    accessToken: string;
+    expiresIn: number;
+    refreshToken: string;
+  };
 
 @Injectable()
 export class AdminSignInService {
@@ -32,7 +32,7 @@ export class AdminSignInService {
     private readonly mfa: MfaService,
     private readonly tokenService: TokenService,
     private readonly audit: PlatformAuditRepository,
-  ) {}
+  ) { }
 
   async execute(
     { email, password, code, recoveryCode }: AdminSignInDto,

@@ -56,7 +56,7 @@ export class WhatsappInviteService {
     const [firstName] = student.name.split(' ');
     return {
       phoneNumber: student.phoneNumber,
-      message: `Olá, ${firstName}! ${area.brandName} convidou você para acessar sua área de aluno. Crie sua senha por este link, que vale por 2 horas: ${area.link('convite', token)}`,
+      message: `Olá, ${firstName}! ${area.brandName} convidou você para acessar sua área de aluno. Crie sua senha por este link, que vale por 24 horas: ${area.link('convite', token)}`,
     };
   }
 }

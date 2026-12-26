@@ -32,8 +32,8 @@ const EXTENSIONS: Record<string, string> = {
 };
 
 /** Where the browser writes. The signed address never reaches the final key. */
-export const uploadKey = (organizationId: string, mediaId: string) =>
-  `uploads/${organizationId}/${mediaId}`;
+export const uploadKey = (organizationId: string | null, mediaId: string) =>
+  `uploads/${organizationId ?? 'catalog'}/${mediaId}`;
 
 /** Every private file stays under the organization, to be removed with it. */
 export const mediaKey = (media: {

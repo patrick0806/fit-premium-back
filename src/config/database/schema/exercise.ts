@@ -100,6 +100,11 @@ export const exercises = pgTable(
     instructions: varchar('instructions', { length: 2000 }),
     videoUrl: varchar('video_url', { length: 500 }),
     mediaId: uuid('media_id').references(() => exerciseMedia.id),
+    /**
+     * When an administrator created or edited it here. Global exercises only:
+     * from then on no import overwrites it.
+     */
+    curatedAt: timestamp('curated_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -116,6 +121,14 @@ export const exercises = pgTable(
     ),
   ],
 );
+
+/** Global exercises an administrator removed: no import brings them back. */
+export const catalogRemovedKeys = pgTable('catalog_removed_keys', {
+  key: varchar('key', { length: 80 }).primaryKey(),
+  removedAt: timestamp('removed_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
 
 export type Exercise = typeof exercises.$inferSelect;
 export type ExerciseMedia = typeof exerciseMedia.$inferSelect;
