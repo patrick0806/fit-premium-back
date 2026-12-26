@@ -6,7 +6,9 @@ import {
   students,
   studentSuspensions,
   studentTrainingFrequencies,
+  trainingSessionExercises,
   trainingSessions,
+  trainingSessionSets,
   TrainingSessionStatus,
 } from '@config/database/schema';
 import type {
@@ -23,6 +25,16 @@ export interface FrequencyReader {
   changes(): Promise<FrequencyChange[]>;
   suspensions(): Promise<Suspension[]>;
   countCompleted(period: Period): Promise<number>;
+  /** The done sets of the completed sessions, oldest first. */
+  completedSets(): Promise<CompletedSet[]>;
+}
+
+export interface CompletedSet {
+  sessionId: string;
+  day: string;
+  exercise: string;
+  loadKg: number | null;
+  reps: number | null;
 }
 
 const reader = (
@@ -85,6 +97,33 @@ const reader = (
       );
     return total;
   },
+
+  completedSets: () =>
+    tx
+      .select({
+        sessionId: trainingSessions.id,
+        day: trainingSessions.day,
+        exercise: trainingSessionExercises.name,
+        loadKg: trainingSessionSets.loadKg,
+        reps: trainingSessionSets.reps,
+      })
+      .from(trainingSessions)
+      .innerJoin(
+        trainingSessionExercises,
+        eq(trainingSessionExercises.sessionId, trainingSessions.id),
+      )
+      .innerJoin(
+        trainingSessionSets,
+        eq(trainingSessionSets.sessionExerciseId, trainingSessionExercises.id),
+      )
+      .where(
+        and(
+          eq(trainingSessions.organizationId, organizationId),
+          eq(trainingSessions.studentId, studentId),
+          eq(trainingSessions.status, TrainingSessionStatus.COMPLETED),
+        ),
+      )
+      .orderBy(trainingSessions.day, trainingSessions.startedAt),
 });
 
 /** Read only, and every query restricted to the organization and student. */

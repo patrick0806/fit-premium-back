@@ -13,3 +13,4 @@ export { TrainingPlansRepository } from './trainingPlans.repository';
 export { TrainingSessionsRepository } from './trainingSessions.repository';
 export { TrainingFrequencyRepository } from './trainingFrequency.repository';
 export { LegalAcceptancesRepository } from './legalAcceptances.repository';
+export { OverviewRepository } from './overview.repository';

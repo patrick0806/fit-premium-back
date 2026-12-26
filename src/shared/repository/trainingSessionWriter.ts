@@ -72,10 +72,7 @@ export function sessionWriter(
   const e = trainingSessionExercises;
   const s = trainingSessionSets;
   const oneSet = (sessionExerciseId: string, setNumber: number) =>
-    and(
-      eq(s.sessionExerciseId, sessionExerciseId),
-      eq(s.setNumber, setNumber),
-    );
+    and(eq(s.sessionExerciseId, sessionExerciseId), eq(s.setNumber, setNumber));
 
   return {
     lockStudent: (studentId) => plans.lockStudent(studentId),

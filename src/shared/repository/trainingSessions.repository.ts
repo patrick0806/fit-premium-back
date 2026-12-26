@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, count, desc, eq, inArray, sql, sum } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, max, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   trainingSessionExercises,
@@ -31,9 +31,17 @@ export type {
   SetTarget,
 } from './trainingSessionWriter';
 
+export type ExerciseTotals = {
+  name: string;
+  sets: number;
+  done: number;
+  loadKg: number | null;
+  reps: number | null;
+  volumeKg: number;
+};
+
 export type SessionSummary = TrainingSession & {
-  totalSets: number;
-  doneSets: number;
+  exercises: ExerciseTotals[];
 };
 
 /** Every query is restricted to the organization and student received. */
@@ -46,9 +54,7 @@ export class TrainingSessionsRepository {
     organizationId: string,
     work: (writer: SessionWriter) => Promise<T>,
   ): Promise<T> {
-    return this.db.transaction((tx) =>
-      work(sessionWriter(tx, organizationId)),
-    );
+    return this.db.transaction((tx) => work(sessionWriter(tx, organizationId)));
   }
 
   /** The session open today, or `null`. */
@@ -106,15 +112,14 @@ export class TrainingSessionsRepository {
         .select({ total: count() })
         .from(trainingSessions)
         .where(where);
-      const counts = await this.setCounts(
+      const totals = await this.exerciseTotals(
         tx,
         sessions.map((session) => session.id),
       );
       return {
         rows: sessions.map((session) => ({
           ...withDerivedStatus(session),
-          totalSets: counts.get(session.id)?.total ?? 0,
-          doneSets: counts.get(session.id)?.done ?? 0,
+          exercises: totals.get(session.id) ?? [],
         })),
         total,
       };
@@ -166,35 +171,33 @@ export class TrainingSessionsRepository {
     return row ? withDerivedStatus(row) : null;
   }
 
-  private async setCounts(tx: Transaction, sessionIds: string[]) {
-    if (!sessionIds.length) {
-      return new Map<string, { total: number; done: number }>();
-    }
+  private async exerciseTotals(tx: Transaction, sessionIds: string[]) {
+    const totals = new Map<string, ExerciseTotals[]>();
+    if (!sessionIds.length) return totals;
     const e = trainingSessionExercises;
-    // Counted per exercise first, so joining the sets does not repeat `sets`.
-    const perExercise = tx
-      .select({
-        sessionId: e.sessionId,
-        sets: e.sets,
-        done: count(trainingSessionSets.setNumber).as('done'),
-      })
-      .from(e)
-      .leftJoin(
-        trainingSessionSets,
-        eq(trainingSessionSets.sessionExerciseId, e.id),
-      )
-      .where(inArray(e.sessionId, sessionIds))
-      .groupBy(e.id)
-      .as('per_exercise');
+    const s = trainingSessionSets;
     const rows = await tx
       .select({
-        sessionId: perExercise.sessionId,
-        total: sum(perExercise.sets).mapWith(Number),
-        done: sql<number>`sum(${perExercise.done})`.mapWith(Number),
+        sessionId: e.sessionId,
+        name: e.name,
+        sets: e.sets,
+        done: count(s.setNumber),
+        loadKg: max(s.loadKg).mapWith(s.loadKg),
+        reps: max(s.reps),
+        volumeKg:
+          sql<number>`coalesce(sum(${s.loadKg} * ${s.reps}), 0)`.mapWith(
+            Number,
+          ),
       })
-      .from(perExercise)
-      .groupBy(perExercise.sessionId);
-    return new Map(rows.map((row) => [row.sessionId, row]));
+      .from(e)
+      .leftJoin(s, eq(s.sessionExerciseId, e.id))
+      .where(inArray(e.sessionId, sessionIds))
+      .groupBy(e.id)
+      .orderBy(e.position);
+    for (const { sessionId, ...row } of rows) {
+      totals.set(sessionId, [...(totals.get(sessionId) ?? []), row]);
+    }
+    return totals;
   }
 
   /** One snapshot, so a write in progress is never seen halfway. */

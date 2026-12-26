@@ -6,7 +6,21 @@ describe('SessionHistoryService', () => {
   it('pages the sessions of the student, showing a past one as incomplete', async () => {
     const { repository, mocks } = fakeSessions();
     mocks.list.mockResolvedValue({
-      rows: [{ ...read({ day: '2020-01-01' }), totalSets: 12, doneSets: 5 }],
+      rows: [
+        {
+          ...read({ day: '2020-01-01' }),
+          exercises: [
+            {
+              name: 'Agachamento',
+              sets: 12,
+              done: 5,
+              loadKg: 60,
+              reps: 10,
+              volumeKg: 3000,
+            },
+          ],
+        },
+      ],
       total: 21,
     });
 
@@ -24,6 +38,8 @@ describe('SessionHistoryService', () => {
       status: 'INCOMPLETE',
       doneSets: 5,
       totalSets: 12,
+      volumeKg: 3000,
+      durationMinutes: null,
     });
     expect(Object.keys(page.content[0])).not.toContain('studentId');
   });

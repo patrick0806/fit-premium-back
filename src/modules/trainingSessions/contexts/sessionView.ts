@@ -34,7 +34,22 @@ export const sessionDetail = sessionHead.extend({
 export type SessionDetail = z.infer<typeof sessionDetail>;
 
 export const sessionPage = PaginatedResponseSchema(
-  sessionHead.extend({ doneSets: count, totalSets: count }),
+  sessionHead.extend({
+    doneSets: count,
+    totalSets: count,
+    volumeKg: z.number().nonnegative(),
+    durationMinutes: count
+      .nullable()
+      .describe('From start to completion; `null` when not completed or long.'),
+    exercises: z.array(
+      z.object({
+        name: z.string(),
+        doneSets: count,
+        reps: z.number().int().nullable(),
+        loadKg: z.number().nullable(),
+      }),
+    ),
+  }),
 );
 export type SessionPage = z.infer<typeof sessionPage>;
 
@@ -66,6 +81,20 @@ export const toSessionDetail = (session: SessionTree): SessionDetail => ({
   })),
 });
 
+const sum = <T>(items: T[], of: (item: T) => number) =>
+  Math.round(items.reduce((total, item) => total + of(item), 0) * 100) / 100;
+
+/** A session left open for hours says nothing about how long it took. */
+const LONGEST_MINUTES = 240;
+
+function duration({ startedAt, completedAt }: SessionSummary) {
+  if (!completedAt) return null;
+  const minutes = Math.round(
+    (completedAt.getTime() - startedAt.getTime()) / 60_000,
+  );
+  return minutes <= LONGEST_MINUTES ? minutes : null;
+}
+
 export const toSessionPage = (
   { page, pageSize }: HistoryQuery,
   { rows, total }: { rows: SessionSummary[]; total: number },
@@ -76,7 +105,15 @@ export const toSessionPage = (
   totalPages: Math.ceil(total / pageSize),
   content: rows.map((session) => ({
     ...head(session),
-    doneSets: session.doneSets,
-    totalSets: session.totalSets,
+    doneSets: sum(session.exercises, (item) => item.done),
+    totalSets: sum(session.exercises, (item) => item.sets),
+    volumeKg: sum(session.exercises, (item) => item.volumeKg),
+    durationMinutes: duration(session),
+    exercises: session.exercises.map((item) => ({
+      name: item.name,
+      doneSets: item.done,
+      reps: item.reps,
+      loadKg: item.loadKg,
+    })),
   })),
 });

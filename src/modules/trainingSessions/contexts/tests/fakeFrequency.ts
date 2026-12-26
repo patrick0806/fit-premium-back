@@ -35,6 +35,7 @@ export function fakeFrequency({
           : [],
       ),
     countCompleted,
+    completedSets: vi.fn().mockResolvedValue([]),
   };
   const read = vi.fn(
     (_org: string, _id: string, work: (data: FrequencyReader) => unknown) =>

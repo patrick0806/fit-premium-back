@@ -16,6 +16,10 @@ import { SessionDetailService } from './contexts/detail/detail.service';
 import { SessionHistoryService } from './contexts/history/history.service';
 import { MarkSetService } from './contexts/markSet/markSet.service';
 import { MonthlyFrequencyService } from './contexts/monthlyFrequency.service';
+import { ProgressController } from './contexts/progress/progress.controller';
+import { ProgressService } from './contexts/progress/progress.service';
+import { StudentProgressController } from './contexts/studentProgress/studentProgress.controller';
+import { StudentProgressService } from './contexts/studentProgress/studentProgress.service';
 import { SessionMediaService } from './contexts/media/media.service';
 import { StudentSessionsController } from './contexts/sessions.controller';
 import { StartSessionService } from './contexts/start/start.service';
@@ -33,6 +37,8 @@ import { UnmarkSetService } from './contexts/unmarkSet/unmarkSet.service';
     OrganizationSessionsController,
     OwnFrequencyController,
     StudentFrequencyController,
+    ProgressController,
+    StudentProgressController,
   ],
   providers: [
     TrainingSessionsRepository,
@@ -55,6 +61,8 @@ import { UnmarkSetService } from './contexts/unmarkSet/unmarkSet.service';
     MonthlyFrequencyService,
     OwnFrequencyService,
     StudentFrequencyService,
+    ProgressService,
+    StudentProgressService,
   ],
 })
 export class TrainingSessionsModule {}

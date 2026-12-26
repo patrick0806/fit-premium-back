@@ -1,4 +1,9 @@
-import { getDaysInMonth } from 'date-fns';
+import {
+  eachDayOfInterval,
+  format,
+  getDaysInMonth,
+  parseISO,
+} from 'date-fns';
 import { sessionDay } from './sessionDay';
 
 /** From `from` to `until`, both included, as `YYYY-MM-DD`. */
@@ -34,21 +39,17 @@ export function monthPeriod(
   return from <= until ? { from, until } : null;
 }
 
-const daysOf = ({ from, until }: Period) => {
-  const month = from.slice(0, 7);
-  const first = Number(from.slice(8));
-  return Array.from(
-    { length: Number(until.slice(8)) - first + 1 },
-    (_, index) => `${month}-${String(first + index).padStart(2, '0')}`,
+const daysOf = ({ from, until }: Period) =>
+  eachDayOfInterval({ start: parseISO(from), end: parseISO(until) }).map(
+    (day) => format(day, 'yyyy-MM-dd'),
   );
-};
 
 /**
  * Sum of the weekly frequency of each day, that is, the expected sessions in
  * sevenths: an integer, so nothing is rounded along the way. On each day counts
  * what was in force at the end of it, in Brasília.
  */
-function expectedSevenths(
+export function expectedSevenths(
   period: Period,
   changes: FrequencyChange[],
   suspensions: Suspension[],

@@ -18,7 +18,12 @@ import {
 } from './trainingPlanRows';
 import { planWriter, type PlanWriter } from './trainingPlanWriter';
 
-export type { ExerciseRow, PlanRows, PlanTree, WorkoutRow } from './trainingPlanRows';
+export type {
+  ExerciseRow,
+  PlanRows,
+  PlanTree,
+  WorkoutRow,
+} from './trainingPlanRows';
 export type { PlanWriter } from './trainingPlanWriter';
 
 export interface TemplateListQuery {
@@ -49,9 +54,7 @@ export class TrainingPlansRepository {
     const where = and(
       ofOrganization(organizationId),
       isNull(trainingPlans.studentId),
-      query.search
-        ? containsText(trainingPlans.name, query.search)
-        : undefined,
+      query.search ? containsText(trainingPlans.name, query.search) : undefined,
     );
     const [rows, [{ total }]] = await Promise.all([
       this.db
@@ -73,10 +76,7 @@ export class TrainingPlansRepository {
         )
         .where(where)
         .groupBy(trainingPlans.id)
-        .orderBy(
-          asc(foldedColumn(trainingPlans.name)),
-          asc(trainingPlans.id),
-        )
+        .orderBy(asc(foldedColumn(trainingPlans.name)), asc(trainingPlans.id))
         .limit(query.pageSize)
         .offset((query.page - 1) * query.pageSize),
       this.db.select({ total: count() }).from(trainingPlans).where(where),
@@ -148,9 +148,7 @@ export class TrainingPlansRepository {
         );
       return {
         plan: plan ? await loadTree(tx, plan) : null,
-        weeklyFrequency: plan
-          ? await writer.currentFrequency(studentId)
-          : null,
+        weeklyFrequency: plan ? await writer.currentFrequency(studentId) : null,
       };
     });
   }
