@@ -117,7 +117,7 @@ Ele recusa banco que não seja local e não vai para a imagem.
 
 ## Operação
 
-Comandos do operador da plataforma. Sem argumentos, cada um mostra o modo de uso. Nada é apagado automaticamente.
+Comandos do operador da plataforma. Sem argumentos, cada um mostra o modo de uso. Só os registros de acesso são apagados automaticamente, aos 6 meses, pela própria API.
 
 | Comando | Para que serve | Quando rodar |
 |---|---|---|
@@ -126,13 +126,14 @@ Comandos do operador da plataforma. Sem argumentos, cada um mostra o modo de uso
 | `pnpm run admin:reset <email>` | Nova senha temporária; apaga autenticador e códigos e encerra as sessões | Senha ou autenticador perdidos, ou troca de `MFA_ENCRYPTION_KEY` |
 | `pnpm run organization:slug <id> <endereco>` | Troca o endereço público de uma organização; sem `--confirm`, só mostra o impacto | Caso excepcional pedido pelo personal |
 | `pnpm run privacy:export (--student <id> \| --organization <id>) --out <arquivo>` | Reúne em arquivo os dados de um titular | Pedido de acesso ou portabilidade |
+| `pnpm run access-records:export` | Reúne em arquivo os registros de acesso de uma conta ou de um IP e anota a leitura | Ordem judicial, pedido de preservação ou pedido da própria pessoa |
 | `pnpm run organization:delete <id>` | Mostra o que seria apagado; com `--confirm "<nome>"`, exclui de vez | Pedido de exclusão da conta. `--files-only` repete só a remoção dos arquivos |
 
-Leia antes os guias em `docs/operacao/`, na raiz do produto: `administradores.md`, `troca-de-endereco.md`, `solicitacoes-de-titulares.md` e `backup-e-restauracao.md`.
+Leia antes os guias em `docs/operacao/`, na raiz do produto: `administradores.md`, `troca-de-endereco.md`, `solicitacoes-de-titulares.md`, `registros-de-acesso.md` e `backup-e-restauracao.md`.
 
 Administradores são criados e removidos só por esses comandos; não há rota nem tela para isso. O administrador tem 24 horas para entrar em `/admin`, definir a própria senha e configurar o aplicativo autenticador. Entregue a senha temporária por um canal direto.
 
-No container não há `pnpm run`: use o arquivo, por exemplo `node scripts/admin.mjs create <email> "<nome>"`, `node scripts/organization-slug.mjs`, `node scripts/privacy-export.mjs` ou `node scripts/organization-delete.mjs`.
+No container não há `pnpm run`: use o arquivo, por exemplo `node scripts/admin.mjs create <email> "<nome>"`, `node scripts/organization-slug.mjs`, `node scripts/privacy-export.mjs`, `node scripts/access-records-export.mjs` ou `node scripts/organization-delete.mjs`.
 
 ## Publicação
 
@@ -156,4 +157,4 @@ A imagem escuta na porta 3005 e não aplica migrações ao iniciar. A cada publi
 
 Os demais scripts de operação também estão na imagem (ver "Operação").
 
-Em `hml` e `prod` a API não inicia sem os campos do S3, `SUPPORT_EMAIL` e `MFA_ENCRYPTION_KEY` (32 caracteres ou mais, diferente do `JWT_SECRET`), com o `JWT_SECRET` de exemplo, com pagamento simulado ou com o bloqueio de assinatura ligado. Também exigem `TRUST_PROXY` com a quantidade de proxies à frente da API (1 ou mais) e `APP_URL` como origem `https`, sem barra no final, igual a `CORS_ORIGIN`.
+Em `hml` e `prod` a API não inicia sem os campos do S3, `SUPPORT_EMAIL` e `MFA_ENCRYPTION_KEY` (32 caracteres ou mais, diferente do `JWT_SECRET`), com o `JWT_SECRET` de exemplo, com pagamento simulado ou com o bloqueio de assinatura ligado. Também exigem `TRUST_PROXY` com a quantidade de proxies à frente da API (1 ou mais) e `APP_URL` como origem `https`, sem barra no final, igual a `CORS_ORIGIN`. Sem `CLIENT_PORT_HEADER`, a API inicia, mas avisa que os registros de acesso ficam sem a porta de origem.

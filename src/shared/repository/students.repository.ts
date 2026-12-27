@@ -16,6 +16,8 @@ import {
   StudentStatus,
   students,
   type Student,
+  dataDeletionRequests,
+  DataDeletionKind,
 } from '@config/database/schema';
 import { studentSubject } from '@shared/students/subject';
 import { isEmailLogin } from '@shared/validation/login.schema';
@@ -298,7 +300,11 @@ export class StudentsRepository {
    * Removes everything of the student: the row, its links by cascade and its
    * sessions, which have no foreign key. `false` when there was no such student.
    */
-  delete(organizationId: string, studentId: string): Promise<boolean> {
+  delete(
+    organizationId: string,
+    studentId: string,
+    { askedByStudent = false } = {},
+  ): Promise<boolean> {
     return this.db.transaction(async (tx) => {
       const removed = await tx
         .delete(students)
@@ -310,6 +316,19 @@ export class StudentsRepository {
       await tx
         .delete(authRefreshTokenFamilies)
         .where(eq(authRefreshTokenFamilies.userId, studentSubject(studentId)));
+      if (askedByStudent) {
+        const now = new Date();
+        await tx.insert(dataDeletionRequests).values({
+          kind: DataDeletionKind.STUDENT,
+          organizationId,
+          studentId,
+          requestedAt: now,
+          scheduledFor: now,
+          databaseDeletedAt: now,
+          // A student has no files of their own.
+          filesDeletedAt: now,
+        });
+      }
       return true;
     });
   }

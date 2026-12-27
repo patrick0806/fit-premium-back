@@ -49,6 +49,8 @@ async function run(...args: string[]) {
   return lines.join('\n');
 }
 
+/** Every test request comes from this network. */
+const ADDRESS = /"10\.\d+\.\d+\.\d+"|sourcePort|accessRecords/;
 const SECRETS =
   /password|passwordHash|\$argon|\$2[aby]\$|\$scrypt|token|convite|redefinir/i;
 
@@ -71,6 +73,7 @@ describe('privacy export', () => {
     expect(data.suspensions).toHaveLength(1);
     expect(data.plannedWeeklyFrequency).toHaveLength(1);
     expect(text).not.toMatch(SECRETS);
+    expect(text).not.toMatch(ADDRESS);
     expect(text).not.toContain('bia@example.com');
     expect(text).not.toContain(bia.student.id);
     expect((await stat(out)).mode & 0o777).toBe(0o600);
@@ -96,6 +99,7 @@ describe('privacy export', () => {
     expect(data.trainingTemplates).toHaveLength(1);
     expect(data.organization.slug).toBe(ana.slug);
     expect(text).not.toMatch(SECRETS);
+    expect(text).not.toMatch(ADDRESS);
     expect(text).not.toContain('bia');
   });
 

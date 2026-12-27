@@ -12,3 +12,5 @@ export * from './trainingSession';
 export * from './measurement';
 export * from './anamnesis';
 export * from './platformAdmin';
+export * from './accessRecord';
+export * from './dataDeletion';

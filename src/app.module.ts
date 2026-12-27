@@ -20,6 +20,7 @@ import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
 import { MailFailureLogger } from '@shared/mail/mailFailure.logger';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { HealthModule } from '@modules/health/health.module';
+import { AccessRecordsModule } from '@modules/accessRecords/accessRecords.module';
 import { AuthModule } from '@modules/auth/auth.module';
 import { PlatformAdminModule } from '@modules/platformAdmin/platformAdmin.module';
 import { BrandModule } from '@modules/brand/brand.module';
@@ -33,6 +34,7 @@ import { AnamnesisModule } from '@modules/anamnesis/anamnesis.module';
 import { MeasurementsModule } from '@modules/measurements/measurements.module';
 import { NotificationsModule } from '@modules/notifications/notifications.module';
 import { OverviewModule } from '@modules/overview/overview.module';
+import { DataDeletionModule } from '@modules/dataDeletion/dataDeletion.module';
 import { FilesModule } from '@modules/files/files.module';
 import { StudentAuthModule } from '@modules/studentAuth/studentAuth.module';
 import { StudentProfileModule } from '@modules/studentProfile/studentProfile.module';
@@ -40,13 +42,7 @@ import { StudentIdentityModule } from '@shared/students/studentIdentity.module';
 import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
 import { StorageModule } from '@nestjs/storage';
 import { createStorageDisk } from '@config/storage/storageDisk.factory';
-
-const databaseUrl = new URL('postgresql://localhost');
-databaseUrl.hostname = process.env.DATABASE_HOST ?? 'localhost';
-databaseUrl.port = process.env.DATABASE_PORT ?? '5432';
-databaseUrl.username = process.env.DATABASE_USER ?? '';
-databaseUrl.password = process.env.DATABASE_PASSWORD ?? '';
-databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
+import { databaseConnectionString } from '@config/database/connectionString';
 
 /**
  * So a slow or unreachable database fails a request instead of holding it, and
@@ -55,8 +51,9 @@ databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
 const DATABASE_LIMITS = {
   max: 10,
   connectionTimeoutMillis: 5_000,
-  statement_timeout: 15_000,
-  idle_in_transaction_session_timeout: 30_000,
+  // Sent in `options`: Neon drops `statement_timeout` sent on its own.
+  options:
+    '-c statement_timeout=15000 -c idle_in_transaction_session_timeout=30000',
 };
 
 /** Without a bucket, the application serves its own signed addresses. */
@@ -73,7 +70,7 @@ const servesFiles = (
     DrizzleModule.forRoot({
       drizzle,
       connection: {
-        connectionString: databaseUrl.toString(),
+        connectionString: databaseConnectionString(),
         ...DATABASE_LIMITS,
       },
     }),
@@ -133,6 +130,7 @@ const servesFiles = (
     }),
     AuthorizationModule.forRoot(),
     HealthModule,
+    AccessRecordsModule,
     AuthModule,
     StudentIdentityModule,
     StudentAuthModule,
@@ -150,6 +148,7 @@ const servesFiles = (
     AnamnesisModule,
     OverviewModule,
     NotificationsModule,
+    DataDeletionModule,
     ...(servesFiles ? [FilesModule] : []),
     RouterModule.register([
       { path: 'auth', module: AuthModule },

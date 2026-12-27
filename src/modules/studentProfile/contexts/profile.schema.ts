@@ -14,6 +14,10 @@ export const studentProfileResponse = z.object({
   pendingDocuments: pendingDocumentsSchema,
   anamnesisOnly: z.boolean().describe('No training until a plan is given.'),
   anamnesisPending: z.boolean(),
+  closingOn: z.iso
+    .datetime()
+    .nullable()
+    .describe('When the consultancy is going to be erased.'),
   coachWhatsapp: z
     .string()
     .nullable()

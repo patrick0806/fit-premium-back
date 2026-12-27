@@ -43,12 +43,17 @@ describe('organization deletion', () => {
     const files = await keys();
     const ana = await fullOrganization(api, 'ana@example.com');
     expect((await keys()).length).toBeGreaterThan(files.length);
+    const accesses = (await snapshot(api)).access_records;
+    expect(accesses.length).toBeGreaterThan(rows.access_records.length);
 
     const preview = await service.preview(ana.organizationId);
     expect(preview).toMatchObject({ students: 1, sessions: 1 });
     await service.delete(ana.organizationId, preview.name);
 
-    expect(await snapshot(api)).toEqual(rows);
+    // The law keeps the access records until their own term ends.
+    expect(await snapshot(api)).toEqual({ ...rows, access_records: accesses });
+    expect(accesses.join()).not.toMatch(/ana@|lia@|Ana Souza/);
+    expect(accesses.join()).not.toContain(ana.organizationId);
     expect(await keys()).toEqual(files);
     expect((await api.request('GET', `/public/pages/${ana.slug}`)).status).toBe(
       404,

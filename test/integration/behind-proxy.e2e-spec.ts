@@ -1,18 +1,24 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, type TestApp } from './support/app';
+import { createTestApp, PASSWORD, type TestApp } from './support/app';
 
 const PROXY = '172.18.0.2';
 let api: TestApp;
-let previous: string | undefined;
+const previous = {
+  TRUST_PROXY: process.env.TRUST_PROXY,
+  CLIENT_PORT_HEADER: process.env.CLIENT_PORT_HEADER,
+};
 
 beforeAll(async () => {
-  previous = process.env.TRUST_PROXY;
   process.env.TRUST_PROXY = '1';
+  process.env.CLIENT_PORT_HEADER = 'X-Client-Port';
   api = await createTestApp();
   await api.reset();
 });
 afterAll(async () => {
-  process.env.TRUST_PROXY = previous;
+  for (const [name, value] of Object.entries(previous)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
   await api.close();
 });
 
@@ -45,5 +51,38 @@ describe('rate limits behind a proxy', () => {
     for (const forged of ['1.1.1.1', '2.2.2.2', '10.0.0.1, 3.3.3.3']) {
       expect((await signIn(`${forged}, 203.0.113.20`)).status).toBe(429);
     }
+  });
+});
+
+describe('access records behind a proxy', () => {
+  const recorded = async (headers: Record<string, string>) => {
+    await api.query('TRUNCATE access_records');
+    const response = await api.request('POST', '/auth/sign-in', {
+      ip: PROXY,
+      headers,
+      body: { login: 'ana@example.com', password: PASSWORD },
+    });
+    expect(response.status).toBe(200);
+    return api.query(
+      'SELECT host(ip) AS ip, source_port AS port FROM access_records',
+    );
+  };
+
+  it('keep the client, never the proxy nor a forged origin', async () => {
+    await api.createOwner();
+
+    expect(
+      await recorded({
+        'x-forwarded-for': '1.1.1.1, 203.0.113.30',
+        'x-client-port': '50123',
+      }),
+    ).toEqual([{ ip: '203.0.113.30', port: 50123 }]);
+    expect(
+      await recorded({
+        'x-forwarded-for': '203.0.113.31',
+        'x-client-port': '70000',
+        'x-forwarded-port': '443',
+      }),
+    ).toEqual([{ ip: '203.0.113.31', port: null }]);
   });
 });

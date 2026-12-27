@@ -58,6 +58,9 @@ describe('student profile', () => {
           page: { content: { contact: { whatsapp: '11987654321' } } },
         }),
       } as never,
+      {
+        scheduledFor: vi.fn().mockResolvedValue(new Date('2027-01-03T12:00:00Z')),
+      } as never,
     );
 
     await expect(service.execute(principal)).resolves.toEqual({
@@ -68,6 +71,7 @@ describe('student profile', () => {
       pendingDocuments: [],
       anamnesisOnly: false,
       anamnesisPending: true,
+      closingOn: '2027-01-03T12:00:00.000Z',
       coachWhatsapp: '11987654321',
     });
     expect(legal.pending).toHaveBeenCalledWith({ studentId: 's1' });
@@ -77,6 +81,7 @@ describe('student profile', () => {
     const students = { update: vi.fn() };
     const service = new StudentProfileService(
       students as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,
@@ -97,6 +102,7 @@ describe('student profile', () => {
     const service = new StudentProfileService(
       { findById: vi.fn().mockResolvedValue(found) } as never,
       { findById: vi.fn().mockResolvedValue(organization) } as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,

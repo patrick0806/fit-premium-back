@@ -62,7 +62,8 @@ export type AuditAction =
   | 'catalog.exercise_created'
   | 'catalog.exercise_updated'
   | 'catalog.exercise_removed'
-  | 'catalog.imported';
+  | 'catalog.imported'
+  | 'access_records.read';
 
 /**
  * What administrators and the operator did. Only inserted and read. No foreign

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { OrganizationsRepository } from '@shared/repository';
+import { DataDeletionRepository, OrganizationsRepository } from '@shared/repository';
 import { studentAccessAddress } from '@shared/students/accessAddress';
 import type { CurrentOrganizationResponseDto } from './current.schema';
 
@@ -9,6 +9,7 @@ export class CurrentOrganizationService {
   constructor(
     private readonly organizationsRepository: OrganizationsRepository,
     private readonly config: ConfigService,
+    private readonly deletions: DataDeletionRepository,
   ) {}
 
   async execute(organizationId: string): Promise<CurrentOrganizationResponseDto> {
@@ -26,6 +27,9 @@ export class CurrentOrganizationService {
       ),
       studentAddressChangedAt:
         organization.studentAddressChangedAt?.toISOString() ?? null,
+      deletionScheduledFor:
+        (await this.deletions.scheduledFor(organizationId))?.toISOString() ??
+        null,
     };
   }
 }

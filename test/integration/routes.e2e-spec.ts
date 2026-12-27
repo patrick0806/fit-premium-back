@@ -35,7 +35,15 @@ const ADMIN_SETUP_ROUTES = [
   'POST admin/auth/mfa/confirm',
 ];
 /** Tenant routes that answer even to a blocked organization. */
-const ALLOWED_WHEN_BLOCKED = ['GET organization/subscription'];
+const ALLOWED_WHEN_BLOCKED = [
+  'GET organization/subscription',
+  // The right to leave with the data does not depend on paying.
+  'GET organization/data/deletion',
+  'GET organization/data/deletion/preview',
+  'POST organization/data/deletion',
+  'DELETE organization/data/deletion',
+  'POST organization/data/export',
+];
 const CAN_ANYONE = 'authorization:can-anyone';
 
 let api: TestApp;

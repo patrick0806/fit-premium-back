@@ -22,3 +22,6 @@ export { PlatformAuditRepository } from './platformAudit.repository';
 export { AdminOrganizationsRepository } from './adminOrganizations.repository';
 export { AdminPlansRepository } from './adminPlans.repository';
 export { CatalogExercisesRepository } from './catalogExercises.repository';
+export { AccessRecordsRepository } from './accessRecords.repository';
+export { DataDeletionRepository } from './dataDeletion.repository';
+export { DataExportRepository } from './dataExport.repository';

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   AnamnesesRepository,
   BrandsRepository,
+  DataDeletionRepository,
   OrganizationsRepository,
   StudentsRepository,
 } from '@shared/repository';
@@ -19,6 +20,7 @@ export class StudentProfileService {
     private readonly legal: LegalAcceptanceService,
     private readonly anamneses: AnamnesesRepository,
     private readonly brands: BrandsRepository,
+    private readonly deletions: DataDeletionRepository,
   ) {}
 
   /** Field by field: the note of the personal and the password never leave. */
@@ -42,6 +44,9 @@ export class StudentProfileService {
       pendingDocuments: await this.legal.pending({ studentId: id }),
       anamnesisOnly,
       coachWhatsapp: await this.coachWhatsapp(organizationId),
+      closingOn:
+        (await this.deletions.scheduledFor(organizationId))?.toISOString() ??
+        null,
       anamnesisPending: (await this.anamneses.list(organizationId, id)).some(
         (row) => !row.answeredAt,
       ),

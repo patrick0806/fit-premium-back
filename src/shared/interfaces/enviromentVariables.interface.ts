@@ -35,6 +35,24 @@ const S3_REQUIRED = [
 /** The one in `.env.example`: public, so it signs nothing once published. */
 const EXAMPLE_JWT_SECRET = 'replace-with-a-random-secret-at-least-32-chars';
 
+/** `X-Forwarded-Port` is the port of the server, not the one of the client. */
+const clientPortHeaderSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9-]{0,64}$/)
+  .refine((name) => name.toLowerCase() !== 'x-forwarded-port');
+
+const DATABASE_PARTS = [
+  'DATABASE_HOST',
+  'DATABASE_USER',
+  'DATABASE_PASSWORD',
+  'DATABASE_NAME',
+] as const;
+
+const databaseUrlSchema = z.union([
+  z.literal(''),
+  z.url({ protocol: /^postgres(ql)?$/ }),
+]);
+
 const environmentFields = z.object({
   NODE_ENV: z.enum([
     EnviromentStage.DEVELOPMENT,
@@ -47,17 +65,21 @@ const environmentFields = z.object({
   MFA_ENCRYPTION_KEY: z
     .union([z.literal(''), z.string().min(32).max(100)])
     .optional(),
-  DATABASE_HOST: z.string().min(2).max(100),
+  // A whole URL (Neon) replaces the parts below, which are then optional.
+  DATABASE_URL: databaseUrlSchema.optional(),
+  DATABASE_URL_UNPOOLED: databaseUrlSchema.optional(),
+  DATABASE_HOST: z.string().min(2).max(100).optional(),
   DATABASE_PORT: z.coerce.number().min(1).max(65535).default(5432),
-  DATABASE_USER: z.string().min(2).max(400),
-  DATABASE_PASSWORD: z.string().min(6).max(400),
-  DATABASE_NAME: z.string().min(2).max(400),
+  DATABASE_USER: z.string().min(2).max(400).optional(),
+  DATABASE_PASSWORD: z.string().min(6).max(400).optional(),
+  DATABASE_NAME: z.string().min(2).max(400).optional(),
   RESEND_API_KEY: z.string().min(10).max(400),
   MAIL_FROM: z.string().min(3).max(255),
   SUPPORT_EMAIL: z.union([z.literal(''), z.email()]).optional(),
   APP_URL: z.url(),
   CORS_ORIGIN: corsOriginSchema,
   TRUST_PROXY: z.coerce.number().int().min(0).max(10).optional(),
+  CLIENT_PORT_HEADER: clientPortHeaderSchema.optional(),
   S3_BUCKET: z.string().max(63).optional(),
   S3_REGION: z.string().max(64).optional(),
   S3_ACCESS_KEY_ID: z.string().max(255).optional(),
@@ -79,6 +101,14 @@ export const EnviromentSchema = environmentFields.superRefine(
         path: [name],
         message: `${name} ${message}`,
       });
+
+    if (!env.DATABASE_URL && !env.DATABASE_URL_UNPOOLED) {
+      for (const name of DATABASE_PARTS) {
+        if (!env[name]) {
+          refuse(name, 'is required without DATABASE_URL');
+        }
+      }
+    }
 
     if (
       env.NODE_ENV !== EnviromentStage.PRODUCTION &&

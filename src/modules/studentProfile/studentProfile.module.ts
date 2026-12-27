@@ -4,6 +4,7 @@ import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
 import {
   AnamnesesRepository,
   BrandsRepository,
+  DataDeletionRepository,
   LegalAcceptancesRepository,
   OrganizationsRepository,
   StudentsRepository,
@@ -24,6 +25,7 @@ import { StudentProfileController } from './contexts/profile.controller';
     StudentsRepository,
     SubscriptionsRepository,
     BrandsRepository,
+    DataDeletionRepository,
     LegalAcceptancesRepository,
     LegalAcceptanceService,
     StudentAreaService,

@@ -4,8 +4,8 @@
  * `lib/legal.ts`; a request with another version is refused with 409.
  */
 export const LEGAL_VERSIONS = {
-  TERMS: '2026-12-27',
-  PRIVACY_POLICY: '2026-12-27',
+  TERMS: '2026-12-28',
+  PRIVACY_POLICY: '2026-12-29',
 } as const;
 
 /**

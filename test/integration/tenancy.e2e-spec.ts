@@ -22,8 +22,8 @@ describe('tenant isolation', () => {
       /\/p\/[a-z0-9-]+\/aluno$/,
     );
 
-    expect(a).toEqual({ id: expect.any(String), name: 'Ana Souza Personal', cnpj: '11222333000181', studentAccessAddress, studentAddressChangedAt: null });
-    expect(b).toEqual({ id: expect.any(String), name: 'Bia Coach', cnpj: null, studentAccessAddress, studentAddressChangedAt: null });
+    expect(a).toEqual({ id: expect.any(String), name: 'Ana Souza Personal', cnpj: '11222333000181', studentAccessAddress, studentAddressChangedAt: null, deletionScheduledFor: null });
+    expect(b).toEqual({ id: expect.any(String), name: 'Bia Coach', cnpj: null, studentAccessAddress, studentAddressChangedAt: null, deletionScheduledFor: null });
     expect(a.studentAccessAddress).not.toBe(b.studentAccessAddress);
     expect(a.id).not.toBe(b.id);
   });

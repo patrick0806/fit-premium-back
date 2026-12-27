@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
+import { databaseUrl } from './databaseUrl.mjs';
 
 const args = process.argv.slice(2).filter((arg) => arg !== '--');
 const { values } = parseArgs({
@@ -19,11 +20,7 @@ const { values } = parseArgs({
     source: { type: 'string' },
   },
 });
-if (!process.env.DATABASE_USER || !process.env.DATABASE_NAME) {
-  throw new Error(
-    'DATABASE_HOST, DATABASE_USER, DATABASE_PASSWORD, and DATABASE_NAME must be configured before seeding.',
-  );
-}
+const connectionString = databaseUrl();
 
 const { seed } = await import('../dist/modules/exercises/catalog/seed/seed.js');
 const { createStorageDisk } = await import(
@@ -34,13 +31,7 @@ const json = async (name) =>
     await readFile(new URL(`../catalog/${name}`, import.meta.url), 'utf8'),
   );
 
-const client = new pg.Client({
-  host: process.env.DATABASE_HOST ?? 'localhost',
-  port: Number(process.env.DATABASE_PORT ?? 5432),
-  user: process.env.DATABASE_USER,
-  password: process.env.DATABASE_PASSWORD,
-  database: process.env.DATABASE_NAME,
-});
+const client = new pg.Client({ connectionString });
 await client.connect();
 try {
   const dryRun = values['dry-run'];

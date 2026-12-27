@@ -1,8 +1,9 @@
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   authEmailTokens,
   authRefreshTokenFamilies,
+  dataDeletionRequests,
   exercises,
   organizations,
   students,
@@ -11,6 +12,10 @@ import {
   users,
 } from '@config/database/schema';
 import { studentSubject } from '@shared/students/subject';
+
+type Transaction = Parameters<
+  Parameters<NodePgDatabase['transaction']>[0]
+>[0];
 
 export interface OrganizationSummary {
   name: string;
@@ -56,6 +61,55 @@ export class OrganizationDeletionRepository {
       if (!organization) return 'not_found';
       if (organization.name !== name) return 'name_mismatch';
 
+      await this.erase(tx, id);
+      return 'removed';
+    });
+  }
+
+  /**
+   * The same erasure, for a request of the owner that came due. The request is
+   * locked and read again, so a cancellation or another replica never cross it.
+   * Answers who to tell, or `null` when there was nothing to do.
+   */
+  removeScheduled(requestId: string, now: Date) {
+    return this.db.transaction(async (tx) => {
+      const [request] = await tx
+        .select({ organizationId: dataDeletionRequests.organizationId })
+        .from(dataDeletionRequests)
+        .where(
+          and(
+            eq(dataDeletionRequests.id, requestId),
+            isNull(dataDeletionRequests.canceledAt),
+            isNull(dataDeletionRequests.databaseDeletedAt),
+            lte(dataDeletionRequests.scheduledFor, now),
+          ),
+        )
+        .for('update', { skipLocked: true });
+      if (!request) return null;
+      const id = request.organizationId;
+      // Gone already when the operator deleted it during the term.
+      await tx
+        .select({ id: organizations.id })
+        .from(organizations)
+        .where(eq(organizations.id, id))
+        .for('update');
+      const owners = await tx
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.organizationId, id));
+      await this.erase(tx, id);
+      await tx
+        .update(dataDeletionRequests)
+        .set({ databaseDeletedAt: now })
+        .where(eq(dataDeletionRequests.id, requestId));
+      return {
+        organizationId: id,
+        emails: owners.map((owner) => owner.email),
+      };
+    });
+  }
+
+  private async erase(tx: Transaction, id: string): Promise<void> {
       const owners = await tx
         .select({ id: users.id })
         .from(users)
@@ -88,8 +142,6 @@ export class OrganizationDeletionRepository {
           .delete(authEmailTokens)
           .where(inArray(authEmailTokens.userId, subjects));
       }
-      return 'removed';
-    });
   }
 
   /** Tables pointing at a person or a tenant that the deletion would leave. */
@@ -107,6 +159,8 @@ export class OrganizationDeletionRepository {
                'auth_mfa_totp',
                'auth_mfa_recovery_codes',
                'auth_mfa_failures',
+               -- Kept on purpose: the record of the deletions, only codes.
+               'data_deletion_requests',
                -- Kept on purpose: the history of what the platform did.
                'platform_audit_events'
              )

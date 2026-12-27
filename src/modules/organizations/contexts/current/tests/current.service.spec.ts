@@ -4,9 +4,11 @@ import type { OrganizationsRepository } from '@shared/repository';
 import { CurrentOrganizationService } from '../current.service';
 
 const repository = { findById: vi.fn() };
+const deletions = { scheduledFor: vi.fn() };
 const service = new CurrentOrganizationService(
   repository as unknown as OrganizationsRepository,
   { getOrThrow: () => 'https://app.test/' } as never,
+  deletions as never,
 );
 
 describe('CurrentOrganizationService', () => {
@@ -28,6 +30,7 @@ describe('CurrentOrganizationService', () => {
       cnpj: '11222333000181',
       studentAccessAddress: 'https://app.test/p/abc123abc123/aluno',
       studentAddressChangedAt: null,
+      deletionScheduledFor: null,
     });
     expect(repository.findById).toHaveBeenCalledWith('org-1');
   });
