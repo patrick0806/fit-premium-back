@@ -39,6 +39,7 @@ export const media = (values: Partial<ExerciseMedia> = {}): ExerciseMedia => ({
   size: 16,
   status: MediaStatus.READY,
   hasThumbnail: false,
+  isAnimation: false,
   createdAt: new Date('2027-01-01T00:00:00Z'),
   ...values,
 });

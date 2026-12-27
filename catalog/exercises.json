@@ -593,5 +593,859 @@
     "muscleGroup": "CALVES",
     "category": "MOBILITY",
     "instructions": "De frente para a parede, leve o joelho em direção a ela sem tirar o calcanhar do chão. Faça os dois lados."
+  },
+  {
+    "key": "rosca-direta-com-halteres",
+    "name": "Rosca direta com halteres",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com um halter em cada mão e os cotovelos junto ao corpo, flexione os dois braços e desça devagar."
+  },
+  {
+    "key": "agachamento-sem-peso",
+    "name": "Agachamento sem peso",
+    "muscleGroup": "QUADRICEPS",
+    "category": "BODYWEIGHT",
+    "instructions": "Com os pés na largura dos ombros, leve o quadril para trás e para baixo mantendo os calcanhares no chão. Desça até onde conseguir sem perder a coluna neutra e suba."
+  },
+  {
+    "key": "panturrilha-em-pe-com-halteres",
+    "name": "Panturrilha em pé com halteres",
+    "muscleGroup": "CALVES",
+    "category": "FREE_WEIGHT",
+    "instructions": "Em pé, com um halter em cada mão, eleve os calcanhares o mais alto possível, pause e desça devagar."
+  },
+  {
+    "key": "stiff-com-halteres",
+    "name": "Stiff com halteres",
+    "muscleGroup": "HAMSTRINGS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com os joelhos quase estendidos, leve o quadril para trás descendo os halteres rente às pernas, com a coluna neutra. Suba contraindo glúteos e posteriores."
+  },
+  {
+    "key": "levantamento-terra-romeno-com-barra",
+    "name": "Levantamento terra romeno com barra",
+    "muscleGroup": "HAMSTRINGS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Partindo em pé, flexione levemente os joelhos e leve o quadril para trás até a barra passar dos joelhos, com a coluna neutra. Volte empurrando o quadril à frente."
+  },
+  {
+    "key": "agachamento-zercher",
+    "name": "Agachamento Zercher",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Segure a barra na dobra dos cotovelos, junto ao tronco. Agache mantendo o peito alto e suba."
+  },
+  {
+    "key": "paralelas-com-foco-no-peito",
+    "name": "Paralelas com foco no peito",
+    "muscleGroup": "CHEST",
+    "category": "BODYWEIGHT",
+    "instructions": "Nas paralelas, incline o tronco à frente e abra um pouco os cotovelos. Desça com controle e empurre até estender os braços."
+  },
+  {
+    "key": "crucifixo-invertido-no-banco-inclinado",
+    "name": "Crucifixo invertido no banco inclinado",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com o peito apoiado no banco inclinado, abra os braços até a altura dos ombros, com os cotovelos levemente flexionados."
+  },
+  {
+    "key": "barra-fixa-supinada",
+    "name": "Barra fixa supinada",
+    "muscleGroup": "BACK",
+    "category": "BODYWEIGHT",
+    "instructions": "Segure a barra com as palmas voltadas para você, na largura dos ombros. Puxe até a cabeça chegar à barra e desça até estender os braços."
+  },
+  {
+    "key": "elevacao-de-pernas-na-barra",
+    "name": "Elevação de pernas na barra",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Pendurado na barra, sem balançar, eleve as pernas até a altura do quadril e desça devagar."
+  },
+  {
+    "key": "encolhimento-com-halteres",
+    "name": "Encolhimento com halteres",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com os braços estendidos ao lado do corpo, eleve os ombros em direção às orelhas, pause e desça. Não gire os ombros."
+  },
+  {
+    "key": "encolhimento-com-barra",
+    "name": "Encolhimento com barra",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com os braços estendidos segurando a barra, eleve apenas os ombros, pause e desça."
+  },
+  {
+    "key": "giro-russo",
+    "name": "Giro russo",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Sentado, incline o tronco para trás e estenda os braços à frente. Gire o tronco para um lado e para o outro sem curvar a coluna."
+  },
+  {
+    "key": "supino-com-pegada-fechada",
+    "name": "Supino com pegada fechada",
+    "muscleGroup": "TRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Segure a barra com as mãos próximas, mantenha os cotovelos junto ao corpo, desça até a parte baixa do peito e empurre."
+  },
+  {
+    "key": "remada-curvada-com-halteres",
+    "name": "Remada curvada com halteres",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com o tronco inclinado e a coluna neutra, puxe os halteres em direção ao quadril, com as palmas voltadas uma para a outra."
+  },
+  {
+    "key": "bom-dia-com-barra",
+    "name": "Bom dia com barra",
+    "muscleGroup": "HAMSTRINGS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com a barra apoiada nas costas e os joelhos levemente flexionados, leve o quadril para trás inclinando o tronco, sem arredondar as costas, e volte."
+  },
+  {
+    "key": "supino-inclinado-com-barra",
+    "name": "Supino inclinado com barra",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "No banco inclinado, desça a barra até a parte alta do peito e empurre em linha reta sobre os ombros."
+  },
+  {
+    "key": "remada-no-banco-inclinado-com-halteres",
+    "name": "Remada no banco inclinado com halteres",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com o peito apoiado no banco inclinado, puxe os halteres levando os cotovelos para trás, junto ao corpo."
+  },
+  {
+    "key": "triceps-coice-com-halteres",
+    "name": "Tríceps coice com halteres",
+    "muscleGroup": "TRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com o tronco inclinado e o braço paralelo a ele, estenda o cotovelo e volte, sem mover o braço."
+  },
+  {
+    "key": "afundo-reverso-com-halteres",
+    "name": "Afundo reverso com halteres",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Dê um passo para trás, desça até o joelho de trás quase tocar o chão, com o tronco ereto, e volte."
+  },
+  {
+    "key": "levantamento-terra-sumo",
+    "name": "Levantamento terra sumô",
+    "muscleGroup": "GLUTES",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com os pés bem afastados e as pontas para fora, segure a barra por dentro dos joelhos. Suba empurrando o chão, com a coluna neutra."
+  },
+  {
+    "key": "puxada-frontal-supinada",
+    "name": "Puxada frontal supinada",
+    "muscleGroup": "BACK",
+    "category": "CABLE",
+    "instructions": "Segure a barra com as palmas voltadas para você, puxe até a parte alta do peito e volte devagar."
+  },
+  {
+    "key": "flexao-fechada",
+    "name": "Flexão fechada",
+    "muscleGroup": "TRICEPS",
+    "category": "BODYWEIGHT",
+    "instructions": "Com as mãos próximas sob o peito e o corpo reto, desça mantendo os cotovelos junto ao corpo e empurre."
+  },
+  {
+    "key": "agachamento-com-halteres",
+    "name": "Agachamento com halteres",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com um halter em cada mão ao lado do corpo, agache mantendo os calcanhares no chão e suba."
+  },
+  {
+    "key": "superman",
+    "name": "Superman",
+    "muscleGroup": "BACK",
+    "category": "BODYWEIGHT",
+    "instructions": "Deitado de bruços, eleve ao mesmo tempo peito, braços estendidos e pernas, pause e desça."
+  },
+  {
+    "key": "remada-alta-com-barra",
+    "name": "Remada alta com barra",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Puxe a barra rente ao corpo até a altura do peito, com os cotovelos acima das mãos, e desça controlando."
+  },
+  {
+    "key": "abdominal-bicicleta",
+    "name": "Abdominal bicicleta",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Deitado, com as mãos atrás da cabeça, leve o cotovelo ao joelho oposto enquanto a outra perna se estende, alternando."
+  },
+  {
+    "key": "pullover-com-barra",
+    "name": "Pullover com barra",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Deitado no banco, com os cotovelos levemente flexionados, leve a barra para trás da cabeça até a altura do banco e volte."
+  },
+  {
+    "key": "remada-alta-com-halteres",
+    "name": "Remada alta com halteres",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Puxe os halteres rente ao corpo até a altura do peito, com os cotovelos acima das mãos."
+  },
+  {
+    "key": "levantamento-terra-unilateral-com-halter",
+    "name": "Levantamento terra unilateral com halter",
+    "muscleGroup": "HAMSTRINGS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Apoiado em uma perna, incline o tronco levando a outra perna para trás, com a coluna neutra, e volte."
+  },
+  {
+    "key": "desenvolvimento-em-pe-com-halteres",
+    "name": "Desenvolvimento em pé com halteres",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Em pé, com os halteres na altura dos ombros, empurre para cima sem arquear a lombar."
+  },
+  {
+    "key": "desenvolvimento-arnold",
+    "name": "Desenvolvimento Arnold",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Sentado, comece com os halteres à frente dos ombros e as palmas voltadas para você. Abra os cotovelos girando as palmas para a frente e empurre para cima."
+  },
+  {
+    "key": "coice-em-quatro-apoios",
+    "name": "Coice em quatro apoios",
+    "muscleGroup": "GLUTES",
+    "category": "BODYWEIGHT",
+    "instructions": "Em quatro apoios, com o joelho flexionado a 90 graus, leve o calcanhar em direção ao teto e volte sem arquear a lombar."
+  },
+  {
+    "key": "triceps-frances-na-polia-com-corda",
+    "name": "Tríceps francês na polia com corda",
+    "muscleGroup": "TRICEPS",
+    "category": "CABLE",
+    "instructions": "De costas para a polia, com os cotovelos ao lado da cabeça, estenda os antebraços e volte devagar."
+  },
+  {
+    "key": "subida-no-banco-com-halteres",
+    "name": "Subida no banco com halteres",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Apoie um pé no banco, empurre com essa perna até ficar em pé sobre ele e desça controlando."
+  },
+  {
+    "key": "elevacao-lateral-na-polia",
+    "name": "Elevação lateral na polia",
+    "muscleGroup": "SHOULDERS",
+    "category": "CABLE",
+    "instructions": "Entre duas polias baixas, cruze os cabos e eleve os braços ao lado até a altura dos ombros."
+  },
+  {
+    "key": "pullover-com-halter",
+    "name": "Pullover com halter",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Deitado no banco, segure um halter com as duas mãos, leve-o para trás da cabeça e volte."
+  },
+  {
+    "key": "escalador",
+    "name": "Escalador",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Na posição alta de flexão, leve os joelhos em direção ao peito alternando as pernas, sem elevar o quadril."
+  },
+  {
+    "key": "elevacao-frontal-alternada",
+    "name": "Elevação frontal alternada",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Eleve um halter de cada vez à frente, até um pouco acima da horizontal, sem inclinar o tronco."
+  },
+  {
+    "key": "ponte-de-gluteos-com-barra",
+    "name": "Ponte de glúteos com barra",
+    "muscleGroup": "GLUTES",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com as costas no chão e a barra sobre o quadril, empurre pelos calcanhares até alinhar quadril e tronco."
+  },
+  {
+    "key": "rosca-martelo-na-polia-com-corda",
+    "name": "Rosca martelo na polia com corda",
+    "muscleGroup": "BICEPS",
+    "category": "CABLE",
+    "instructions": "Na polia baixa, com as palmas voltadas uma para a outra, flexione os braços sem mover os cotovelos."
+  },
+  {
+    "key": "puxada-frontal-com-pegada-fechada",
+    "name": "Puxada frontal com pegada fechada",
+    "muscleGroup": "BACK",
+    "category": "CABLE",
+    "instructions": "Com as palmas para a frente e as mãos mais próximas que os ombros, puxe a barra até o peito."
+  },
+  {
+    "key": "rosca-direta-com-barra-w",
+    "name": "Rosca direta com barra W",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Segure a barra nas partes inclinadas e flexione os braços sem mover os cotovelos."
+  },
+  {
+    "key": "triceps-testa-com-barra-w",
+    "name": "Tríceps testa com barra W",
+    "muscleGroup": "TRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Deitado, com os braços parados, desça a barra em direção à testa e estenda."
+  },
+  {
+    "key": "supino-inclinado-com-pegada-neutra",
+    "name": "Supino inclinado com pegada neutra",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "No banco inclinado, com as palmas voltadas uma para a outra, empurre os halteres e desça controlando."
+  },
+  {
+    "key": "rosca-no-banco-inclinado",
+    "name": "Rosca no banco inclinado",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Recostado no banco inclinado, com os braços pendurados, flexione apenas os antebraços."
+  },
+  {
+    "key": "flexao-inclinada-com-maos-no-banco",
+    "name": "Flexão inclinada com mãos no banco",
+    "muscleGroup": "CHEST",
+    "category": "BODYWEIGHT",
+    "instructions": "Com as mãos na borda do banco e o corpo reto, desça o peito até perto da borda e empurre."
+  },
+  {
+    "key": "abdominal-reverso",
+    "name": "Abdominal reverso",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Deitado, com os joelhos a 90 graus, leve-os em direção ao peito tirando o quadril do chão."
+  },
+  {
+    "key": "desenvolvimento-sentado-com-barra",
+    "name": "Desenvolvimento sentado com barra",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Sentado com encosto, empurre a barra da altura da clavícula até estender os braços."
+  },
+  {
+    "key": "ponte-de-gluteos-unilateral",
+    "name": "Ponte de glúteos unilateral",
+    "muscleGroup": "GLUTES",
+    "category": "BODYWEIGHT",
+    "instructions": "Com um pé apoiado e a outra perna estendida, eleve o quadril até alinhar com o tronco e desça."
+  },
+  {
+    "key": "puxada-frontal-com-triangulo",
+    "name": "Puxada frontal com triângulo",
+    "muscleGroup": "BACK",
+    "category": "CABLE",
+    "instructions": "Com as palmas voltadas uma para a outra, incline levemente o tronco e puxe o pegador até o peito."
+  },
+  {
+    "key": "barra-fixa-assistida-com-elastico",
+    "name": "Barra fixa assistida com elástico",
+    "muscleGroup": "BACK",
+    "category": "ACCESSORY",
+    "instructions": "Apoie um pé no elástico preso à barra e puxe até o queixo passar da barra."
+  },
+  {
+    "key": "passada-com-barra",
+    "name": "Passada com barra",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com a barra nas costas, avance em passos longos alternando as pernas, com o tronco ereto."
+  },
+  {
+    "key": "agachamento-no-caixote-com-barra",
+    "name": "Agachamento no caixote com barra",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Leve o quadril para trás até tocar o caixote, sem relaxar sobre ele, e suba."
+  },
+  {
+    "key": "passada-sem-peso",
+    "name": "Passada sem peso",
+    "muscleGroup": "QUADRICEPS",
+    "category": "BODYWEIGHT",
+    "instructions": "Avance em passos longos, descendo o joelho de trás até perto do chão, alternando as pernas."
+  },
+  {
+    "key": "levantamento-terra-na-polia",
+    "name": "Levantamento terra na polia",
+    "muscleGroup": "GLUTES",
+    "category": "CABLE",
+    "instructions": "Na polia baixa, com os braços estendidos, suba empurrando o quadril à frente, com a coluna neutra."
+  },
+  {
+    "key": "desenvolvimento-sentado-na-polia",
+    "name": "Desenvolvimento sentado na polia",
+    "muscleGroup": "SHOULDERS",
+    "category": "CABLE",
+    "instructions": "Sentado com encosto, empurre os pegadores para cima até as mãos se aproximarem."
+  },
+  {
+    "key": "supino-sentado-na-polia",
+    "name": "Supino sentado na polia",
+    "muscleGroup": "CHEST",
+    "category": "CABLE",
+    "instructions": "Sentado com encosto, empurre os pegadores à frente do peito e volte controlando."
+  },
+  {
+    "key": "crucifixo-invertido-na-polia",
+    "name": "Crucifixo invertido na polia",
+    "muscleGroup": "SHOULDERS",
+    "category": "CABLE",
+    "instructions": "Com as polias altas e os cabos cruzados, abra os braços quase estendidos na altura dos ombros."
+  },
+  {
+    "key": "remada-cavalinho-com-apoio",
+    "name": "Remada cavalinho com apoio",
+    "muscleGroup": "BACK",
+    "category": "MACHINE",
+    "instructions": "Com o peito apoiado na almofada, puxe o pegador sem tirar o tronco do apoio."
+  },
+  {
+    "key": "remada-invertida",
+    "name": "Remada invertida",
+    "muscleGroup": "BACK",
+    "category": "BODYWEIGHT",
+    "instructions": "Sob uma barra baixa, com o corpo reto dos calcanhares à cabeça, puxe o peito até a barra."
+  },
+  {
+    "key": "desenvolvimento-com-dois-kettlebells",
+    "name": "Desenvolvimento com dois kettlebells",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Leve os kettlebells da altura dos ombros até estender os braços acima da cabeça."
+  },
+  {
+    "key": "kettlebell-swing-unilateral",
+    "name": "Kettlebell swing unilateral",
+    "muscleGroup": "GLUTES",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com uma mão, balance o kettlebell pelo movimento do quadril, até a altura do peito, sem transformar em agachamento."
+  },
+  {
+    "key": "supino-reto-no-smith",
+    "name": "Supino reto no Smith",
+    "muscleGroup": "CHEST",
+    "category": "MACHINE",
+    "instructions": "Desça a barra na vertical até o meio do peito e empurre sem travar os cotovelos."
+  },
+  {
+    "key": "supino-inclinado-no-smith",
+    "name": "Supino inclinado no Smith",
+    "muscleGroup": "CHEST",
+    "category": "MACHINE",
+    "instructions": "No banco inclinado, desça a barra até a parte alta do peito e empurre."
+  },
+  {
+    "key": "desenvolvimento-no-smith",
+    "name": "Desenvolvimento no Smith",
+    "muscleGroup": "SHOULDERS",
+    "category": "MACHINE",
+    "instructions": "Desça a barra à frente do rosto e empurre até quase estender os braços."
+  },
+  {
+    "key": "remada-curvada-no-smith",
+    "name": "Remada curvada no Smith",
+    "muscleGroup": "BACK",
+    "category": "MACHINE",
+    "instructions": "Com o tronco inclinado e as costas retas, puxe a barra até o abdome."
+  },
+  {
+    "key": "agachamento-bulgaro-no-smith",
+    "name": "Agachamento búlgaro no Smith",
+    "muscleGroup": "QUADRICEPS",
+    "category": "MACHINE",
+    "instructions": "Com o pé de trás no banco, desça em linha reta mantendo a canela da frente quase vertical."
+  },
+  {
+    "key": "agachamento-no-smith",
+    "name": "Agachamento no Smith",
+    "muscleGroup": "QUADRICEPS",
+    "category": "MACHINE",
+    "instructions": "Com os pés um pouco à frente da barra, agache até as coxas ficarem paralelas ao chão."
+  },
+  {
+    "key": "afundo-com-salto",
+    "name": "Afundo com salto",
+    "muscleGroup": "QUADRICEPS",
+    "category": "BODYWEIGHT",
+    "instructions": "Da posição de afundo, salte, troque as pernas no ar e amorteça a queda no afundo oposto."
+  },
+  {
+    "key": "remada-cavalinho",
+    "name": "Remada cavalinho",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com o tronco a cerca de 45 graus e as costas retas, puxe o pegador até o abdome."
+  },
+  {
+    "key": "levantamento-terra-com-barra-hexagonal",
+    "name": "Levantamento terra com barra hexagonal",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Dentro da barra, com os braços retos ao lado do corpo, suba estendendo joelhos e quadril."
+  },
+  {
+    "key": "lenhador-na-polia",
+    "name": "Lenhador na polia",
+    "muscleGroup": "CORE",
+    "category": "CABLE",
+    "instructions": "Com os braços quase estendidos, puxe na diagonal de cima para baixo girando tronco e quadril juntos."
+  },
+  {
+    "key": "abdominal-na-maquina",
+    "name": "Abdominal na máquina",
+    "muscleGroup": "CORE",
+    "category": "MACHINE",
+    "instructions": "Enrole o tronco em direção aos joelhos e volte devagar."
+  },
+  {
+    "key": "cadeira-adutora",
+    "name": "Cadeira adutora",
+    "muscleGroup": "GLUTES",
+    "category": "MACHINE",
+    "instructions": "Sentado com as costas no encosto, feche os joelhos contra o apoio, pause e abra devagar."
+  },
+  {
+    "key": "remada-alta-na-maquina",
+    "name": "Remada alta na máquina",
+    "muscleGroup": "BACK",
+    "category": "MACHINE",
+    "instructions": "Com as coxas presas no apoio, puxe os pegadores de cima em direção ao peito."
+  },
+  {
+    "key": "extensao-lombar-no-banco-45-graus",
+    "name": "Extensão lombar no banco 45 graus",
+    "muscleGroup": "BACK",
+    "category": "BODYWEIGHT",
+    "instructions": "Com a almofada abaixo do quadril, desça com as costas retas e suba até alinhar o corpo, sem arquear demais."
+  },
+  {
+    "key": "supino-inclinado-articulado",
+    "name": "Supino inclinado articulado",
+    "muscleGroup": "CHEST",
+    "category": "MACHINE",
+    "instructions": "Com as costas no encosto, empurre os pegadores acompanhando o arco da máquina."
+  },
+  {
+    "key": "supino-articulado",
+    "name": "Supino articulado",
+    "muscleGroup": "CHEST",
+    "category": "MACHINE",
+    "instructions": "Com os pegadores na altura do peito e as costas no encosto, empurre e volte devagar."
+  },
+  {
+    "key": "triceps-na-maquina",
+    "name": "Tríceps na máquina",
+    "muscleGroup": "TRICEPS",
+    "category": "MACHINE",
+    "instructions": "Com os braços apoiados e parados, estenda apenas os antebraços."
+  },
+  {
+    "key": "rosca-scott-com-barra-w",
+    "name": "Rosca Scott com barra W",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com os braços apoiados no banco Scott, flexione os cotovelos e desça sem travar."
+  },
+  {
+    "key": "crucifixo-invertido-na-maquina",
+    "name": "Crucifixo invertido na máquina",
+    "muscleGroup": "SHOULDERS",
+    "category": "MACHINE",
+    "instructions": "Com o peito na almofada e os cotovelos um pouco flexionados, abra os braços até a altura dos ombros."
+  },
+  {
+    "key": "elevacao-frontal-na-polia",
+    "name": "Elevação frontal na polia",
+    "muscleGroup": "SHOULDERS",
+    "category": "CABLE",
+    "instructions": "De costas para a polia baixa, eleve um braço à frente com a palma para baixo."
+  },
+  {
+    "key": "rosca-martelo-cruzada",
+    "name": "Rosca martelo cruzada",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Leve o halter em direção ao ombro oposto, com a palma voltada para dentro, alternando os braços."
+  },
+  {
+    "key": "supino-declinado-com-barra",
+    "name": "Supino declinado com barra",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "No banco declinado, com as pernas presas, desça a barra até o peito e empurre."
+  },
+  {
+    "key": "supino-declinado-com-halteres",
+    "name": "Supino declinado com halteres",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "No banco declinado, desça os halteres ao lado do peito e empurre até estender os braços."
+  },
+  {
+    "key": "crucifixo-declinado-com-halteres",
+    "name": "Crucifixo declinado com halteres",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "No banco declinado, com os cotovelos levemente flexionados, abra e feche os braços em arco."
+  },
+  {
+    "key": "flexao-declinada-com-pes-no-banco",
+    "name": "Flexão declinada com pés no banco",
+    "muscleGroup": "CHEST",
+    "category": "BODYWEIGHT",
+    "instructions": "Com os pés no banco e o corpo reto, desça o peito até quase tocar o chão e empurre."
+  },
+  {
+    "key": "rosca-arrastada-com-barra",
+    "name": "Rosca arrastada com barra",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Suba a barra rente ao tronco levando os cotovelos para trás."
+  },
+  {
+    "key": "supino-no-chao-com-halteres",
+    "name": "Supino no chão com halteres",
+    "muscleGroup": "TRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Deitado no chão com os joelhos flexionados, desça até os braços tocarem o chão e empurre."
+  },
+  {
+    "key": "crucifixo-inclinado-com-halteres",
+    "name": "Crucifixo inclinado com halteres",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "No banco inclinado, com os cotovelos levemente flexionados, abra os braços em arco e volte."
+  },
+  {
+    "key": "rosca-martelo-no-banco-inclinado",
+    "name": "Rosca martelo no banco inclinado",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Recostado no banco inclinado, com as palmas voltadas uma para a outra, flexione os braços."
+  },
+  {
+    "key": "crossover-na-polia-baixa",
+    "name": "Crossover na polia baixa",
+    "muscleGroup": "CHEST",
+    "category": "CABLE",
+    "instructions": "Com um pé à frente, suba as mãos a partir das polias baixas até se encontrarem à frente do peito."
+  },
+  {
+    "key": "supino-com-halteres-pegada-neutra",
+    "name": "Supino com halteres pegada neutra",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com as palmas voltadas uma para a outra, desça os halteres junto ao tronco e empurre."
+  },
+  {
+    "key": "elevacao-frontal-com-anilha",
+    "name": "Elevação frontal com anilha",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Segure a anilha pelas laterais e eleve até um pouco acima dos ombros."
+  },
+  {
+    "key": "abertura-com-elastico",
+    "name": "Abertura com elástico",
+    "muscleGroup": "SHOULDERS",
+    "category": "ACCESSORY",
+    "instructions": "Com os braços estendidos à frente, abra até o elástico chegar ao peito e volte devagar."
+  },
+  {
+    "key": "triceps-na-polia-com-pegada-supinada",
+    "name": "Tríceps na polia com pegada supinada",
+    "muscleGroup": "TRICEPS",
+    "category": "CABLE",
+    "instructions": "Com as palmas para cima e os cotovelos junto ao corpo, estenda apenas os antebraços."
+  },
+  {
+    "key": "remada-curvada-supinada",
+    "name": "Remada curvada supinada",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com as palmas para a frente e as costas retas, puxe a barra até o abdome, com os cotovelos junto ao corpo."
+  },
+  {
+    "key": "rosca-sentada-com-halteres",
+    "name": "Rosca sentada com halteres",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Sentado, flexione os braços girando as palmas para cima ao passar das coxas."
+  },
+  {
+    "key": "elevacao-lateral-sentado",
+    "name": "Elevação lateral sentado",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Sentado, sem mover o tronco, eleve os braços até ficarem paralelos ao chão."
+  },
+  {
+    "key": "barra-fixa-com-triangulo",
+    "name": "Barra fixa com triângulo",
+    "muscleGroup": "BACK",
+    "category": "BODYWEIGHT",
+    "instructions": "Com as palmas voltadas uma para a outra, puxe o peito em direção ao pegador."
+  },
+  {
+    "key": "supino-com-pegada-aberta",
+    "name": "Supino com pegada aberta",
+    "muscleGroup": "CHEST",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com as mãos bem mais afastadas que os ombros, desça a barra até o meio do peito e empurre."
+  },
+  {
+    "key": "flexao-aberta",
+    "name": "Flexão aberta",
+    "muscleGroup": "CHEST",
+    "category": "BODYWEIGHT",
+    "instructions": "Com as mãos bem afastadas e o corpo reto, desça o peito perto do chão e empurre."
+  },
+  {
+    "key": "rosca-zottman",
+    "name": "Rosca Zottman",
+    "muscleGroup": "BICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Suba com as palmas para cima, gire os punhos no alto e desça com as palmas para baixo."
+  },
+  {
+    "key": "afundo-com-barra",
+    "name": "Afundo com barra",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com a barra nas costas, dê um passo longo à frente, desça com o tronco ereto e volte."
+  },
+  {
+    "key": "subida-no-banco-com-barra",
+    "name": "Subida no banco com barra",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Apoie um pé no banco, empurre pelo calcanhar até subir e desça controlando."
+  },
+  {
+    "key": "abdominal-cruzado",
+    "name": "Abdominal cruzado",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Com as mãos atrás da cabeça, leve um ombro em direção ao joelho oposto, alternando."
+  },
+  {
+    "key": "caminhada-do-fazendeiro",
+    "name": "Caminhada do fazendeiro",
+    "muscleGroup": "FOREARMS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com um halter em cada mão, caminhe em passos curtos com as costas retas."
+  },
+  {
+    "key": "toque-alternado-nos-calcanhares",
+    "name": "Toque alternado nos calcanhares",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Com os ombros fora do chão, flexione a cintura para tocar um calcanhar e depois o outro."
+  },
+  {
+    "key": "abdominal-canivete",
+    "name": "Abdominal canivete",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Deitado e estendido, eleve ao mesmo tempo tronco, braços e pernas."
+  },
+  {
+    "key": "agachamento-com-salto",
+    "name": "Agachamento com salto",
+    "muscleGroup": "QUADRICEPS",
+    "category": "BODYWEIGHT",
+    "instructions": "Agache, salte e amorteça a queda já descendo para a próxima repetição."
+  },
+  {
+    "key": "elevacao-de-pernas-nas-paralelas-com-apoio",
+    "name": "Elevação de pernas nas paralelas com apoio",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Com os antebraços nas almofadas e as costas no encosto, eleve as pernas até a horizontal."
+  },
+  {
+    "key": "agachamento-com-barra-acima-da-cabeca",
+    "name": "Agachamento com barra acima da cabeça",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com pegada aberta e os braços estendidos acima da cabeça, agache mantendo a barra sobre o meio do pé."
+  },
+  {
+    "key": "agachamento-sumo-com-halter",
+    "name": "Agachamento sumô com halter",
+    "muscleGroup": "QUADRICEPS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com os pés bem afastados e as pontas para fora, agache segurando o halter entre as pernas."
+  },
+  {
+    "key": "extensao-de-quadril-na-polia-entre-as-pernas",
+    "name": "Extensão de quadril na polia entre as pernas",
+    "muscleGroup": "GLUTES",
+    "category": "CABLE",
+    "instructions": "De costas para a polia baixa, com a corda entre as pernas, leve o quadril para trás e estenda à frente."
+  },
+  {
+    "key": "push-press-com-barra",
+    "name": "Push press com barra",
+    "muscleGroup": "SHOULDERS",
+    "category": "FREE_WEIGHT",
+    "instructions": "Flexione levemente os joelhos e use o impulso das pernas para empurrar a barra acima da cabeça."
+  },
+  {
+    "key": "levantamento-terra-parcial-no-suporte",
+    "name": "Levantamento terra parcial no suporte",
+    "muscleGroup": "BACK",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com a barra apoiada na altura dos joelhos, suba estendendo o quadril, com a coluna neutra."
+  },
+  {
+    "key": "inclinacao-lateral-com-halter",
+    "name": "Inclinação lateral com halter",
+    "muscleGroup": "CORE",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com um halter em uma mão, incline o tronco para o lado oposto e depois para o lado do halter, movendo só a cintura."
+  },
+  {
+    "key": "abdominal-completo",
+    "name": "Abdominal completo",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Com os joelhos flexionados, suba o tronco em direção às coxas e desça controlando."
+  },
+  {
+    "key": "salto-estrela",
+    "name": "Salto estrela",
+    "muscleGroup": "FULL_BODY",
+    "category": "BODYWEIGHT",
+    "instructions": "De um meio agachamento, salte abrindo braços e pernas e recolha ao cair."
+  },
+  {
+    "key": "thruster-com-kettlebells",
+    "name": "Thruster com kettlebells",
+    "muscleGroup": "FULL_BODY",
+    "category": "FREE_WEIGHT",
+    "instructions": "Com os kettlebells nos ombros, agache e, ao subir, empurre-os acima da cabeça em um só movimento."
+  },
+  {
+    "key": "abdominal-com-toque-nos-pes",
+    "name": "Abdominal com toque nos pés",
+    "muscleGroup": "CORE",
+    "category": "BODYWEIGHT",
+    "instructions": "Com as pernas na vertical e a lombar no chão, leve as mãos em direção aos pés."
   }
 ]

@@ -20,6 +20,7 @@ export class MediaSigner {
     return {
       id: media.id,
       kind: media.kind,
+      animation: media.isAnimation,
       url,
       expiresAt: new Date(now.getTime() + LIFETIME_MS).toISOString(),
     };

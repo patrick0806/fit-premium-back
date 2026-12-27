@@ -1,0 +1,738 @@
+{
+  "repository": "webmatehq/free-exercise-3d",
+  "commit": "ce7afd62ec5748b5f8390031a806b0ed4f1edcc8",
+  "files": {
+    "ab-crunch-machine": {
+      "size": 68240,
+      "sha256": "bca67aa83bf0356514739714139c775234dc10c357a5ce97812ecf40a50adaa3"
+    },
+    "ab-wheel-rollout": {
+      "size": 49886,
+      "sha256": "c627351f869bf65f5f107988ea27aa1e72810bd5abb61fa1450dbb401146a56e"
+    },
+    "alternating-dumbbell-curl": {
+      "size": 63491,
+      "sha256": "c65baa6672b6686c33e455423f71e09c48624f4ee2644dddd3fb95341e710e71"
+    },
+    "alternating-dumbbell-front-raise": {
+      "size": 61763,
+      "sha256": "01553705fd7f944a6a9d576c9a4bf629a61206d0b07c35f58822fdb1f07ba038"
+    },
+    "alternating-heel-touch": {
+      "size": 31630,
+      "sha256": "fd5003deed410c1226c8b18128cfb1917613bc04419d6b97e4d873605b728eb1"
+    },
+    "arnold-dumbbell-press": {
+      "size": 63647,
+      "sha256": "e7257d1748417b13e6f07375e9d919964c0fb8e6f11eb1ea6af80357d9741bbe"
+    },
+    "back-extension": {
+      "size": 44250,
+      "sha256": "2a8b07d126debb797e82c8e0aeb204014d79aa3b4fde567259312e820b0ceb7c"
+    },
+    "band-assisted-pull-up": {
+      "size": 52439,
+      "sha256": "ec050ff9b782b59522fb8ca76b2c5b053bf15a2b801b23bb16e329c50f1ad6d1"
+    },
+    "band-pull-apart": {
+      "size": 41359,
+      "sha256": "bd1d979e69b8e9213fc273dc4737f3d3d7b77089eb565109749cc0ac4ea65219"
+    },
+    "barbell-back-squat": {
+      "size": 83480,
+      "sha256": "d57f5d397a8c863fd69eb9dd295e1ce025d11f784a7f815c941ddc46175430bc"
+    },
+    "barbell-bench-press": {
+      "size": 55934,
+      "sha256": "2b88f65817faa1d30aae87dab1d9e72f48e74514d1b80ec5f803edf022630f50"
+    },
+    "barbell-box-squat": {
+      "size": 79482,
+      "sha256": "22b2d8d1f9b69d2545bb3c5bf47d6d8ee477f61b1bcc51eaeb8eb0538be507ee"
+    },
+    "barbell-curl": {
+      "size": 62842,
+      "sha256": "725ea75f0c7e3d08260838db268034098941586789160ec0b9523ca27089858b"
+    },
+    "barbell-deadlift": {
+      "size": 84300,
+      "sha256": "2f44020d6136f63a687d858e45023a050568b1714a4f7a47df3926b7cf3e16bc"
+    },
+    "barbell-front-squat": {
+      "size": 82564,
+      "sha256": "aee0996c83ceac0e92465df0b64da4d3f4e1a3681274f0c78597e0244303ce0c"
+    },
+    "barbell-glute-bridge": {
+      "size": 42348,
+      "sha256": "d6d826eff9f51fcef4a423c095f8d71d741b76c6a8c1e4f0b59ec45e1b6d4c15"
+    },
+    "barbell-hip-thrust": {
+      "size": 60249,
+      "sha256": "bcd7a14b659fc28e424b00065d1863dbcff5cffc3670e272c56739c18ad17c04"
+    },
+    "barbell-lunge": {
+      "size": 76151,
+      "sha256": "fde5acf6cba2754bb1618cdb8f9aac458e28d5d5a738c201acff3cca7fad9cfc"
+    },
+    "barbell-pullover": {
+      "size": 55264,
+      "sha256": "d96c6a4c81682e52303fa7794d11ec0233b58b543ffe549517f532a318043e5d"
+    },
+    "barbell-romanian-deadlift": {
+      "size": 65050,
+      "sha256": "099e22fedee5656edfb6ec421628d6a9ce22fce8078c6b26bfd6ba1d3451ed76"
+    },
+    "barbell-shrug": {
+      "size": 32246,
+      "sha256": "4e3dc723705ab06f2c0a72eb49207e1ff80835485c496caaaca066ec92fa7015"
+    },
+    "barbell-step-up": {
+      "size": 65967,
+      "sha256": "d99a8f331245e940ce93f206449105611cacf75b16d3d9ce8db4306cb794e3bb"
+    },
+    "barbell-stiff-leg-deadlift": {
+      "size": 68610,
+      "sha256": "90a3d9d1269fa226b6f545769cad55b132c96296cccfc88ef4d1b48410e27e07"
+    },
+    "barbell-upright-row": {
+      "size": 61263,
+      "sha256": "4d60137547940fb47d033fabd17b70096e315f7af7055ceb69d70ba3c3d5ba0d"
+    },
+    "barbell-walking-lunge": {
+      "size": 112563,
+      "sha256": "3ff6aa652df7a1d08479ac92a8a9fdad8ad225681992a9d618d27e6f781dd19c"
+    },
+    "bench-dip": {
+      "size": 41971,
+      "sha256": "f039dc892e2b6659d7ec3a0618de98595efe8522b23b2cb47026ee356f1f9832"
+    },
+    "bent-over-barbell-row": {
+      "size": 59762,
+      "sha256": "8341fb0e6d07676ad244bcd06465eefd3359c0e64d1377a45c6afaef734670a3"
+    },
+    "bent-over-dumbbell-row": {
+      "size": 45727,
+      "sha256": "653fb1499d8705a13bfaaafbdf84aeb003689e2bbd678aa1f8daee8785c4eba3"
+    },
+    "bicycle-crunch": {
+      "size": 59062,
+      "sha256": "4ccf43f8a599979ce41305cc4345a3c88444905fc288ea739b41a824919a0f4d"
+    },
+    "bodyweight-squat": {
+      "size": 88844,
+      "sha256": "cb224ab99ff8ab441ea0cc630d88f1bc7e9a1593e4d912800949417f84344f1c"
+    },
+    "bodyweight-walking-lunge": {
+      "size": 102958,
+      "sha256": "844bca9e409c2ee6a5ae6f87d022fb68482313b4f5363a9eb7f8bf92e19f2fa8"
+    },
+    "cable-crossover": {
+      "size": 44430,
+      "sha256": "8397fcb166bb63624021c246c5a116886ca62de964f0c90d6f7bab39853a27c2"
+    },
+    "cable-curl": {
+      "size": 41448,
+      "sha256": "8efac357b9cb764f95d232516bb324b7bd523e9102e309bed453628601875bce"
+    },
+    "cable-deadlift": {
+      "size": 55576,
+      "sha256": "b3a7bc8f8b290299bfd2551956ebcee93af0293fd06f8a31fe8e5dc6f8e3109c"
+    },
+    "cable-front-raise": {
+      "size": 41332,
+      "sha256": "247650dcd01b3e391702ef441383513e4846d009412e9b4b8d14e67a551ae254"
+    },
+    "cable-lateral-raise": {
+      "size": 67557,
+      "sha256": "2e68b4276551943632366eef9b4bb9421ac714add112f1109fd088335e427ba8"
+    },
+    "cable-pull-through": {
+      "size": 45788,
+      "sha256": "e9f6ddbd1759432b77e03d3b2d692d53d101494d42735e04b11fdddbf8e1a7af"
+    },
+    "cable-rear-delt-fly": {
+      "size": 44864,
+      "sha256": "41512647025ed3ded9cfc8ec5ac20bb1e45e8fda8d340c0db1a1f837297ce755"
+    },
+    "cable-rope-hammer-curl": {
+      "size": 41439,
+      "sha256": "e7d1eed6e983216c8359c614204fb5e0dddda449d22302095088eaae99ba9394"
+    },
+    "cable-rope-overhead-triceps-extension": {
+      "size": 40418,
+      "sha256": "cf66cc0c9a6fa3e5726e118a4290f9c4e16b85c980457b43e1492f3af34a6de4"
+    },
+    "captains-chair-leg-raise": {
+      "size": 54475,
+      "sha256": "2a831d04f2d63106d98f1fb3904c5ab52e29851d7d7a85553e949f0ff3a5b4d2"
+    },
+    "chest-dip": {
+      "size": 46977,
+      "sha256": "06a67dffa24061bca5da1f8acaedd6a4fbdd8dd5e4b3c84329a39ec346b6be84"
+    },
+    "chest-supported-t-bar-row": {
+      "size": 50943,
+      "sha256": "afb797d269b2adabc82cf538842f166f4d7d9b7ff4f6b64cbe952a24d114e11e"
+    },
+    "chin-up": {
+      "size": 45302,
+      "sha256": "0a6d42e903d9e2856e54f4bf87bc98fae414116e23d88cde852995317ad33dfc"
+    },
+    "close-grip-barbell-bench-press": {
+      "size": 59455,
+      "sha256": "33b36c4f13c0bbf6158518f6b9cfd37c5e6be5ac09507dd9396e14e6bcd952fa"
+    },
+    "close-grip-lat-pulldown": {
+      "size": 45682,
+      "sha256": "7f8a5c06c81aa989fa5687aab94383203966684e67857919b03f0dcb1f36a579"
+    },
+    "close-grip-push-up": {
+      "size": 39815,
+      "sha256": "2083c422babca51fde12a941d79b2e88c4de0d6090a3f59a433888943551dfe3"
+    },
+    "concentration-curl": {
+      "size": 34100,
+      "sha256": "9c7999e54022fcc4af91d401134aca9c7968023e7d26c511d129e5d100011a60"
+    },
+    "cross-body-crunch": {
+      "size": 79318,
+      "sha256": "bcb0c7f0c79615a26be1165ed9b55e42149885979464dd6b440d8c690c05fac1"
+    },
+    "cross-body-hammer-curl": {
+      "size": 66392,
+      "sha256": "61dd121e8b86102570a2e70f542cd0358bc08f5dcf99a7aa163fb32b59999fa8"
+    },
+    "crunch": {
+      "size": 25677,
+      "sha256": "1a4489466213f25ead58f2cb3f9b1e2352c2d18f9d00e0e6b629804aab01ecb6"
+    },
+    "dead-bug": {
+      "size": 73380,
+      "sha256": "e71b834771d4fd95fb6bbad3cfe2a99eb71ab706f9b84cf1c8fdb854d3a28acd"
+    },
+    "decline-barbell-bench-press": {
+      "size": 47755,
+      "sha256": "666b225f8c17679c83e857a04fd99a9b87ce931c0cc732af9ee91ca8104cda4f"
+    },
+    "decline-dumbbell-bench-press": {
+      "size": 33194,
+      "sha256": "ec8ea3e3974ce579aa0edb58b90a32a41ce80e8be09faa656e728f0f4b7b7739"
+    },
+    "decline-dumbbell-fly": {
+      "size": 39690,
+      "sha256": "a51631a1cb272c79cdcdd14bff86067c3201706ff4fe2317b931044b0e8f7fcc"
+    },
+    "drag-curl": {
+      "size": 48567,
+      "sha256": "723586c27dfdaba67555979a7f817a61bb81c3a86170c09ad23bee97b9a8a5bc"
+    },
+    "dumbbell-bench-press": {
+      "size": 39380,
+      "sha256": "ee0bfee859db1c905c9973dbeddf271db1a603acd2ff7a38376932ce7c01d242"
+    },
+    "dumbbell-biceps-curl": {
+      "size": 62670,
+      "sha256": "181feacc9ab96f02f5efd39f1ddf767d3e638b9482767ecfff39736621d5820f"
+    },
+    "dumbbell-bulgarian-split-squat": {
+      "size": 60029,
+      "sha256": "c6add9dca5eb64a153c2eb5813cd6fd1d202ec2f0105cc501ff101a1a56e6fbf"
+    },
+    "dumbbell-floor-press": {
+      "size": 32177,
+      "sha256": "e5bc13e4daf2f20d8564b38556eb25d73519d7e7a290d0371af4cb50361beb0e"
+    },
+    "dumbbell-fly": {
+      "size": 46049,
+      "sha256": "bfe0af4a0ca982b537c28a7ce2f6a568eb59d94ce5bc5c1ee4afd82d4e01fc9a"
+    },
+    "dumbbell-forward-lunge": {
+      "size": 75840,
+      "sha256": "9a8be04b590e6e1c4ede7fed47fc55b28e0731d10ab2bcf47497672db3554387"
+    },
+    "dumbbell-front-raise": {
+      "size": 56830,
+      "sha256": "814f20588624aa034681f40516a873f31efd148f940e8b7bdb5e8555bf0bf30b"
+    },
+    "dumbbell-lateral-raise": {
+      "size": 50485,
+      "sha256": "4a0a7a231f51b33bfa6dd19a14bdab98e1e4362a3bae25f5e600bc7ad5c7c7a1"
+    },
+    "dumbbell-plie-squat": {
+      "size": 52401,
+      "sha256": "1d4c0632d72c272c8c25104296a8dd32949d67c46ef65eb958249042dc193f2d"
+    },
+    "dumbbell-pullover": {
+      "size": 43695,
+      "sha256": "b48baed31f75e01514e6845960693c1077697aa23d2f52df50995ddd9348ada1"
+    },
+    "dumbbell-reverse-lunge": {
+      "size": 70926,
+      "sha256": "25da6dead51f26f04a5e6db408faf40d867f19ac713b92ff25ecf9edce96b9fe"
+    },
+    "dumbbell-shrug": {
+      "size": 21880,
+      "sha256": "94017a70e45af9d01eee56c8a8db7ee2f4bcd48b4c8f02ef63aaecec15bc2ab8"
+    },
+    "dumbbell-side-bend": {
+      "size": 61176,
+      "sha256": "5e376c8bef05e36467bf09cf7ac65bc6f5bf95f86593f11790ef29293b109a42"
+    },
+    "dumbbell-squat": {
+      "size": 71828,
+      "sha256": "310af1627c8c5b863e9db85525f11367564a4a0ef995d7992a99eab63bc310de"
+    },
+    "dumbbell-step-up": {
+      "size": 63380,
+      "sha256": "8151a7f7402a8dccaa64444c6d51f3443100d27e19009668cba832ac3d13a7fc"
+    },
+    "dumbbell-stiff-leg-deadlift": {
+      "size": 52852,
+      "sha256": "32f19a30e4eb345ac97343231f9055c18109c78fb5423c3a1189bd1e0bffc938"
+    },
+    "dumbbell-triceps-kickback": {
+      "size": 42857,
+      "sha256": "a0d110041c104ef37325481b96c41dd62bce7088a6f96eb1adac9eedf248499c"
+    },
+    "dumbbell-upright-row": {
+      "size": 49994,
+      "sha256": "0be09ecefdcb3ee74cb88390ec7938bbfc0539384ca512498f41c55dfc15c21e"
+    },
+    "ez-bar-curl": {
+      "size": 61367,
+      "sha256": "22816920850220af0233bacd70c5eddbe47b8539275f534fd7b83b1b23e2fdea"
+    },
+    "ez-bar-skull-crusher": {
+      "size": 49797,
+      "sha256": "eff47bb8b2c6e1d88f1e3a6a6a77036ab6f65502cfa4a89e9625548ffa992248"
+    },
+    "face-pull": {
+      "size": 35816,
+      "sha256": "51937ef6411cb05bc0e8a48873c376c97f760978b34c3e7bbdfae251a69cf35f"
+    },
+    "farmers-walk": {
+      "size": 48306,
+      "sha256": "f81d6bbdb4115da33123e908ec3ec6297b585fa8cadaec2257a9d9caa70789d7"
+    },
+    "feet-elevated-push-up": {
+      "size": 37531,
+      "sha256": "28fd6f23a825937750a9141c7eb5137dd44d0244d35f14870e2dc09f5d43a4aa"
+    },
+    "front-plate-raise": {
+      "size": 51588,
+      "sha256": "2ebfa15f4510284a6b5b25c551de3616e7d60be44ba85aa6062c4e909b72b055"
+    },
+    "glute-bridge": {
+      "size": 31075,
+      "sha256": "9fff832fa4e303e655825a3c39d8af3f073106daa5508cdbde81d088f1db7be3"
+    },
+    "glute-kickback": {
+      "size": 32243,
+      "sha256": "d1a291b678aa604a8532bc34674adfdccac7000e40cde27594c41fa4ad0060d5"
+    },
+    "goblet-squat": {
+      "size": 73898,
+      "sha256": "d69a6645627c186febab2be4d2be276e83adc00fda26efc68f0bd29306cb5f07"
+    },
+    "good-morning": {
+      "size": 66269,
+      "sha256": "cea638b5f000a83dec92b919327b03646a49d5a9f045186ca32c84b9ad7b62a8"
+    },
+    "hack-squat": {
+      "size": 63399,
+      "sha256": "5f19af26d1bf54b6424b992e3d558558a514ea307c111e2be28cbb9fc2552ea2"
+    },
+    "hammer-curl": {
+      "size": 64911,
+      "sha256": "339f9645c5142ed8d4ee8752b438fd0ab090a131e427335f14672f10362141e1"
+    },
+    "hanging-leg-raise": {
+      "size": 46827,
+      "sha256": "bfb3c73a3ae9a0067377d4f4153b03deafacba63aa801ef3586be695afc37eb3"
+    },
+    "hip-abduction-machine": {
+      "size": 42010,
+      "sha256": "b4ddcaadb6b3da4e9b251ce6e6373d5d7f0bb2e6b7a30833b2db8dd9520b5a3f"
+    },
+    "hip-adduction-machine": {
+      "size": 41257,
+      "sha256": "82d0533de6b2eb914d521f259f6334bd7ba292ba3804552f0cf569bab606627b"
+    },
+    "incline-barbell-bench-press": {
+      "size": 62739,
+      "sha256": "b6d99d28c97d80a81c6edfb3e1000b7e8424f151181b02db4926df520899e6fb"
+    },
+    "incline-dumbbell-curl": {
+      "size": 49637,
+      "sha256": "5a6fa20818978ee1db4c81939b4dd6ce67bd576fdfb0412500ed40c53e1afbde"
+    },
+    "incline-dumbbell-fly": {
+      "size": 46339,
+      "sha256": "eaeb6f0d4cc3185356d27145a31e01ec408923ef85a56f1d2309ecf1d537eafa"
+    },
+    "incline-dumbbell-press": {
+      "size": 44404,
+      "sha256": "f0137b4b0e320f0f14c4ebb5a19b376ff7d89cf783630c48c5862cc303fdb3d3"
+    },
+    "incline-dumbbell-row": {
+      "size": 41774,
+      "sha256": "20e70acc2ac23078a0837b512b82b25b2eff6c0487bef97f7d1b4763ae79d543"
+    },
+    "incline-hammer-curl": {
+      "size": 49910,
+      "sha256": "4e39a4f933d57ddd16c49d14a7c1fd10eaaa0b03c4071a0432af4b64ae262882"
+    },
+    "incline-hammer-grip-dumbbell-press": {
+      "size": 46291,
+      "sha256": "4b13b60eafc361a95fd374a3a1b5f36f185cb5cfd8374b97f26a1e1c966a85d4"
+    },
+    "incline-push-up": {
+      "size": 42651,
+      "sha256": "ed8dd3a23b56d6f589ba90f11e2726a4c1c878948e4a30a4cb5fe2eb5b582819"
+    },
+    "incline-reverse-fly": {
+      "size": 49967,
+      "sha256": "90c5652200605f15fe7234b9fef0371758202b1aa1d602937477cae7a5f53881"
+    },
+    "inverted-row": {
+      "size": 52716,
+      "sha256": "1922caa3db43fcb026bb2017c59a4276ec22bd4b510ca8952fef5f0b7fe85a49"
+    },
+    "jackknife-sit-up": {
+      "size": 69858,
+      "sha256": "c94150277f9efb2fe78bf72b3784d5215683ea0821c2e6b43592122a5713cc89"
+    },
+    "jump-squat": {
+      "size": 48118,
+      "sha256": "df3192aa4cd808cd53df479840e61f0f5a2ddd26306a3354beff2599969ff1eb"
+    },
+    "kettlebell-thruster": {
+      "size": 60103,
+      "sha256": "272ac78c65cfdbc1aa20216aa9dab8406d567ea64e9ec00b633890853b801271"
+    },
+    "kneeling-cable-crunch": {
+      "size": 40963,
+      "sha256": "2ab8e28d0494a2b5e3f6f78febfbbde71e9139c7d52a6ce01eafe18acd120ec9"
+    },
+    "leg-extension": {
+      "size": 54052,
+      "sha256": "ca6a3fd906ec6ad3410cbee095a306828e3cbbb2b65bedb0e897037798713cb6"
+    },
+    "leg-press": {
+      "size": 48222,
+      "sha256": "257fcc16739883bccece4ed5cbff3d99146fa758b68b569af50e10b7ed6d1990"
+    },
+    "leg-press-calf-raise": {
+      "size": 34204,
+      "sha256": "9c39a61abbfbe45a50f36b4c78574a4f223a71529d9fcd0752fe3fabf654d4cb"
+    },
+    "lever-chest-press": {
+      "size": 55936,
+      "sha256": "e7aa294bab3684b1c39a0abfeaa1181887c02ce31d70daa0c943425a5908e56f"
+    },
+    "lever-high-row": {
+      "size": 64077,
+      "sha256": "25e624840e360ce098ad10793a43646a2ea937428fcec2cd6b137198d567143b"
+    },
+    "lever-incline-chest-press": {
+      "size": 57826,
+      "sha256": "91a39019360d920dc84015251938986aa89eaafbf899173447ebd7526bfecd0a"
+    },
+    "lever-seated-row": {
+      "size": 58808,
+      "sha256": "a7f7bc30ea2a5b5cc30503f65d7b3c62821670b6aa5696de0fa3535edc6b3af8"
+    },
+    "lever-shoulder-press": {
+      "size": 62398,
+      "sha256": "350a2b1522a25cfabbb5965130254cf677bf316c113a62d22e413de697ec3c87"
+    },
+    "low-cable-crossover": {
+      "size": 42970,
+      "sha256": "4a675c5e7dfa5bd6cb29e603e214878cddc2330477ee4bece742400802c02fb9"
+    },
+    "lying-leg-curl": {
+      "size": 46203,
+      "sha256": "0a037d112fa524b6ab5f4538a35818290e126b875062c965d5dc5d5b8ce625bc"
+    },
+    "lying-leg-raise": {
+      "size": 48333,
+      "sha256": "f9a4058fca38c7cb742211cc97c4499832bc6d38ffe3b4f22ceb67e06d75889b"
+    },
+    "machine-chest-press": {
+      "size": 60697,
+      "sha256": "561baf9e23a05ebfa18ced3f7ec0582985b102263115c8be103d1dea0cb1e5c6"
+    },
+    "machine-preacher-curl": {
+      "size": 44358,
+      "sha256": "7d2e5553693c10a0a2098de9f613fc1b77cb1e9cc67b3aca4f59d83a6ace7025"
+    },
+    "machine-triceps-extension": {
+      "size": 39643,
+      "sha256": "f1500658585b59b00027c1edcb1149911597f951615e3d3fd5909e5632d73ba9"
+    },
+    "mountain-climber": {
+      "size": 47213,
+      "sha256": "a23daabbe229c51c8e38d706f738026b3cd4de1f5b60dfbef08df1e122c9693c"
+    },
+    "neutral-grip-dumbbell-bench-press": {
+      "size": 40418,
+      "sha256": "ad23adb044a4134ce72cef5d2f013461c3518b7a3d2c51a60d98772adad1357a"
+    },
+    "one-arm-dumbbell-row": {
+      "size": 48767,
+      "sha256": "81e64063f2a8af1f5c4b7e8ca9c25c42e51795b0ec577736930fc82f3e745eaa"
+    },
+    "one-arm-kettlebell-swing": {
+      "size": 55493,
+      "sha256": "9a0d63cc99a4fac2f408301c7fcb4d2513f49e3ce6d33d94043f9c0b352664d8"
+    },
+    "overhead-squat": {
+      "size": 58599,
+      "sha256": "062b89cddf92192502664896e20ef6b99fbb329b60a5eb1dcae2e7de8d9e3fe1"
+    },
+    "pallof-press": {
+      "size": 34282,
+      "sha256": "405a58e58f7ccad59084363e5f51da5cac3cdbda53c8624d78171bca7afca338"
+    },
+    "pec-deck-fly": {
+      "size": 63192,
+      "sha256": "f32ac876d454e27d2b8a587b08040c14b03aa6b3ad3ec3776cdf32e5573854a1"
+    },
+    "plank": {
+      "size": 14843,
+      "sha256": "c34104e9247edc747f7e4f681277163fdf7b1a96761f78ed2c6270526d57783a"
+    },
+    "preacher-curl": {
+      "size": 58142,
+      "sha256": "bdae418bc493a10b55c16e98564020e90d66bcc25ffae0ecb7b8ba40ac7d4e22"
+    },
+    "pull-up": {
+      "size": 46895,
+      "sha256": "ae5025fbfa4e364d4240c56a5447710672aedcd85443a2a0e3acf7900287a423"
+    },
+    "push-press": {
+      "size": 59813,
+      "sha256": "5d593bed9088d06e3b1d70ef87d111fe4a82d64f5918da62e463a4ab77a41a58"
+    },
+    "push-up": {
+      "size": 38766,
+      "sha256": "92269cbf292cce530d9efcf87a99cbabf166911c276a4e83dc306d372ec221ca"
+    },
+    "rack-pull": {
+      "size": 67353,
+      "sha256": "4bff2ac1571a7c703370a3f99be5f7e84fedcafbc48c0608303942ab98ea3974"
+    },
+    "reverse-barbell-curl": {
+      "size": 61002,
+      "sha256": "f1dd62a8714d50d2d7593aaae9d52a7a6add7147a13ec372183e43a40ec34ff8"
+    },
+    "reverse-crunch": {
+      "size": 32065,
+      "sha256": "32974fa417ca06dc012581291a0d9723a2fbfe5157231dee381d31bce59a5a76"
+    },
+    "reverse-grip-barbell-row": {
+      "size": 64073,
+      "sha256": "024d6db0e57b53fda8212b9238ab8fb3c6293d65b7a400e27d99c2ebddf4fee1"
+    },
+    "reverse-grip-triceps-pushdown": {
+      "size": 29673,
+      "sha256": "1e7c47bec6e64e9e7a26ce2e8169899dd97222a76d2b5838342d857a49e1350b"
+    },
+    "reverse-machine-fly": {
+      "size": 59452,
+      "sha256": "c84fb1bb3469c15b2299572afd29994db56d3b0da619c6716df47c8e34ae69f5"
+    },
+    "rope-triceps-pushdown": {
+      "size": 33264,
+      "sha256": "9fa899290833ea9d0baa6c29df6170d4da7c62c738d6f87024849a134607f322"
+    },
+    "russian-twist": {
+      "size": 46453,
+      "sha256": "623aeadddda0266dfa0b4e469139a926d78cf3cb77469b986a22fc3f5509b761"
+    },
+    "seated-barbell-shoulder-press": {
+      "size": 67936,
+      "sha256": "224110e703373331995d0a7920d54924051c06358c2d61c3880d12cf8d85b59f"
+    },
+    "seated-cable-chest-press": {
+      "size": 39358,
+      "sha256": "02da987e24a8a530d5a7c9c43f653c281579e10b316d57af54acdc29fa6a8df1"
+    },
+    "seated-cable-row": {
+      "size": 45079,
+      "sha256": "bbd26cb4bd92e333217d908323900ba2a6c58ea02216cd9a25160e4bc32b6b38"
+    },
+    "seated-cable-shoulder-press": {
+      "size": 42920,
+      "sha256": "bb47f0f5fea260b1e1cd20ecbb869322e7cdf8b791b7fb5678140a0bf47e49d2"
+    },
+    "seated-calf-raise": {
+      "size": 38123,
+      "sha256": "3e7dea7a81c94ca11f5644661ad5651b463b246582a28d21b890032da2458d8d"
+    },
+    "seated-dumbbell-curl": {
+      "size": 60938,
+      "sha256": "d5a915a456ca48f0174922a2258a932f5ccca8a531e4301cfd85f25287bff132"
+    },
+    "seated-dumbbell-lateral-raise": {
+      "size": 50843,
+      "sha256": "d619e991fa2a6bf170f40c870e869dde8a356d36bc4b7c69d6cb89198d16cb93"
+    },
+    "seated-dumbbell-shoulder-press": {
+      "size": 43889,
+      "sha256": "cfec7343a2f9c867e85fd028bedfa251e31b0e24dc6b142b894b0d204c294400"
+    },
+    "seated-leg-curl": {
+      "size": 50267,
+      "sha256": "b3caf7625183ad5ffc0620aaa26e01076618c32017517fd1ed569f48123f584c"
+    },
+    "seated-rear-delt-raise": {
+      "size": 54764,
+      "sha256": "fa6cdd2b5ce96a8520e24468971bbfb3fd3a8f656687a4f44990787639c2d3fa"
+    },
+    "side-plank": {
+      "size": 20773,
+      "sha256": "356295c8b836cf4c747fb91e9ac9e6d48caa1f1a2219b5c49473579a803cdfe2"
+    },
+    "single-leg-dumbbell-deadlift": {
+      "size": 68632,
+      "sha256": "789a06e2d9436eb5c60d508e448d6d1afc017acd4b10e8793684a45921e8eb15"
+    },
+    "single-leg-glute-bridge": {
+      "size": 38219,
+      "sha256": "36b76cfe65361c3e9c6faa6a7b3786fc7cab2a1fe0967fdb9ac5bae31103cdd3"
+    },
+    "sit-up": {
+      "size": 41863,
+      "sha256": "1ff9bf7de545ee56dbf472916a74fbea9c328df24bf96819fa499c567ad7ca1d"
+    },
+    "skull-crusher": {
+      "size": 53575,
+      "sha256": "d2311777ff35c320a2512d2f0b7a96a98dd4ddc935d0f95b5e7ceb707147a320"
+    },
+    "smith-machine-bench-press": {
+      "size": 45231,
+      "sha256": "5c2f66c256581333320f2eb50d44963b4b440e61958d8eb05af305283b714e87"
+    },
+    "smith-machine-bent-over-row": {
+      "size": 54658,
+      "sha256": "6659a20fe4714a2c62377abebb031db336d9c1829a91229e350112a2c3ad06f9"
+    },
+    "smith-machine-bulgarian-split-squat": {
+      "size": 55638,
+      "sha256": "b65269b33eb6384c3d2749043a2465af0f0b58e78f43289ada4c806ab9fb0b2c"
+    },
+    "smith-machine-incline-bench-press": {
+      "size": 50647,
+      "sha256": "0a3059f0ea495ee7aa218241fa9f151422da11232584717bf11bf2b19a5e827d"
+    },
+    "smith-machine-shoulder-press": {
+      "size": 54814,
+      "sha256": "bde55b976660f917016c4d6996687f0532aa0327538e50867aaf331728d606cd"
+    },
+    "smith-machine-squat": {
+      "size": 60046,
+      "sha256": "df171cdd324ea63b5f27eb3a969aa47ade35b385542a11bf52b7db20b48dc649"
+    },
+    "split-squat-jump": {
+      "size": 75608,
+      "sha256": "e808ce98951ae822613f6dbbbba4919a7aacb3666073482f70be60e23b2f1d9a"
+    },
+    "standing-cable-wood-chop": {
+      "size": 57732,
+      "sha256": "276cd5c521ee7540fd19ea776c9c6e0184c9469003e34e6125783ed9f044ed45"
+    },
+    "standing-calf-raise-machine": {
+      "size": 27762,
+      "sha256": "5d2fc16c70b6ce267f7e71c3d28a05c6b9aa1a93b2f63fb6bf948be9957e03e0"
+    },
+    "standing-dumbbell-calf-raise": {
+      "size": 32316,
+      "sha256": "3628c644cdefb3ed7dff5061f5564d255059d9a950c94c5925cd7e36d0e498bd"
+    },
+    "standing-dumbbell-shoulder-press": {
+      "size": 42710,
+      "sha256": "004d9d3886d22825e868df87f1b5afe18eb2b6356c91545b8a228db10e7cb4e8"
+    },
+    "standing-dumbbell-triceps-extension": {
+      "size": 24893,
+      "sha256": "f450060127ffdeb973b142d92d6a6969cd05e949f2b54b913a66f89e1a3eb9da"
+    },
+    "standing-military-press": {
+      "size": 58992,
+      "sha256": "11002df2cceb58056f88de87c34df82c48af14c6d589de27ed3005c7eff1a3c0"
+    },
+    "star-jump": {
+      "size": 53186,
+      "sha256": "33ccc27096db0a308d67a33ebed558bba8f26085b9997ebcc6d2a8ee9ab2a5c8"
+    },
+    "straight-arm-pulldown": {
+      "size": 47375,
+      "sha256": "9f9ada64390beca379baae98ac5ea8ff2687b7d653a8a299b183eb568aa418b0"
+    },
+    "sumo-deadlift": {
+      "size": 82388,
+      "sha256": "764ffa4af1c149eb46f6ed7aa40800d090b39621c1982935b3f427c0df54e076"
+    },
+    "superman": {
+      "size": 38621,
+      "sha256": "e76d5cac0d39f2d1947f8933686e195680eabf4951d9e9cf8ac54fa63f6ec78a"
+    },
+    "t-bar-row": {
+      "size": 52951,
+      "sha256": "5ba9f44f9d3b284a8e7f71c7326c5ef4e54952bcf9d0188ba89db22f46ecb817"
+    },
+    "toe-toucher": {
+      "size": 30714,
+      "sha256": "ca7a396f0fd61545df733ab5d1f6ad79c1c408c3382b08bec28dbf354d500d60"
+    },
+    "trap-bar-deadlift": {
+      "size": 79787,
+      "sha256": "a7a2081a66b92f60ce002e516c56f799bd25ee23646344b242f2ea02146e4379"
+    },
+    "triceps-dip": {
+      "size": 45042,
+      "sha256": "f5e0050ffc713b413872ff81a9e0ff9350cd4049edb860cdec73146462c74a99"
+    },
+    "triceps-pushdown": {
+      "size": 29404,
+      "sha256": "f3e7ba5d6365f9047579b3b5cc71f40469d25d9fbbafab1589d8281b9fbb4934"
+    },
+    "two-arm-kettlebell-press": {
+      "size": 38191,
+      "sha256": "504f8803b2198daf0b1ec0a5c9e91a3957e1de8b0206f1af7dcb3a6a5a9b2887"
+    },
+    "underhand-lat-pulldown": {
+      "size": 46288,
+      "sha256": "b091bcdc7435ede54ba5581bf2085d8ea0fe4632a73181619452cd8dfadc0912"
+    },
+    "v-bar-lat-pulldown": {
+      "size": 39123,
+      "sha256": "d1968b73fbd4fce5bf450b5dab24bd3281c41079099e9d736747992bdb9446ec"
+    },
+    "v-bar-pull-up": {
+      "size": 42647,
+      "sha256": "3e089728b4db280260b82d9b6e6356b54ccbbaddf31491002d084099dfddbd1a"
+    },
+    "wide-grip-barbell-bench-press": {
+      "size": 56071,
+      "sha256": "ea0b54c13d34defbc3d539738605fd3ef4f580cb0a09ce0fea9c7f875e5c7c20"
+    },
+    "wide-grip-lat-pulldown": {
+      "size": 45929,
+      "sha256": "f4c2bf2882f8c23c039dd970e856b159c051c33e2e0cf99aaefde9f55ef52be0"
+    },
+    "wide-push-up": {
+      "size": 35371,
+      "sha256": "cfb2119ee34202391cd7ac8b09fb57b2367fd1d57ca287e31b8c52eb83b02cff"
+    },
+    "zercher-squat": {
+      "size": 79461,
+      "sha256": "a63ad1c93d96a18e2de36611b2a2d84114d079b411a77d28d020f4b5fa27f92c"
+    },
+    "zottman-curl": {
+      "size": 79663,
+      "sha256": "043a65d424e2b9bf29750dca9b1897f879b9d0e348924d5878452b245ba878e7"
+    }
+  }
+}

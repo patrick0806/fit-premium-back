@@ -79,6 +79,7 @@ export const exerciseDetail = z.object({
     .object({
       id: z.uuid(),
       kind: z.enum(MediaKind),
+      animation: z.boolean().describe('Played on its own, in a loop.'),
       url: z.string().describe('Temporary address of the file.'),
       expiresAt: z.iso.datetime(),
     })

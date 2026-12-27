@@ -83,6 +83,8 @@ export const exerciseMedia = pgTable(
     status: mediaStatusEnum('status').notNull().default(MediaStatus.PENDING),
     /** A small version of a still image. Not counted in the space used. */
     hasThumbnail: boolean('has_thumbnail').notNull().default(false),
+    /** A demonstration without sound, played on its own and in a loop. */
+    isAnimation: boolean('is_animation').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

@@ -17,6 +17,7 @@ lerna-debug.log*
 
 # Files uploaded in development
 /uploads
+/.seed-cache
 
 # OS
 .DS_Store

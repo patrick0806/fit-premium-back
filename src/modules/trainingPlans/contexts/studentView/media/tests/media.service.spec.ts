@@ -31,7 +31,12 @@ describe('ViewOwnMediaService', () => {
 
     expect(plans.mocks.findStudentItem).toHaveBeenCalledWith('org', 's', 'item');
     expect(files.mocks.findVisible).toHaveBeenCalledWith('org', 'media');
-    expect(Object.keys(found)).toEqual(['kind', 'url', 'expiresAt']);
+    expect(Object.keys(found)).toEqual([
+      'kind',
+      'animation',
+      'url',
+      'expiresAt',
+    ]);
   });
 
   it.each([

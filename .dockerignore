@@ -8,4 +8,5 @@ coverage
 *.log
 storage
 uploads
+.seed-cache
 README.md

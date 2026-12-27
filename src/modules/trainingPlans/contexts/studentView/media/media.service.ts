@@ -30,7 +30,8 @@ export class ViewOwnMediaService {
       item.mediaId,
     );
     if (!media) throw notFound();
-    const { kind, url, expiresAt } = await this.signer.sign(media);
-    return { kind, url, expiresAt };
+    const { kind, animation, url, expiresAt } =
+      await this.signer.sign(media);
+    return { kind, animation, url, expiresAt };
   }
 }

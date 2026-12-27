@@ -19,7 +19,7 @@ export type NewMedia = Pick<
   ExerciseMedia,
   'id' | 'kind' | 'contentType' | 'size' | 'status'
 > &
-  Partial<Pick<ExerciseMedia, 'hasThumbnail'>>;
+  Partial<Pick<ExerciseMedia, 'hasThumbnail' | 'isAnimation'>>;
 
 export interface MediaReservation {
   outcome: 'saved' | 'storage_full' | 'no_organization';

@@ -1,0 +1,1 @@
+ALTER TABLE "exercise_media" ADD COLUMN "is_animation" boolean DEFAULT false NOT NULL;

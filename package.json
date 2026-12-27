@@ -25,6 +25,7 @@
     "admin:disable": "node scripts/admin.mjs disable",
     "admin:reset": "node scripts/admin.mjs reset",
     "catalog:sync": "node scripts/catalog-sync.mjs",
+    "seed": "node scripts/seed.mjs",
     "organization:delete": "node scripts/organization-delete.mjs",
     "organization:slug": "node scripts/organization-slug.mjs",
     "media:thumbnails": "node scripts/media-thumbnails.mjs",

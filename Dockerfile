@@ -16,6 +16,8 @@ FROM node:22-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=prod
 ENV PORT=3005
+# The process cannot write in /app: the downloads of the seed go here.
+ENV SEED_CACHE_DIR=/tmp/seed-cache
 
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -25,6 +27,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/src/config/database/migrations ./migrations
 COPY --from=build /app/scripts/migrate.mjs ./scripts/migrate.mjs
 COPY --from=build /app/scripts/catalog-sync.mjs ./scripts/catalog-sync.mjs
+COPY --from=build /app/scripts/seed.mjs ./scripts/seed.mjs
 COPY --from=build /app/scripts/operator.mjs ./scripts/operator.mjs
 COPY --from=build /app/scripts/admin.mjs ./scripts/admin.mjs
 COPY --from=build /app/scripts/organization-delete.mjs ./scripts/organization-delete.mjs
