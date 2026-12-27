@@ -70,6 +70,7 @@ export function fakePlans() {
     seatForPlan: vi.fn().mockResolvedValue(true),
     lockStudent: vi.fn().mockResolvedValue(true),
     findStudentPlan: vi.fn().mockResolvedValue(null),
+    catalogExercises: vi.fn(),
     libraryExercises: vi.fn().mockResolvedValue([exercise({ mediaId: 'new' })]),
     holdMedia: vi.fn().mockResolvedValue(true),
     insert: vi.fn().mockResolvedValue('new-plan'),

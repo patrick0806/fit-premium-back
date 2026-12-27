@@ -75,6 +75,41 @@ async function invited(studentId: string, email: string, phone: string) {
 }
 
 describe('anamnesis', () => {
+  it('tells the personal what the student did, only once unread', async () => {
+    const student = await register('lia@example.com', '11987654321', {
+      forAnamnesis: true,
+    });
+    const session = await invited(
+      student.body.id,
+      'lia@example.com',
+      '11987654321',
+    );
+    await api.request('POST', '/student/anamnesis', {
+      token: session.body.accessToken,
+      body: { consentVersion: ANAMNESIS_VERSION, answers },
+    });
+    const news = () =>
+      api.request('GET', '/organization/notifications', { token: ana.token });
+
+    const first = await news();
+    expect(first.body.unread).toBe(2);
+    expect(first.body.items.map((item: { type: string }) => item.type)).toEqual(
+      ['ANAMNESIS_ANSWERED', 'ACCESS_CREATED'],
+    );
+    expect(JSON.stringify(first.body)).not.toContain('chestPain');
+
+    await api.request('POST', '/organization/notifications/seen', {
+      token: ana.token,
+    });
+    expect((await news()).body.unread).toBe(0);
+
+    const other = await createCoach(api, 'outro@example.com');
+    const theirs = await api.request('GET', '/organization/notifications', {
+      token: other.token,
+    });
+    expect(theirs.body.items).toEqual([]);
+  });
+
   it('takes a student from the link to a seat only with a plan', async () => {
     // One seat, so that the second plan has none left.
     await api.query(

@@ -36,6 +36,8 @@ export interface PlanWriter {
   findStudentPlan(studentId: string): Promise<PlanTree | null>;
   /** The ones visible to the organization, held until the end. */
   libraryExercises(ids: string[]): Promise<Exercise[]>;
+  /** Global ones, by their key in the versioned catalog. */
+  catalogExercises(keys: string[]): Promise<Exercise[]>;
   /** `false` when one of the files cannot be used. Keeps them from removal. */
   holdMedia(ids: string[]): Promise<boolean>;
   insert(studentId: string | null, rows: PlanRows): Promise<string>;
@@ -92,6 +94,18 @@ export function planWriter(
         )
         .for('update');
       return plan ? loadTree(tx, plan) : null;
+    },
+
+    catalogExercises(keys) {
+      return tx
+        .select()
+        .from(exercises)
+        .where(
+          and(
+            isNull(exercises.organizationId),
+            inArray(exercises.catalogKey, keys),
+          ),
+        );
     },
 
     libraryExercises(ids) {

@@ -94,6 +94,8 @@ export class AnamnesesRepository {
           organizationId,
           studentId,
           author: MeasurementAuthor.STUDENT,
+          // The instant of the answer, so it is told as one thing only.
+          createdAt: now,
         });
       }
       return true;

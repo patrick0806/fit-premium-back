@@ -55,6 +55,7 @@ describe('life of a student', () => {
       slug: coach.slug,
       anamnesisOnly: false,
       anamnesisPending: false,
+      coachWhatsapp: null,
     });
     expect((await accept(api, coach, token)).body.code).toBe('link_invalid');
 

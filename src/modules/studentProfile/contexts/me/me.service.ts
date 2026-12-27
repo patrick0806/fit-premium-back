@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import {
   AnamnesesRepository,
+  BrandsRepository,
   OrganizationsRepository,
   StudentsRepository,
 } from '@shared/repository';
 import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
 import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
+import type { PageContent } from '@shared/brand/pageContent.schema';
 import { studentNotFound } from '@shared/students/errors';
 import type { StudentProfileDto } from '../profile.schema';
 
@@ -16,6 +18,7 @@ export class StudentProfileService {
     private readonly organizationsRepository: OrganizationsRepository,
     private readonly legal: LegalAcceptanceService,
     private readonly anamneses: AnamnesesRepository,
+    private readonly brands: BrandsRepository,
   ) {}
 
   /** Field by field: the note of the personal and the password never leave. */
@@ -38,10 +41,18 @@ export class StudentProfileService {
       slug: organization.slug,
       pendingDocuments: await this.legal.pending({ studentId: id }),
       anamnesisOnly,
+      coachWhatsapp: await this.coachWhatsapp(organizationId),
       anamnesisPending: (await this.anamneses.list(organizationId, id)).some(
         (row) => !row.answeredAt,
       ),
     };
+  }
+
+  /** The number the personal chose to publish on the brand page. */
+  private async coachWhatsapp(organizationId: string): Promise<string | null> {
+    const records = await this.brands.findByOrganizationId(organizationId);
+    const content = records?.page?.content as Partial<PageContent> | undefined;
+    return content?.contact?.whatsapp || null;
   }
 
   async rename({ id, organizationId }: StudentPrincipal, name: string) {

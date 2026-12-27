@@ -14,6 +14,10 @@ export const studentProfileResponse = z.object({
   pendingDocuments: pendingDocumentsSchema,
   anamnesisOnly: z.boolean().describe('No training until a plan is given.'),
   anamnesisPending: z.boolean(),
+  coachWhatsapp: z
+    .string()
+    .nullable()
+    .describe('Digits only, from the brand page; `null` when not given.'),
 });
 export type StudentProfileDto = z.infer<typeof studentProfileResponse>;
 

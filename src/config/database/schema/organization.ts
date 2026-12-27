@@ -23,6 +23,10 @@ export const organizations = pgTable('organizations', {
     .notNull()
     .unique()
     .default(sql`substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)`),
+  /** When the personal last read what the students did. */
+  notificationsSeenAt: timestamp('notifications_seen_at', {
+    withTimezone: true,
+  }),
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
     .notNull(),

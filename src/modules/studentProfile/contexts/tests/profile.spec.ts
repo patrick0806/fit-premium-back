@@ -53,6 +53,11 @@ describe('student profile', () => {
       } as never,
       legal as never,
       { list: vi.fn().mockResolvedValue([{ answeredAt: null }]) } as never,
+      {
+        findByOrganizationId: vi.fn().mockResolvedValue({
+          page: { content: { contact: { whatsapp: '11987654321' } } },
+        }),
+      } as never,
     );
 
     await expect(service.execute(principal)).resolves.toEqual({
@@ -63,6 +68,7 @@ describe('student profile', () => {
       pendingDocuments: [],
       anamnesisOnly: false,
       anamnesisPending: true,
+      coachWhatsapp: '11987654321',
     });
     expect(legal.pending).toHaveBeenCalledWith({ studentId: 's1' });
   });
@@ -71,6 +77,7 @@ describe('student profile', () => {
     const students = { update: vi.fn() };
     const service = new StudentProfileService(
       students as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,
@@ -90,6 +97,7 @@ describe('student profile', () => {
     const service = new StudentProfileService(
       { findById: vi.fn().mockResolvedValue(found) } as never,
       { findById: vi.fn().mockResolvedValue(organization) } as never,
+      {} as never,
       {} as never,
       {} as never,
     );

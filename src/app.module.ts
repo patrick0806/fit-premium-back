@@ -31,6 +31,7 @@ import { TrainingPlansModule } from '@modules/trainingPlans/trainingPlans.module
 import { TrainingSessionsModule } from '@modules/trainingSessions/trainingSessions.module';
 import { AnamnesisModule } from '@modules/anamnesis/anamnesis.module';
 import { MeasurementsModule } from '@modules/measurements/measurements.module';
+import { NotificationsModule } from '@modules/notifications/notifications.module';
 import { OverviewModule } from '@modules/overview/overview.module';
 import { FilesModule } from '@modules/files/files.module';
 import { StudentAuthModule } from '@modules/studentAuth/studentAuth.module';
@@ -148,6 +149,7 @@ const servesFiles = (
     MeasurementsModule,
     AnamnesisModule,
     OverviewModule,
+    NotificationsModule,
     ...(servesFiles ? [FilesModule] : []),
     RouterModule.register([
       { path: 'auth', module: AuthModule },

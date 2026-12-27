@@ -14,6 +14,8 @@ import { UpdatePlanService } from './contexts/plans/update/update.service';
 import { ViewOwnMediaService } from './contexts/studentView/media/media.service';
 import { ViewOwnPlanService } from './contexts/studentView/plan/plan.service';
 import { StudentPlanViewController } from './contexts/studentView/studentView.controller';
+import { ReadyTemplatesController } from './contexts/readyTemplates/readyTemplates.controller';
+import { ReadyTemplatesService } from './contexts/readyTemplates/readyTemplates.service';
 import { CreateTemplateService } from './contexts/templates/create/create.service';
 import { DeleteTemplateService } from './contexts/templates/delete/delete.service';
 import { GetTemplateService } from './contexts/templates/get/get.service';
@@ -25,6 +27,7 @@ import { UpdateTemplateService } from './contexts/templates/update/update.servic
 @Module({
   controllers: [
     TemplatesController,
+    ReadyTemplatesController,
     StudentPlansController,
     StudentPlanViewController,
   ],
@@ -37,6 +40,7 @@ import { UpdateTemplateService } from './contexts/templates/update/update.servic
     ListTemplatesService,
     GetTemplateService,
     CreateTemplateService,
+    ReadyTemplatesService,
     UpdateTemplateService,
     DeleteTemplateService,
     GetStudentPlanService,
