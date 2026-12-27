@@ -46,7 +46,7 @@ export class OverviewService {
       this.organizationsRepository.all(),
       this.plansRepository.catalog(),
     ]);
-    const all = rows.map((row) => toSummary(row, catalog, this.access, now));
+    const all = rows.map((row) => toSummary(row, catalog, this.access));
     const since = now.getTime() - 30 * DAY;
     const months = rows.map((row) => monthOf(row.createdAt));
     return {
@@ -66,8 +66,9 @@ export class OverviewService {
         organizations: months.filter((value) => value === month).length,
       })),
       activeStudents: rows.reduce((sum, row) => sum + row.activeStudents, 0),
-      atOrAboveLimit: all.filter((item) => item.seats.active >= item.seats.limit)
-        .length,
+      atOrAboveLimit: all.filter(
+        (item) => item.seats.active >= item.seats.limit,
+      ).length,
       recent: all.slice(0, 5),
     };
   }

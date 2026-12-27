@@ -15,6 +15,10 @@ export const registerStudentSchema = z.object({
   name: studentNameSchema,
   email: emailSchema,
   phoneNumber: phoneSchema.optional(),
+  forAnamnesis: z
+    .boolean()
+    .optional()
+    .describe('No free seat needed and no access invite by email.'),
 });
 export type RegisterStudentDto = z.infer<typeof registerStudentSchema>;
 

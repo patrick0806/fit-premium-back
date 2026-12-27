@@ -31,17 +31,21 @@ const limitReached = { status: 409, errorCode: 'student_limit_reached' };
 const unavailable = { status: 403, errorCode: 'access_unavailable' };
 
 describe('plan and seats', () => {
-  it('starts in trial on the basic plan', async () => {
+  it('starts on the free plan, with one seat', async () => {
+    await api.reset();
+    const owner = await api.createOwner({}, true, { plan: 'FREE' });
+    token = owner.token;
+
     expect(await subscription()).toEqual({
-      plan: 'BASIC',
-      status: 'TRIAL',
-      trialEndsAt: expect.any(String),
+      plan: 'FREE',
+      status: 'FREE',
       blocked: false,
-      students: { active: 0, limit: 10, available: 10 },
-      priceCents: 6000,
+      students: { active: 0, limit: 1, available: 1 },
+      priceCents: 0,
       plans: [
-        { plan: 'BASIC', studentLimit: 10, priceCents: 6000 },
-        { plan: 'STANDARD', studentLimit: 30, priceCents: 10000 },
+        { plan: 'FREE', studentLimit: 1, priceCents: 0 },
+        { plan: 'BASIC', studentLimit: 10, priceCents: 3990 },
+        { plan: 'STANDARD', studentLimit: 30, priceCents: 7990 },
       ],
     });
   });
@@ -323,7 +327,7 @@ describe('isolation', () => {
     expect(response.status).toBe(404);
     expect(await subscription()).toMatchObject({
       plan: 'BASIC',
-      status: 'TRIAL',
+      status: 'ACTIVE',
     });
   });
 });

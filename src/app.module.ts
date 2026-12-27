@@ -29,6 +29,8 @@ import { StudentsModule } from '@modules/students/students.module';
 import { ExercisesModule } from '@modules/exercises/exercises.module';
 import { TrainingPlansModule } from '@modules/trainingPlans/trainingPlans.module';
 import { TrainingSessionsModule } from '@modules/trainingSessions/trainingSessions.module';
+import { AnamnesisModule } from '@modules/anamnesis/anamnesis.module';
+import { MeasurementsModule } from '@modules/measurements/measurements.module';
 import { OverviewModule } from '@modules/overview/overview.module';
 import { FilesModule } from '@modules/files/files.module';
 import { StudentAuthModule } from '@modules/studentAuth/studentAuth.module';
@@ -57,10 +59,9 @@ const DATABASE_LIMITS = {
 };
 
 /** Without a bucket, the application serves its own signed addresses. */
-const servesFiles = ([
-  EnviromentStage.DEVELOPMENT,
-  EnviromentStage.TEST,
-] as string[]).includes(process.env.NODE_ENV ?? '');
+const servesFiles = (
+  [EnviromentStage.DEVELOPMENT, EnviromentStage.TEST] as string[]
+).includes(process.env.NODE_ENV ?? '');
 
 @Module({
   imports: [
@@ -93,11 +94,11 @@ const servesFiles = ([
         transport:
           configService.getOrThrow<string>('NODE_ENV') ===
             EnviromentStage.DEVELOPMENT ||
-            configService.getOrThrow('NODE_ENV') === EnviromentStage.TEST
+          configService.getOrThrow('NODE_ENV') === EnviromentStage.TEST
             ? new LogMailTransport()
             : new ResendTransport({
-              apiKey: configService.getOrThrow<string>('RESEND_API_KEY'),
-            }),
+                apiKey: configService.getOrThrow<string>('RESEND_API_KEY'),
+              }),
         templates: new FileTemplateEngine({
           dir: fileURLToPath(
             new URL('./shared/mail/templates', import.meta.url),
@@ -144,6 +145,8 @@ const servesFiles = ([
     ExercisesModule,
     TrainingPlansModule,
     TrainingSessionsModule,
+    MeasurementsModule,
+    AnamnesisModule,
     OverviewModule,
     ...(servesFiles ? [FilesModule] : []),
     RouterModule.register([
@@ -165,4 +168,4 @@ const servesFiles = ([
     MailFailureLogger,
   ],
 })
-export class AppModule { }
+export class AppModule {}

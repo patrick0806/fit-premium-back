@@ -7,7 +7,7 @@ import {
 } from '@shared/subscriptions/seats';
 import type { AdminOrganizationRow } from '@shared/repository/adminOrganizations.repository';
 import type { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
-import { SITUATIONS, situationOf } from './situation';
+import { SITUATIONS } from './situation';
 
 const count = z.number().int().nonnegative();
 
@@ -28,18 +28,17 @@ export const toSummary = (
   row: AdminOrganizationRow,
   catalog: PlanCatalog,
   access: SubscriptionAccessService,
-  now: Date,
 ): OrganizationSummaryDto => ({
   id: row.id,
   name: row.name,
   ownerName: row.ownerName,
   createdAt: row.createdAt.toISOString(),
   plan: row.subscription.plan,
-  status: situationOf(row.subscription, now),
+  status: row.subscription.status,
   seats: seatUsage(
     studentLimitOf(row.subscription, catalog),
     row.activeStudents,
   ),
-  blocked: access.isBlocked(row.subscription, now),
+  blocked: access.isBlocked(row.subscription),
   emailVerified: row.emailVerified,
 });

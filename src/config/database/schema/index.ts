@@ -9,4 +9,6 @@ export * from './authTokens';
 export * from './exercise';
 export * from './training';
 export * from './trainingSession';
+export * from './measurement';
+export * from './anamnesis';
 export * from './platformAdmin';

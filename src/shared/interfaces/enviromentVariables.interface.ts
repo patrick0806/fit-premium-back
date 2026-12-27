@@ -8,20 +8,17 @@ export enum EnviromentStage {
 }
 
 /** Browser origin allowed to call the API: scheme, host and port only. */
-const corsOriginSchema = z.url().refine(
-  (value) => {
-    const url = new URL(value);
-    return (
-      (url.protocol === 'http:' || url.protocol === 'https:') &&
-      url.pathname === '/' &&
-      !url.search &&
-      !url.hash &&
-      !url.username &&
-      !url.password
-    );
-  },
-  'CORS_ORIGIN must be an origin such as https://app.example.com, without path, query or credentials',
-);
+const corsOriginSchema = z.url().refine((value) => {
+  const url = new URL(value);
+  return (
+    (url.protocol === 'http:' || url.protocol === 'https:') &&
+    url.pathname === '/' &&
+    !url.search &&
+    !url.hash &&
+    !url.username &&
+    !url.password
+  );
+}, 'CORS_ORIGIN must be an origin such as https://app.example.com, without path, query or credentials');
 
 const isHttpsOrigin = (value: string) => {
   const url = new URL(value);
@@ -68,49 +65,63 @@ const environmentFields = z.object({
   S3_ENDPOINT: z.union([z.literal(''), z.url()]).optional(),
   // Empty as in `.env.example` means not set.
   S3_FORCE_PATH_STYLE: z.union([z.literal(''), z.stringbool()]).optional(),
-  SUBSCRIPTION_ENFORCED_FROM: z
-    .union([z.literal(''), z.iso.datetime({ offset: true })])
-    .default(''),
   PAYMENT_PROVIDER: z.enum(['', 'mock']).default(''),
 });
 
 /**
- * Deployed environments keep files in a bucket, and cannot block accounts while
- * there is no payment provider: nobody could renew.
+ * Deployed environments keep files in a bucket and cannot simulate payments.
  */
-export const EnviromentSchema = environmentFields.superRefine((env, context) => {
-  const refuse = (name: string, message: string) =>
-    context.addIssue({ code: 'custom', path: [name], message: `${name} ${message}` });
+export const EnviromentSchema = environmentFields.superRefine(
+  (env, context) => {
+    const refuse = (name: string, message: string) =>
+      context.addIssue({
+        code: 'custom',
+        path: [name],
+        message: `${name} ${message}`,
+      });
 
-  if (env.NODE_ENV !== EnviromentStage.PRODUCTION && env.NODE_ENV !== EnviromentStage.HML) {
-    return;
-  }
-  if (env.JWT_SECRET === EXAMPLE_JWT_SECRET) {
-    refuse('JWT_SECRET', 'cannot be the example value in a deployed environment');
-  }
-  if (env.PAYMENT_PROVIDER === 'mock') {
-    refuse('PAYMENT_PROVIDER', 'cannot be simulated in a deployed environment');
-  }
-  if (env.SUBSCRIPTION_ENFORCED_FROM) {
-    refuse('SUBSCRIPTION_ENFORCED_FROM', 'must be empty while there is no payment provider');
-  }
-  for (const name of [
-    ...S3_REQUIRED,
-    'SUPPORT_EMAIL',
-    'MFA_ENCRYPTION_KEY',
-  ] as const) {
-    if (!env[name]) {
-      refuse(name, 'is required');
+    if (
+      env.NODE_ENV !== EnviromentStage.PRODUCTION &&
+      env.NODE_ENV !== EnviromentStage.HML
+    ) {
+      return;
     }
-  }
-  // Without it every client shares the address of the proxy, and its limits.
-  if (!env.TRUST_PROXY) {
-    refuse('TRUST_PROXY', 'must be the number of proxies in front of the API, at least 1');
-  }
-  // Every link sent by email is built from it.
-  if (!isHttpsOrigin(env.APP_URL)) {
-    refuse('APP_URL', 'must be an https origin, without path or trailing slash');
-  } else if (env.APP_URL !== new URL(env.CORS_ORIGIN).origin) {
-    refuse('APP_URL', 'and CORS_ORIGIN must be the same address');
-  }
-});
+    if (env.JWT_SECRET === EXAMPLE_JWT_SECRET) {
+      refuse(
+        'JWT_SECRET',
+        'cannot be the example value in a deployed environment',
+      );
+    }
+    if (env.PAYMENT_PROVIDER === 'mock') {
+      refuse(
+        'PAYMENT_PROVIDER',
+        'cannot be simulated in a deployed environment',
+      );
+    }
+    for (const name of [
+      ...S3_REQUIRED,
+      'SUPPORT_EMAIL',
+      'MFA_ENCRYPTION_KEY',
+    ] as const) {
+      if (!env[name]) {
+        refuse(name, 'is required');
+      }
+    }
+    // Without it every client shares the address of the proxy, and its limits.
+    if (!env.TRUST_PROXY) {
+      refuse(
+        'TRUST_PROXY',
+        'must be the number of proxies in front of the API, at least 1',
+      );
+    }
+    // Every link sent by email is built from it.
+    if (!isHttpsOrigin(env.APP_URL)) {
+      refuse(
+        'APP_URL',
+        'must be an https origin, without path or trailing slash',
+      );
+    } else if (env.APP_URL !== new URL(env.CORS_ORIGIN).origin) {
+      refuse('APP_URL', 'and CORS_ORIGIN must be the same address');
+    }
+  },
+);

@@ -17,15 +17,23 @@ export class RegisterStudentService {
   ) {}
 
   /**
-   * The student starts pending and takes no seat, but needs one to be free.
+   * The student starts pending and takes no seat, but needs one to be free,
+   * unless registered only for the anamnesis.
    * The invite goes after the commit: a mail failure does not undo the record.
    */
-  async execute(organizationId: string, data: NewStudent) {
+  async execute(
+    organizationId: string,
+    data: NewStudent,
+    { forAnamnesis = false } = {},
+  ) {
     const student = await this.studentsRepository.withSeatLock(
       organizationId,
       async (seats) => {
         this.access.assertAllowed(seats.subscription);
-        if (!hasFreeSeat(seats.studentLimit, seats.activeStudents)) {
+        if (
+          !forAnamnesis &&
+          !hasFreeSeat(seats.studentLimit, seats.activeStudents)
+        ) {
           throw studentLimitReached();
         }
         const saved = await seats.insertPending({
@@ -42,6 +50,10 @@ export class RegisterStudentService {
         return saved;
       },
     );
+    // The anamnesis goes from the profile, by the WhatsApp of the personal.
+    if (forAnamnesis) {
+      return { id: student.id, inviteSent: undefined };
+    }
     const delivery = await this.inviteDelivery.sendByEmail(
       organizationId,
       student,

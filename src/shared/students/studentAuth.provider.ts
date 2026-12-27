@@ -7,6 +7,7 @@ import {
 } from '@nestjs/authentication';
 import { StudentStatus } from '@config/database/schema';
 import { StudentsRepository } from '@shared/repository/students.repository';
+import { signsIn } from './signsIn';
 import { studentIdOf } from './subject';
 import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
 import { STUDENT_AUDIENCE } from './studentToken';
@@ -16,6 +17,8 @@ export interface StudentPrincipal {
   kind: 'student';
   id: string;
   organizationId: string;
+  /** Reaches only the account and the anamnesis. */
+  anamnesisOnly: boolean;
 }
 
 /**
@@ -46,13 +49,14 @@ export class StudentAuthProvider extends JwtBearerProvider<StudentPrincipal> {
       return null;
     }
     const student = await this.studentsRepository.findForSession(studentId);
-    if (student?.status !== StudentStatus.ACTIVE) {
+    if (!student || !signsIn(student.status)) {
       return null;
     }
     return {
       kind: 'student',
       id: student.id,
       organizationId: student.organizationId,
+      anamnesisOnly: student.status === StudentStatus.ANAMNESIS_ONLY,
     };
   }
 }

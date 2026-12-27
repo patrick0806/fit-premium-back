@@ -53,6 +53,8 @@ describe('life of a student', () => {
       phoneNumber: '11987654321',
       pendingDocuments: [],
       slug: coach.slug,
+      anamnesisOnly: false,
+      anamnesisPending: false,
     });
     expect((await accept(api, coach, token)).body.code).toBe('link_invalid');
 

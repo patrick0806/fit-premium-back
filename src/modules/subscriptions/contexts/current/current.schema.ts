@@ -8,7 +8,6 @@ import {
 export const currentSubscriptionResponse = z.object({
   plan: z.enum(Plan).describe('Plan of the organization.'),
   status: z.enum(SubscriptionStatus).describe('Subscription status.'),
-  trialEndsAt: z.iso.datetime().describe('End of the trial period.'),
   blocked: z.boolean().describe('Whether private operations are refused.'),
   students: z
     .object({

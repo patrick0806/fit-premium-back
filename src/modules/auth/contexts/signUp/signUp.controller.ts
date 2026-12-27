@@ -27,7 +27,7 @@ export class SignUpController {
   @ApiOperation({
     summary: 'Create account',
     description:
-      'Creates the organization, its owner, a 14-day trial and the legal records. Signs the person in.',
+      'Creates the organization, its owner, the free plan and the legal records. Signs the person in.',
   })
   @Throttle({ default: { limit: 10, ttl: minutes(10) } })
   @Post('sign-up')
@@ -56,7 +56,9 @@ export class SignUpController {
       this.logger.warn('Verification email could not be sent after sign-up');
     }
 
-    const tokens = await this.tokenService.issue(user.id, { method: 'password' });
+    const tokens = await this.tokenService.issue(user.id, {
+      method: 'password',
+    });
     setRefreshCookie(reply, tokens.refreshToken);
     return {
       accessToken: tokens.accessToken,

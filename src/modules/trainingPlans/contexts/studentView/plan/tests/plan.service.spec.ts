@@ -7,7 +7,7 @@ import type {
 import { fakePlans, row, tree } from '../../../tests/fakePlans';
 import { ViewOwnPlanService } from '../plan.service';
 
-const student = { kind: 'student' as const, id: 's', organizationId: 'org' };
+const student = { kind: 'student' as const, id: 's', organizationId: 'org' , anamnesisOnly: false};
 
 const findLastCompleted = vi.fn();
 const serviceFor = (repository: TrainingPlansRepository) =>

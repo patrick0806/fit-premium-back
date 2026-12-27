@@ -1,6 +1,6 @@
+import { signsIn } from '@shared/students/signsIn';
 import { Injectable } from '@nestjs/common';
 import { RefreshTokenError } from '@nestjs/authentication';
-import { StudentStatus } from '@config/database/schema';
 import { StudentsRepository } from '@shared/repository';
 import { StudentTokenService } from '@shared/students/studentToken.service';
 import { studentIdOf } from '@shared/students/subject';
@@ -23,7 +23,7 @@ export class StudentRefreshService {
     const studentId = studentIdOf(subjectOf(pair.accessToken));
     const student =
       studentId && (await this.studentsRepository.findForSession(studentId));
-    if (!student || student.status !== StudentStatus.ACTIVE) {
+    if (!student || !signsIn(student.status)) {
       await this.tokenService.revoke(pair.refreshToken);
       throw new RefreshTokenError('invalid');
     }

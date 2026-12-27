@@ -6,14 +6,22 @@ const plan = z.object({
   priceCents: z.number().int().min(0).max(100_000_000),
 });
 
-export const catalogResponse = z.object({ BASIC: plan, STANDARD: plan });
+const freePlan = plan.extend({ priceCents: z.literal(0) });
+
+export const catalogResponse = z.object({
+  FREE: freePlan,
+  BASIC: plan,
+  STANDARD: plan,
+});
 export type CatalogDto = z.infer<typeof catalogResponse>;
 
-/** Both plans together, so their order can be checked. */
-export const updateCatalogSchema = catalogResponse.refine(
-  ({ BASIC, STANDARD }) => STANDARD.studentLimit > BASIC.studentLimit,
-  {
+/** The three plans together, so their order can be checked. */
+export const updateCatalogSchema = catalogResponse
+  .refine(({ FREE, BASIC }) => BASIC.studentLimit > FREE.studentLimit, {
+    path: ['BASIC', 'studentLimit'],
+    message: 'Must be greater than the free limit',
+  })
+  .refine(({ BASIC, STANDARD }) => STANDARD.studentLimit > BASIC.studentLimit, {
     path: ['STANDARD', 'studentLimit'],
     message: 'Must be greater than the Basic limit',
-  },
-);
+  });

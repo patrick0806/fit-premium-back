@@ -349,3 +349,36 @@ describe('files of a session', () => {
     ).toEqual([{ status: 'INCOMPLETE' }]);
   });
 });
+
+describe('feedback after the workout', () => {
+  it('is saved by the student and read by the personal only', async () => {
+    const lia = await studentWithPlan(api, ana);
+    const session = await start(api, lia.token, lia.plan.workouts[0].id);
+    const path = `${SESSIONS}/${session.id}/feedback`;
+    const send = (token: string, body: object) =>
+      api.request('PUT', path, { token, body });
+
+    expect((await send(lia.token, { effort: 3 })).body.code).toBe(
+      'session_not_completed',
+    );
+    await complete(api, lia.token, session);
+    expect((await send(lia.token, {})).status).toBe(400);
+    expect((await send(ana.token, { effort: 3 })).status).toBeGreaterThan(400);
+
+    expect(
+      (await send(lia.token, { effort: 4, comment: 'Pesado' })).status,
+    ).toBe(204);
+    const seen = await get(
+      ana.token,
+      `${historyPath(lia.id)}/${session.id}`,
+    );
+    expect(seen.body.feedback).toEqual({ effort: 4, comment: 'Pesado' });
+    const overview = await get(ana.token, '/organization/overview');
+    expect(overview.body.recentSessions[0].hasFeedback).toBe(true);
+
+    const other = await createCoach(api, 'bia@example.test');
+    expect(
+      (await get(other.token, `${historyPath(lia.id)}/${session.id}`)).status,
+    ).toBe(404);
+  });
+});

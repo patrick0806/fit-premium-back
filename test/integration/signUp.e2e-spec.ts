@@ -21,7 +21,7 @@ const counts = async () =>
 const nothing = { organizations: 0, users: 0, subscriptions: 0, legal: 0 };
 
 describe('sign-up', () => {
-  it('creates account, organization, trial and legal records, and signs in', async () => {
+  it('creates account, organization, free subscription and legal records, and signs in', async () => {
     const response = await signUp();
 
     expect(response.status).toBe(201);
@@ -29,15 +29,14 @@ describe('sign-up', () => {
     expect(response.body.accessToken).toEqual(expect.any(String));
     expect(response.refresh).toEqual(expect.any(String));
     expect(await counts()).toEqual({ organizations: 1, users: 1, subscriptions: 1, legal: 2 });
-    const [row] = await api.query<{ status: string; days: string; linked: boolean }>(
-      `SELECT s.status, extract(epoch FROM s.trial_ends_at - l.accepted_at) / 86400 AS days,
+    const [row] = await api.query<{ status: string; plan: string; linked: boolean }>(
+      `SELECT s.status, s.plan,
               u.organization_id = s.organization_id AS linked
        FROM users u
        JOIN subscriptions s ON s.organization_id = u.organization_id
        JOIN legal_acceptances l ON l.user_id = u.id LIMIT 1`,
     );
-    expect(row).toMatchObject({ status: 'TRIAL', linked: true });
-    expect(Number(row.days)).toBe(14);
+    expect(row).toMatchObject({ status: 'FREE', plan: 'FREE', linked: true });
     expect(await api.linkToken('ana@example.com', '/verificar-email')).toBeTruthy();
   });
 

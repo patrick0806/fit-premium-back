@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { StudentMailer } from '@shared/mail/student.mailer';
 import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
 import {
+  AnamnesesRepository,
   BrandsRepository,
   LegalAcceptancesRepository,
   OrganizationsRepository,
@@ -18,6 +19,7 @@ import { StudentProfileController } from './contexts/profile.controller';
 @Module({
   controllers: [StudentProfileController],
   providers: [
+    AnamnesesRepository,
     OrganizationsRepository,
     StudentsRepository,
     SubscriptionsRepository,

@@ -10,24 +10,25 @@ import {
 import { organizations } from './organization';
 
 export enum SubscriptionStatus {
-  TRIAL = 'TRIAL',
+  /** The free plan: no payment and no end. */
+  FREE = 'FREE',
   ACTIVE = 'ACTIVE',
   PAYMENT_PENDING = 'PAYMENT_PENDING',
   SUSPENDED = 'SUSPENDED',
   CANCELED = 'CANCELED',
-  EXPIRED = 'EXPIRED',
 }
 
 export const subscriptionStatusEnum = pgEnum('subscription_status', [
-  SubscriptionStatus.TRIAL,
+  SubscriptionStatus.FREE,
   SubscriptionStatus.ACTIVE,
   SubscriptionStatus.PAYMENT_PENDING,
   SubscriptionStatus.SUSPENDED,
   SubscriptionStatus.CANCELED,
-  SubscriptionStatus.EXPIRED,
 ]);
 
 export enum Plan {
+  /** Free: its price is always zero. */
+  FREE = 'FREE',
   BASIC = 'BASIC',
   STANDARD = 'STANDARD',
   /** Negotiated: its limit is in the subscription, not in the catalog. */
@@ -35,13 +36,14 @@ export enum Plan {
 }
 
 export const planEnum = pgEnum('subscription_plan', [
+  Plan.FREE,
   Plan.BASIC,
   Plan.STANDARD,
   Plan.BUSINESS,
 ]);
 
-/** The plans with a limit and a price of their own, set by the platform. */
-export const CATALOG_PLANS = [Plan.BASIC, Plan.STANDARD] as const;
+/** The plans of the catalog, set by the platform, from the smallest. */
+export const CATALOG_PLANS = [Plan.FREE, Plan.BASIC, Plan.STANDARD] as const;
 export type CatalogPlan = (typeof CATALOG_PLANS)[number];
 
 export const MAX_STUDENT_LIMIT = 10_000;
@@ -63,12 +65,19 @@ export const plans = pgTable(
   },
   (t) => [
     check('plans_catalog_only', sql`${t.code}::text <> 'BUSINESS'`),
-    check('plans_student_limit_range', sql`${t.studentLimit} BETWEEN 1 AND 10000`),
+    check(
+      'plans_student_limit_range',
+      sql`${t.studentLimit} BETWEEN 1 AND 10000`,
+    ),
     check('plans_price_positive', sql`${t.priceCents} >= 0`),
+    check(
+      'plans_free_price',
+      sql`${t.code}::text <> 'FREE' OR ${t.priceCents} = 0`,
+    ),
   ],
 );
 
-/** One per organization, created with the trial. */
+/** One per organization, created on the free plan. */
 export const subscriptions = pgTable(
   'subscriptions',
   {
@@ -81,12 +90,11 @@ export const subscriptions = pgTable(
       .references(() => organizations.id, { onDelete: 'cascade' }),
     status: subscriptionStatusEnum('status')
       .notNull()
-      .default(SubscriptionStatus.TRIAL),
-    plan: planEnum('plan').notNull().default(Plan.BASIC),
+      .default(SubscriptionStatus.FREE),
+    plan: planEnum('plan').notNull().default(Plan.FREE),
     /** Negotiated seats and price: only in `BUSINESS`. */
     customStudentLimit: integer('custom_student_limit'),
     customPriceCents: integer('custom_price_cents'),
-    trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

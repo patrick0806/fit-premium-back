@@ -28,8 +28,7 @@ export function fakeSeats({
   const seats = {
     subscription: {
       plan: Plan.BASIC,
-      status: SubscriptionStatus.TRIAL,
-      trialEndsAt: new Date(0),
+      status: SubscriptionStatus.FREE,
     },
     activeStudents,
     studentLimit,

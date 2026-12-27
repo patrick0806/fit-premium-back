@@ -55,6 +55,10 @@ export interface SessionWriter {
     status: TrainingSessionStatus.COMPLETED | TrainingSessionStatus.INCOMPLETE,
     completedAt?: Date,
   ): Promise<void>;
+  saveFeedback(
+    sessionId: string,
+    values: { effort: number | null; feedback: string | null },
+  ): Promise<void>;
   insert(session: NewSession): Promise<string>;
   /** In the order of the workout. */
   exercisesOf(sessionId: string): Promise<SetTarget[]>;
@@ -115,6 +119,18 @@ export function sessionWriter(
         .update(e)
         .set({ mediaId: null })
         .where(eq(e.sessionId, sessionId));
+    },
+
+    async saveFeedback(sessionId, values) {
+      await tx
+        .update(trainingSessions)
+        .set({ ...values, feedbackAt: new Date() })
+        .where(
+          and(
+            eq(trainingSessions.organizationId, organizationId),
+            eq(trainingSessions.id, sessionId),
+          ),
+        );
     },
 
     async insert({ exercises, ...session }) {

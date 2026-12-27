@@ -85,7 +85,8 @@ export class StudentsController {
 
   @ApiOperation({
     summary: 'Register a student and send the invite',
-    description: 'Needs a free seat, though a pending student takes none.',
+    description:
+      'Needs a free seat, though a pending student takes none. `forAnamnesis` waives it.',
   })
   @ApiResponse({ status: 201, standardSchema: studentWithInviteResponse })
   @ApiConflictResponse({
@@ -106,6 +107,7 @@ export class StudentsController {
         email: body.email,
         phoneNumber: body.phoneNumber,
       },
+      { forAnamnesis: body.forAnamnesis },
     );
     const student = await this.getService.execute(organizationId, studentId);
     return { ...student, inviteSent };

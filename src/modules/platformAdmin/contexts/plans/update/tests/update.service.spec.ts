@@ -3,10 +3,16 @@ import { updateCatalogSchema } from '../../plans.schema';
 import { UpdateCatalogService } from '../update.service';
 
 const catalog = {
+  FREE: { studentLimit: 1, priceCents: 0 as const },
   BASIC: { studentLimit: 10, priceCents: 6000 },
   STANDARD: { studentLimit: 30, priceCents: 10000 },
 };
-const next = (basic: object = {}, standard: object = {}) => ({
+const next = (
+  basic: object = {},
+  standard: object = {},
+  free: object = {},
+) => ({
+  FREE: { ...catalog.FREE, ...free },
   BASIC: { ...catalog.BASIC, ...basic },
   STANDARD: { ...catalog.STANDARD, ...standard },
 });
@@ -76,6 +82,8 @@ describe('UpdateCatalogService', () => {
     ['a zero limit', next({ studentLimit: 0 })],
     ['a negative price', next({ priceCents: -1 })],
     ['a Standard that is not larger', next({ studentLimit: 30 })],
+    ['a Basic that is not above the free plan', next({ studentLimit: 1 })],
+    ['a price on the free plan', next({}, {}, { priceCents: 100 })],
   ])('refuses %s', (_case, values) => {
     expect(updateCatalogSchema.safeParse(values).success).toBe(false);
   });

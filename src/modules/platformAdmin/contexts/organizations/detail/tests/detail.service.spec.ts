@@ -13,8 +13,7 @@ const row = {
   activeStudents: 4,
   subscription: {
     plan: 'BASIC',
-    status: 'TRIAL',
-    trialEndsAt: new Date('2027-02-01T00:00:00Z'),
+    status: 'ACTIVE',
     customStudentLimit: null,
     customPriceCents: null,
   },
@@ -25,7 +24,8 @@ function setup(found: unknown = row) {
   const service = new OrganizationDetailService(
     {
       findById: () => Promise.resolve(found),
-      studentCounts: () => Promise.resolve({ ACTIVE: 4, PENDING: 3, SUSPENDED: 2 }),
+      studentCounts: () =>
+        Promise.resolve({ ACTIVE: 4, PENDING: 3, SUSPENDED: 2 }),
     } as never,
     {
       catalog: () =>
@@ -34,8 +34,7 @@ function setup(found: unknown = row) {
     { isBlocked: () => false } as never,
     { record } as never,
   );
-  const run = () =>
-    service.execute('o1', 'admin', new Date('2027-01-10T00:00:00Z'));
+  const run = () => service.execute('o1', 'admin');
   return { run, record };
 }
 
@@ -45,7 +44,7 @@ describe('OrganizationDetailService', () => {
 
     await expect(run()).resolves.toMatchObject({
       owner: { name: 'Ana', email: 'ana@example.com', emailVerified: true },
-      status: 'TRIAL',
+      status: 'ACTIVE',
       priceCents: 6000,
       seats: { active: 4, limit: 10, available: 6 },
       students: { active: 4, pending: 3, suspended: 2 },

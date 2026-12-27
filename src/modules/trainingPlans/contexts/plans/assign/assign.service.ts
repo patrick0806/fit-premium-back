@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TrainingPlansRepository } from '@shared/repository';
 import { studentNotFound } from '@shared/students/errors';
+import { studentLimitReached } from '@shared/subscriptions/errors';
 import type { AssignPlanDto } from '@shared/training/content.schema';
 import { planExists, templateNotFound } from '@shared/training/errors';
 import { cloneContent, holdFiles, resolveContent } from '../../resolveContent';
@@ -12,6 +13,7 @@ export class AssignPlanService {
 
   execute(organizationId: string, studentId: string, data: AssignPlanDto) {
     return this.plansRepository.transaction(organizationId, async (writer) => {
+      if (!(await writer.seatForPlan(studentId))) throw studentLimitReached();
       if (!(await writer.lockStudent(studentId))) throw studentNotFound();
       const current = await writer.findStudentPlan(studentId);
       // A screen that does not know of the plan cannot erase it.

@@ -13,6 +13,8 @@ export { TrainingPlansRepository } from './trainingPlans.repository';
 export { TrainingSessionsRepository } from './trainingSessions.repository';
 export { TrainingFrequencyRepository } from './trainingFrequency.repository';
 export { LegalAcceptancesRepository } from './legalAcceptances.repository';
+export { AnamnesesRepository } from './anamneses.repository';
+export { MeasurementsRepository } from './measurements.repository';
 export { OverviewRepository } from './overview.repository';
 export { PlansRepository } from './plans.repository';
 export { AuthMfaRepository } from './authMfa.repository';

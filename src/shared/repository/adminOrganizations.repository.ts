@@ -1,16 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import {
-  and,
-  desc,
-  eq,
-  getColumns,
-  gt,
-  lte,
-  or,
-  sql,
-  type SQL,
-} from 'drizzle-orm';
+import { and, desc, eq, getColumns, or, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   organizations,
@@ -62,11 +52,12 @@ export class AdminOrganizationsRepository {
 
   async list(
     query: OrganizationQuery,
-    now: Date,
   ): Promise<{ rows: AdminOrganizationRow[]; total: number }> {
     const where = and(
       query.search ? matching(query.search) : undefined,
-      query.status ? inSituation(query.status, now) : undefined,
+      query.status
+        ? eq(subscriptions.status, query.status as SubscriptionStatus)
+        : undefined,
       query.plan ? eq(subscriptions.plan, query.plan) : undefined,
     );
     const [rows, [{ total }]] = await Promise.all([
@@ -98,7 +89,12 @@ export class AdminOrganizationsRepository {
       .from(students)
       .where(eq(students.organizationId, organizationId))
       .groupBy(students.status);
-    const totals = { PENDING: 0, ACTIVE: 0, SUSPENDED: 0 };
+    const totals = {
+      PENDING: 0,
+      ACTIVE: 0,
+      SUSPENDED: 0,
+      ANAMNESIS_ONLY: 0,
+    };
     for (const { status, total } of rows) {
       totals[status] = total;
     }
@@ -142,14 +138,3 @@ const matching = (search: string) =>
     containsText(users.name, search),
     containsText(users.email, search),
   );
-
-function inSituation(situation: Situation, now: Date): SQL | undefined {
-  const trial = eq(subscriptions.status, SubscriptionStatus.TRIAL);
-  if (situation === 'TRIAL') {
-    return and(trial, gt(subscriptions.trialEndsAt, now));
-  }
-  if (situation === 'TRIAL_ENDED') {
-    return and(trial, lte(subscriptions.trialEndsAt, now));
-  }
-  return eq(subscriptions.status, situation as SubscriptionStatus);
-}

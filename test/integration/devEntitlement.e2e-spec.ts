@@ -39,7 +39,7 @@ afterAll(() => api.close());
 const subscription = async () =>
   (
     await api.query(
-      'SELECT plan, status, trial_ends_at, updated_at FROM subscriptions',
+      'SELECT plan, status, updated_at FROM subscriptions',
     )
   )[0];
 
@@ -52,24 +52,21 @@ const addActiveStudents = (total: number) =>
   );
 
 describe('dev:entitlement', () => {
-  it('sets plan, status and end of trial, showing before and after', async () => {
+  it('sets plan and status, showing before and after', async () => {
     const result = await entitlement([
       ...EMAIL,
       '--plan',
       'STANDARD',
       '--status',
-      'EXPIRED',
-      '--trial-ends-at',
-      '2027-01-01T00:00:00Z',
+      'SUSPENDED',
     ]);
 
     expect(result.ok).toBe(true);
-    expect(result.output).toContain('before: plan=BASIC status=TRIAL');
-    expect(result.output).toContain('after:  plan=STANDARD status=EXPIRED');
+    expect(result.output).toContain('before: plan=BASIC status=ACTIVE');
+    expect(result.output).toContain('after:  plan=STANDARD status=SUSPENDED');
     expect(await subscription()).toMatchObject({
       plan: 'STANDARD',
-      status: 'EXPIRED',
-      trial_ends_at: new Date('2027-01-01T00:00:00Z'),
+      status: 'SUSPENDED',
     });
   });
 
@@ -102,8 +99,8 @@ describe('dev:entitlement', () => {
     ['with an unknown plan', [...EMAIL, '--plan', 'GOLD'], {}],
     ['with Business without a limit', [...EMAIL, '--plan', 'BUSINESS'], {}],
     ['with a limit out of Business', [...EMAIL, '--plan', 'BASIC', '--limit', '5'], {}],
-    ['with an unknown status', [...EMAIL, '--status', 'FREE'], {}],
-    ['with an invalid date', [...EMAIL, '--trial-ends-at', 'amanhã'], {}],
+    ['with an unknown status', [...EMAIL, '--status', 'TRIAL'], {}],
+    ['with a removed option', [...EMAIL, '--trial-ends-at', '2027-01-01'], {}],
     ['with an unknown option', [...EMAIL, '--limit', '99'], {}],
     ['with nothing to change', EMAIL, {}],
   ])('refuses to run %s', async (_case, args, env) => {

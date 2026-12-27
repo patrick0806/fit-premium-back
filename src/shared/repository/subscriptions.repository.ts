@@ -30,6 +30,33 @@ const activeStudentsOf = (organizationId: string) =>
     eq(students.status, StudentStatus.ACTIVE),
   );
 
+/** The lock of `withSubscriptionLock`, inside a transaction already open. */
+export async function lockSubscription(
+  tx: Transaction,
+  organizationId: string,
+): Promise<LockedSubscription | null> {
+  const [subscription] = await tx
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.organizationId, organizationId))
+    .for('update');
+  if (!subscription) {
+    return null;
+  }
+  const catalog = await readCatalog(tx, { share: true });
+  const activeStudents = await tx.$count(
+    students,
+    activeStudentsOf(organizationId),
+  );
+  return {
+    tx,
+    subscription,
+    activeStudents,
+    catalog,
+    studentLimit: studentLimitOf(subscription, catalog),
+  };
+}
+
 @Injectable()
 export class SubscriptionsRepository {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
@@ -75,28 +102,9 @@ export class SubscriptionsRepository {
     organizationId: string,
     work: (locked: LockedSubscription | null) => Promise<T>,
   ): Promise<T> {
-    return this.db.transaction(async (tx) => {
-      const [subscription] = await tx
-        .select()
-        .from(subscriptions)
-        .where(eq(subscriptions.organizationId, organizationId))
-        .for('update');
-      if (!subscription) {
-        return work(null);
-      }
-      const catalog = await readCatalog(tx, { share: true });
-      const activeStudents = await tx.$count(
-        students,
-        activeStudentsOf(organizationId),
-      );
-      return work({
-        tx,
-        subscription,
-        activeStudents,
-        catalog,
-        studentLimit: studentLimitOf(subscription, catalog),
-      });
-    });
+    return this.db.transaction(async (tx) =>
+      work(await lockSubscription(tx, organizationId)),
+    );
   }
 
   /** Outside Business, `custom` clears what was negotiated. */
@@ -105,7 +113,7 @@ export class SubscriptionsRepository {
     organizationId: string,
     values: Pick<
       Subscription,
-      'plan' | 'customStudentLimit' | 'customPriceCents'
+      'plan' | 'customStudentLimit' | 'customPriceCents' | 'status'
     >,
   ): Promise<void> {
     await tx

@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
 import { SubscriptionStatus } from '@config/database/schema';
 import type {
@@ -25,14 +24,9 @@ function run(
   page: object | null = found,
 ) {
   const findPublishedBySlug = vi.fn().mockResolvedValue(page);
-  const access = new SubscriptionAccessService(
-    {
-      findByOrganizationId: vi
-        .fn()
-        .mockResolvedValue({ status, trialEndsAt: new Date(0) }),
-    } as unknown as SubscriptionsRepository,
-    new ConfigService({ SUBSCRIPTION_ENFORCED_FROM: '2020-01-01T00:00:00Z' }),
-  );
+  const access = new SubscriptionAccessService({
+    findByOrganizationId: vi.fn().mockResolvedValue({ status }),
+  } as unknown as SubscriptionsRepository);
   const service = new PublicPageService(
     { findPublishedBySlug } as unknown as BrandsRepository,
     access,
@@ -54,7 +48,7 @@ describe('PublicPageService', () => {
 
   it.each([
     ['unknown or unpublished', 'ana', SubscriptionStatus.ACTIVE, null],
-    ['blocked', 'ana', SubscriptionStatus.EXPIRED, found],
+    ['blocked', 'ana', SubscriptionStatus.SUSPENDED, found],
     ['malformed', 'Ana Souza', SubscriptionStatus.ACTIVE, found],
   ])('answers the same 404 for %s', async (_case, slug, status, page) => {
     await expect(run(slug, status, page).result).rejects.toMatchObject({

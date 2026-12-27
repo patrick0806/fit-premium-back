@@ -1,5 +1,6 @@
+import { signsIn } from '@shared/students/signsIn';
 import { Injectable, Logger } from '@nestjs/common';
-import { StudentLinkPurpose, StudentStatus } from '@config/database/schema';
+import { StudentLinkPurpose } from '@config/database/schema';
 import { StudentMailer } from '@shared/mail/student.mailer';
 import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
 import { StudentAccessService } from '@shared/students/studentAccess.service';
@@ -37,7 +38,7 @@ export class StudentPasswordForgotService {
         organization.id,
         email,
       );
-      if (student?.status !== StudentStatus.ACTIVE) {
+      if (!signsIn(student?.status)) {
         return;
       }
       const area = await this.studentAreaService.of(organization.id);

@@ -39,7 +39,11 @@ describe('UpdateStudentService', () => {
       { email: 'novo@example.com' },
       {
         onlyPending: true,
-        removePurposes: ['INVITE_EMAIL', 'INVITE_WHATSAPP'],
+        removePurposes: [
+          'INVITE_EMAIL',
+          'INVITE_WHATSAPP',
+          'ANAMNESIS_INVITE',
+        ],
       },
     );
     expect(sendByEmail).toHaveBeenCalled();
@@ -53,7 +57,7 @@ describe('UpdateStudentService', () => {
       await expect(result).resolves.toEqual({});
       expect(update.mock.calls[0][3]).toEqual({
         onlyPending: true,
-        removePurposes: ['INVITE_WHATSAPP'],
+        removePurposes: ['INVITE_WHATSAPP', 'ANAMNESIS_INVITE'],
       });
       expect(sendByEmail).not.toHaveBeenCalled();
     },

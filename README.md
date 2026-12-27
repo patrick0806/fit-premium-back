@@ -69,7 +69,7 @@ O frontend precisa estar na origem de `CORS_ORIGIN` e `APP_URL` (por padrão, `h
 | `pnpm run db:generate` | Cria uma migração a partir do schema |
 | `pnpm run db:migrate` | Aplica as migrações |
 | `pnpm run catalog:sync [--dry-run]` | Carrega `catalog/exercises.json`, sem sobrescrever o que o admin editou ou removeu |
-| `pnpm run dev:entitlement --email <dono>` | Só local: muda plano, situação ou fim do teste |
+| `pnpm run dev:entitlement --email <dono>` | Só local: muda plano ou situação |
 
 Os testes de integração usam o banco `premiumfit_test`, ou o de `TEST_DATABASE_NAME`, cujo nome precisa terminar em `_test`. Eles apagam os dados desse banco e aplicam as migrações sozinhos.
 

@@ -16,6 +16,7 @@ export const student = {
   kind: 'student' as const,
   id: 'student',
   organizationId: 'org',
+  anamnesisOnly: false,
 };
 
 export const stored = (
@@ -33,6 +34,9 @@ export const stored = (
   workoutName: 'Pernas',
   startedAt: new Date(),
   completedAt: null,
+  effort: null,
+  feedback: null,
+  feedbackAt: null,
   ...values,
 });
 
@@ -84,6 +88,7 @@ export function fakeSessions(): {
     hasSet: vi.fn().mockResolvedValue(true),
     saveSet: vi.fn(),
     removeSet: vi.fn(),
+    saveFeedback: vi.fn(),
   } satisfies SessionWriter;
   const mocks = {
     transaction: vi.fn((_org: string, work: (w: SessionWriter) => unknown) =>

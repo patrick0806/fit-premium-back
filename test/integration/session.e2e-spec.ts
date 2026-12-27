@@ -16,10 +16,10 @@ const refresh = (cookie?: string) =>
 const disable = () => api.query('UPDATE users SET is_active = false');
 
 describe('session', () => {
-  it('signs in, even after the trial has ended', async () => {
+  it('signs in, even while suspended', async () => {
     const owner = await api.createOwner();
     await api.query(
-      `UPDATE subscriptions SET trial_ends_at = now() - interval '1 day'`,
+      `UPDATE subscriptions SET status = 'SUSPENDED'`,
     );
 
     const response = await signIn(owner.email);

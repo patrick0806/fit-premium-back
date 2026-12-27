@@ -11,6 +11,7 @@ import {
 } from '@shared/repository';
 import { StudentAreaService } from '@shared/students/studentArea.service';
 import { ActivateStudentService } from './contexts/activate/activate.service';
+import { InviteInfoService } from './contexts/activate/inviteInfo.service';
 import { DeleteStudentService } from './contexts/delete/delete.service';
 import { GetStudentService } from './contexts/get/get.service';
 import { InviteDeliveryService } from './contexts/invite/inviteDelivery.service';
@@ -38,6 +39,7 @@ import { UpdateStudentService } from './contexts/update/update.service';
     StudentAreaService,
     StudentMailer,
     ActivateStudentService,
+    InviteInfoService,
     DeleteStudentService,
     GetStudentService,
     InviteDeliveryService,
@@ -50,6 +52,11 @@ import { UpdateStudentService } from './contexts/update/update.service';
     UpdateStudentService,
     WhatsappInviteService,
   ],
-  exports: [ActivateStudentService, StudentAreaService, StudentMailer],
+  exports: [
+    ActivateStudentService,
+    InviteInfoService,
+    StudentAreaService,
+    StudentMailer,
+  ],
 })
 export class StudentsModule {}

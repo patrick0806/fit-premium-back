@@ -48,8 +48,8 @@ export class UpdateCatalogService {
             actorUserId,
             actorOrigin: 'admin',
             action: 'plans.changed',
-            before: { BASIC: catalog.BASIC, STANDARD: catalog.STANDARD },
-            after: { BASIC: next.BASIC, STANDARD: next.STANDARD },
+            before: catalog,
+            after: next,
           },
           tx,
         );

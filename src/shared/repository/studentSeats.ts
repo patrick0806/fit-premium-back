@@ -1,8 +1,9 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, ne, or, sql } from 'drizzle-orm';
 import {
   StudentLinkPurpose,
   StudentStatus,
   students,
+  trainingPlans,
   type Student,
   type Subscription,
 } from '@config/database/schema';
@@ -33,6 +34,14 @@ export interface LockedSeats {
   /** `false` when the link no longer exists. */
   consumeLink(token: string): Promise<boolean>;
   removeInvites(studentId: string): Promise<void>;
+  /** Password without a seat: access to the account and the anamnesis. */
+  holdForAnamnesis(studentId: string, password: string): Promise<Student>;
+  /** `false`, changing nothing, when another student already has one. */
+  saveContact(
+    studentId: string,
+    contact: { email: string; phoneNumber: string },
+  ): Promise<true | ContactTaken>;
+  hasPlan(studentId: string): Promise<boolean>;
   acceptLegal(
     studentId: string,
     documents: LegalVersion[],
@@ -85,7 +94,52 @@ export const lockedSeats = (
     removeLinks(tx, studentId, [
       StudentLinkPurpose.INVITE_EMAIL,
       StudentLinkPurpose.INVITE_WHATSAPP,
+      StudentLinkPurpose.ANAMNESIS_INVITE,
     ]),
+  holdForAnamnesis: async (studentId, password) => {
+    const [saved] = await tx
+      .update(students)
+      .set({
+        status: StudentStatus.ANAMNESIS_ONLY,
+        password,
+        updatedAt: new Date(),
+      })
+      .where(oneOf(organizationId, studentId))
+      .returning();
+    return saved;
+  },
+  saveContact: async (studentId, contact) => {
+    const others = await tx
+      .select({ email: students.email })
+      .from(students)
+      .where(
+        and(
+          eq(students.organizationId, organizationId),
+          ne(students.id, studentId),
+          or(
+            eq(students.email, contact.email),
+            eq(students.phoneNumber, contact.phoneNumber),
+          ),
+        ),
+      );
+    if (others.length) {
+      return others.some((other) => other.email === contact.email)
+        ? 'email'
+        : 'phone';
+    }
+    await tx
+      .update(students)
+      .set(contact)
+      .where(oneOf(organizationId, studentId));
+    return true;
+  },
+  hasPlan: async (studentId) => {
+    const [plan] = await tx
+      .select({ id: trainingPlans.id })
+      .from(trainingPlans)
+      .where(eq(trainingPlans.studentId, studentId));
+    return Boolean(plan);
+  },
   activate: async (studentId, password) => {
     const now = new Date();
     const [saved] = await tx
@@ -93,7 +147,9 @@ export const lockedSeats = (
       .set({
         status: StudentStatus.ACTIVE,
         updatedAt: now,
-        ...(password && { password, activatedAt: now }),
+        ...(password && { password }),
+        // The first time with a seat: the frequency is counted from here.
+        activatedAt: sql`coalesce(${students.activatedAt}, ${now.toISOString()})`,
       })
       .where(oneOf(organizationId, studentId))
       .returning();

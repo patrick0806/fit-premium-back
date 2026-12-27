@@ -13,7 +13,11 @@ describe('ListOrganizationsService', () => {
           emailVerified: false,
           createdAt: new Date('2027-01-01T00:00:00Z'),
           activeStudents: 12,
-          subscription: { plan: 'BUSINESS', customStudentLimit: 80, status: 'ACTIVE' },
+          subscription: {
+            plan: 'BUSINESS',
+            customStudentLimit: 80,
+            status: 'ACTIVE',
+          },
         },
       ],
     });
@@ -22,11 +26,13 @@ describe('ListOrganizationsService', () => {
       { catalog: () => Promise.resolve({}) } as never,
       { isBlocked: () => true } as never,
     );
-    const now = new Date();
+    const result = await service.execute({ search: '', page: 2, pageSize: 20 });
 
-    const result = await service.execute({ search: '', page: 2, pageSize: 20 }, now);
-
-    expect(list).toHaveBeenCalledWith({ search: undefined, page: 2, pageSize: 20 }, now);
+    expect(list).toHaveBeenCalledWith({
+      search: undefined,
+      page: 2,
+      pageSize: 20,
+    });
     expect(result).toMatchObject({
       totalElements: 21,
       totalPages: 2,

@@ -14,7 +14,6 @@ export const organizationDetailResponse = organizationSummary
       phoneNumber: z.string().nullable(),
       emailVerified: z.boolean(),
     }),
-    trialEndsAt: z.iso.datetime(),
     priceCents: count.nullable(),
     students: z.object({ active: count, pending: count, suspended: count }),
   });

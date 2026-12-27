@@ -31,7 +31,6 @@ export class CurrentSubscriptionService {
     return {
       plan: subscription.plan,
       status: subscription.status,
-      trialEndsAt: subscription.trialEndsAt.toISOString(),
       blocked: this.access.isBlocked(subscription),
       students: seatUsage(
         studentLimitOf(subscription, catalog),

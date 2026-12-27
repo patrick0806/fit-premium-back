@@ -66,6 +66,10 @@ export const trainingSessions = pgTable(
     workoutName: varchar('workout_name', { length: 80 }),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
     completedAt: timestamp('completed_at', { withTimezone: true }),
+    // What the student says after it. May hold health data: never logged.
+    effort: integer('effort'),
+    feedback: varchar('feedback', { length: 500 }),
+    feedbackAt: timestamp('feedback_at', { withTimezone: true }),
   },
   (t) => [
     uniqueIndex('training_sessions_open_idx')
@@ -77,6 +81,7 @@ export const trainingSessions = pgTable(
       'training_sessions_completed',
       sql`(${t.status} = 'COMPLETED') = (${t.completedAt} IS NOT NULL)`,
     ),
+    check('training_sessions_effort', sql`${t.effort} BETWEEN 1 AND 5`),
   ],
 );
 

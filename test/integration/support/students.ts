@@ -48,13 +48,12 @@ export function studentOperations(api: TestApp) {
     suspend: get(SuspendStudentService),
     reactivate: get(ReactivateStudentService),
     changePlan: {
-      /** As an administrator would, once the trial is over. */
-      execute: (organizationId: string, plan: 'BASIC' | 'STANDARD') =>
+      /** As an administrator would. */
+      execute: (organizationId: string, plan: 'FREE' | 'BASIC' | 'STANDARD') =>
         get(ChangePlanService).execute(
           organizationId,
           { plan: plan as Plan, reason: 'integration test' },
           '00000000-0000-4000-8000-000000000000',
-          new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
         ),
     },
   };

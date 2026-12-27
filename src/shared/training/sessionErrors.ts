@@ -36,6 +36,16 @@ export const lastSetPending = () =>
     errorCode: 'last_set_pending',
   });
 
+export const sessionNotCompleted = () =>
+  new ConflictException('The session was not completed', {
+    errorCode: 'session_not_completed',
+  });
+
+export const feedbackClosed = () =>
+  new ConflictException('The time to answer about this session is over', {
+    errorCode: 'feedback_closed',
+  });
+
 export const repsNotUsed = () =>
   new BadRequestException('This exercise has no repetitions', {
     errorCode: 'reps_not_used',

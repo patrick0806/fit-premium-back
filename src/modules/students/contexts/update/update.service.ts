@@ -50,6 +50,7 @@ export class UpdateStudentService {
     const removePurposes = [
       ...(email ? [StudentLinkPurpose.INVITE_EMAIL] : []),
       ...(email || phoneChanged ? [StudentLinkPurpose.INVITE_WHATSAPP] : []),
+      ...(email || phoneChanged ? [StudentLinkPurpose.ANAMNESIS_INVITE] : []),
     ];
     const saved = await this.studentsRepository.update(
       organizationId,

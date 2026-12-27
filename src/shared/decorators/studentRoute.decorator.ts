@@ -13,16 +13,11 @@ import { StudentAuthProvider } from '@shared/students/studentAuth.provider';
 /** Lets the route inventory test recognize student routes. */
 export const STUDENT_ROUTE_KEY = 'premiumfit:studentRoute';
 
-/**
- * Data of the signed-in student: an active student of an organization that is
- * not blocked. Read the identity with `@CurrentStudent()`, never from anything
- * the client sends.
- */
-export function StudentRoute() {
+const route = (permission: 'access' | 'account') => {
   return applyDecorators(
     SetMetadata(STUDENT_ROUTE_KEY, true),
     Authenticate({ providers: [StudentAuthProvider] }),
-    Can(StudentPolicy, 'access'),
+    Can(StudentPolicy, permission),
     UseGuards(StudentAccessGuard),
     ApiBearerAuth(),
     ApiUnauthorizedResponse({ description: 'No valid student session.' }),
@@ -30,4 +25,14 @@ export function StudentRoute() {
       description: 'Organization unavailable (`code: access_unavailable`).',
     }),
   );
-}
+};
+
+/**
+ * Data of the signed-in student: an active student of an organization that is
+ * not blocked. Read the identity with `@CurrentStudent()`, never from anything
+ * the client sends.
+ */
+export const StudentRoute = () => route('access');
+
+/** The same, also for who only has the anamnesis: account and anamnesis. */
+export const StudentAccountRoute = () => route('account');

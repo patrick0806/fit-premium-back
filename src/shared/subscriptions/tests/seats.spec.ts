@@ -3,6 +3,7 @@ import { Plan } from '@config/database/schema';
 import { hasFreeSeat, priceCentsOf, seatUsage, studentLimitOf } from '../seats';
 
 const catalog = {
+  FREE: { studentLimit: 1, priceCents: 0 },
   BASIC: { studentLimit: 10, priceCents: 6000 },
   STANDARD: { studentLimit: 30, priceCents: 10000 },
 };

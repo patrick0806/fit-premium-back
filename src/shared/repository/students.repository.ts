@@ -211,7 +211,12 @@ export class StudentsRepository {
       .from(students)
       .where(eq(students.organizationId, organizationId))
       .groupBy(students.status);
-    const totals = { PENDING: 0, ACTIVE: 0, SUSPENDED: 0 };
+    const totals = {
+      PENDING: 0,
+      ACTIVE: 0,
+      SUSPENDED: 0,
+      ANAMNESIS_ONLY: 0,
+    };
     for (const row of rows) {
       totals[row.status] = row.total;
     }

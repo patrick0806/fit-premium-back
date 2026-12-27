@@ -8,7 +8,7 @@ import {
 import { fakePlans } from '../../../tests/fakePlans';
 import { ViewOwnMediaService } from '../media.service';
 
-const student = { kind: 'student' as const, id: 's', organizationId: 'org' };
+const student = { kind: 'student' as const, id: 's', organizationId: 'org' , anamnesisOnly: false};
 
 function run(item: { mediaId: string | null } | null, visible = true) {
   const plans = fakePlans();

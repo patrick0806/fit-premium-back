@@ -193,14 +193,27 @@ export async function createTestApp() {
     ...extra,
   });
 
-  /** Signs up an owner, verified unless told otherwise. */
+  /**
+   * Signs up an owner, verified unless told otherwise. The account is moved to
+   * the Basic plan, so a test has seats to work with; `plan: 'FREE'` keeps it
+   * as the sign-up leaves it.
+   */
   async function createOwner(
     extra: { email?: string; [field: string]: unknown } = {},
     verified = true,
+    { plan = 'BASIC' }: { plan?: 'FREE' | 'BASIC' } = {},
   ) {
     const body = signUpBody(extra);
     const response = await request('POST', '/auth/sign-up', { body });
     expect(response.status).toBe(201);
+    if (plan === 'BASIC') {
+      await pool.query(
+        `UPDATE subscriptions s SET plan = 'BASIC', status = 'ACTIVE'
+           FROM users u
+          WHERE u.organization_id = s.organization_id AND u.email = lower($1)`,
+        [body.email],
+      );
+    }
     if (verified) {
       const token = await linkToken(body.email, '/verificar-email');
       await request('POST', '/auth/mail/verify', { body: { token } });
@@ -223,8 +236,8 @@ export async function createTestApp() {
     );
     // The catalog comes from a migration: back to its initial values.
     await pool.query(
-      `UPDATE plans SET price_cents = CASE code WHEN 'BASIC' THEN 6000 ELSE 10000 END,
-                        student_limit = CASE code WHEN 'BASIC' THEN 10 ELSE 30 END`,
+      `UPDATE plans SET price_cents = CASE code WHEN 'FREE' THEN 0 WHEN 'BASIC' THEN 3990 ELSE 7990 END,
+                        student_limit = CASE code WHEN 'FREE' THEN 1 WHEN 'BASIC' THEN 10 ELSE 30 END`,
     );
     mailbox.clear();
   }

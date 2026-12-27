@@ -8,6 +8,7 @@ import {
   trainingPlans,
   type Exercise,
 } from '@config/database/schema';
+import { seatAnamnesisStudent } from './anamnesisSeat';
 import {
   loadTree,
   ofOrganization,
@@ -24,6 +25,11 @@ export interface PlanWriter {
     templateId: string,
     mode: 'share' | 'update',
   ): Promise<PlanTree | null>;
+  /**
+   * A plan gives a student of the anamnesis a seat; `false` when there is none.
+   * Call before `lockStudent`.
+   */
+  seatForPlan(studentId: string): Promise<boolean>;
   /** Serializes the changes to the plan of one student. */
   lockStudent(studentId: string): Promise<boolean>;
   /** Call `lockStudent` first. */
@@ -56,6 +62,9 @@ export function planWriter(
         .for(mode);
       return plan ? loadTree(tx, plan) : null;
     },
+
+    seatForPlan: (studentId) =>
+      seatAnamnesisStudent(tx, organizationId, studentId),
 
     async lockStudent(studentId) {
       const [student] = await tx

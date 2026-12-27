@@ -5,15 +5,10 @@ import {
   describe,
   expect,
   it,
-  vi,
 } from 'vitest';
 import { createTestApp, type TestApp } from './support/app';
 import { preparePage, publish } from './support/brand';
 import { createTenant } from './support/students';
-
-vi.hoisted(() => {
-  process.env.SUBSCRIPTION_ENFORCED_FROM = '2020-01-01T00:00:00Z';
-});
 
 let api: TestApp;
 beforeAll(async () => (api = await createTestApp()));

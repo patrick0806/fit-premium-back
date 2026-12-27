@@ -9,9 +9,16 @@ import {
 import { isCurrent, legalOutdated } from '@shared/legal/documents';
 import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
 import { StudentAccessService } from '@shared/students/studentAccess.service';
-import { accessUnavailable, linkInvalid } from '@shared/students/errors';
+import {
+  accessUnavailable,
+  contactRequired,
+  linkInvalid,
+  studentEmailTaken,
+  studentPhoneTaken,
+} from '@shared/students/errors';
 import { hasFreeSeat } from '@shared/subscriptions/seats';
 import { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
+import { normalizeEmail } from '@shared/validation/email.schema';
 
 export interface Activation {
   slug: string;
@@ -19,15 +26,20 @@ export interface Activation {
   password: string;
   termsVersion: string;
   privacyVersion: string;
+  /** Required by an anamnesis invite, which confirms them. */
+  email?: string;
+  phoneNumber?: string;
 }
 
 const INVITES = [
   StudentLinkPurpose.INVITE_EMAIL,
   StudentLinkPurpose.INVITE_WHATSAPP,
+  StudentLinkPurpose.ANAMNESIS_INVITE,
 ];
 
 /**
  * Pending to active: a valid invite, a password and a free seat at this moment.
+ * An anamnesis invite needs no seat and leads to `ANAMNESIS_ONLY`.
  * Public route, so the access policy is checked here. The acceptance of the
  * documents is recorded with the activation. A refusal for an outdated version,
  * the seat or the subscription keeps the link.
@@ -43,7 +55,7 @@ export class ActivateStudentService {
   ) {}
 
   async execute(
-    { slug, token, password, ...versions }: Activation,
+    { slug, token, password, email, phoneNumber, ...versions }: Activation,
     now: Date = new Date(),
   ): Promise<Student> {
     const documents = [
@@ -76,6 +88,14 @@ export class ActivateStudentService {
     if (!documents.every(isCurrent)) {
       throw legalOutdated();
     }
+    const anamnesis = link.purpose === StudentLinkPurpose.ANAMNESIS_INVITE;
+    const contact =
+      anamnesis && email && phoneNumber
+        ? { email: normalizeEmail(email), phoneNumber }
+        : null;
+    if (anamnesis && !contact) {
+      throw contactRequired();
+    }
     // Hashed before the lock, which every seat of the organization waits for.
     const hash = await this.passwordHasher.hash(password);
     return this.studentsRepository.withSeatLock(
@@ -84,17 +104,27 @@ export class ActivateStudentService {
         if (!invited(await seats.findStudent(student.id))) {
           throw linkInvalid();
         }
+        const free = hasFreeSeat(seats.studentLimit, seats.activeStudents);
         if (
-          this.access.isBlocked(seats.subscription, now) ||
-          !hasFreeSeat(seats.studentLimit, seats.activeStudents)
+          this.access.isBlocked(seats.subscription) ||
+          (!anamnesis && !free)
         ) {
           throw accessUnavailable();
+        }
+        if (contact) {
+          const saved = await seats.saveContact(student.id, contact);
+          if (saved === 'email') throw studentEmailTaken();
+          if (saved === 'phone') throw studentPhoneTaken();
         }
         if (!(await seats.consumeLink(token))) {
           throw linkInvalid();
         }
         await seats.removeInvites(student.id);
         await seats.acceptLegal(student.id, documents, now);
+        // With a plan already waiting, the anamnesis leads straight to it.
+        if (anamnesis && !(free && (await seats.hasPlan(student.id)))) {
+          return seats.holdForAnamnesis(student.id, hash);
+        }
         return seats.activate(student.id, hash);
       },
     );

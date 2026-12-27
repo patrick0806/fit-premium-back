@@ -13,6 +13,7 @@ import { CurrentSessionService } from './contexts/current/current.service';
 import { OwnFrequencyController } from './contexts/frequency/frequency.controller';
 import { OwnFrequencyService } from './contexts/frequency/frequency.service';
 import { SessionDetailService } from './contexts/detail/detail.service';
+import { SessionFeedbackService } from './contexts/feedback/feedback.service';
 import { SessionHistoryService } from './contexts/history/history.service';
 import { MarkSetService } from './contexts/markSet/markSet.service';
 import { MonthlyFrequencyService } from './contexts/monthlyFrequency.service';
@@ -55,6 +56,7 @@ import { UnmarkSetService } from './contexts/unmarkSet/unmarkSet.service';
     MarkSetService,
     UnmarkSetService,
     CompleteSessionService,
+    SessionFeedbackService,
     SessionMediaService,
     StudentSessionHistoryService,
     StudentSessionDetailService,

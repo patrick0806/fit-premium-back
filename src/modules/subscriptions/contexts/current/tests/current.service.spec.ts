@@ -7,8 +7,8 @@ import type {
 import type { SubscriptionAccessService } from '@shared/subscriptions/subscriptionAccess.service';
 import { CurrentSubscriptionService } from '../current.service';
 
-const trialEndsAt = new Date('2027-01-08T12:00:00.000Z');
 const catalog = {
+  FREE: { studentLimit: 1, priceCents: 0 },
   BASIC: { studentLimit: 10, priceCents: 6000 },
   STANDARD: { studentLimit: 30, priceCents: 10000 },
 };
@@ -29,8 +29,7 @@ function run({
               plan,
               customStudentLimit,
               customPriceCents,
-              status: SubscriptionStatus.TRIAL,
-              trialEndsAt,
+              status: SubscriptionStatus.ACTIVE,
             },
             activeStudents: active,
           }
@@ -51,12 +50,12 @@ describe('CurrentSubscriptionService', () => {
 
     await expect(result).resolves.toEqual({
       plan: 'BASIC',
-      status: 'TRIAL',
-      trialEndsAt: '2027-01-08T12:00:00.000Z',
+      status: 'ACTIVE',
       blocked: false,
       students: { active: 3, limit: 10, available: 7 },
       priceCents: 6000,
       plans: [
+        { plan: 'FREE', studentLimit: 1, priceCents: 0 },
         { plan: 'BASIC', studentLimit: 10, priceCents: 6000 },
         { plan: 'STANDARD', studentLimit: 30, priceCents: 10000 },
       ],

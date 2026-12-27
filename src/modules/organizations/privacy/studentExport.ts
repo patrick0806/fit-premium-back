@@ -2,7 +2,10 @@ import { asc, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   legalAcceptances,
+  studentHealthConsents,
+  studentMeasurements,
   students,
+  studentAnamneses,
   studentSuspensions,
   studentTrainingFrequencies,
   trainingPlans,
@@ -56,6 +59,41 @@ export async function exportStudent(db: NodePgDatabase, id: string) {
       .from(studentSuspensions)
       .where(eq(studentSuspensions.studentId, id))
       .orderBy(asc(studentSuspensions.startedAt)),
+    anamneses: await db
+      .select({
+        version: studentAnamneses.version,
+        requestedAt: studentAnamneses.requestedAt,
+        answeredAt: studentAnamneses.answeredAt,
+        answers: studentAnamneses.answers,
+      })
+      .from(studentAnamneses)
+      .where(eq(studentAnamneses.studentId, id))
+      .orderBy(asc(studentAnamneses.requestedAt)),
+    healthConsents: await db
+      .select({
+        scope: studentHealthConsents.scope,
+        version: studentHealthConsents.version,
+        acceptedAt: studentHealthConsents.acceptedAt,
+        withdrawnAt: studentHealthConsents.withdrawnAt,
+      })
+      .from(studentHealthConsents)
+      .where(eq(studentHealthConsents.studentId, id))
+      .orderBy(asc(studentHealthConsents.acceptedAt)),
+    measurements: await db
+      .select({
+        day: studentMeasurements.day,
+        weightKg: studentMeasurements.weightKg,
+        heightCm: studentMeasurements.heightCm,
+        waistCm: studentMeasurements.waistCm,
+        hipCm: studentMeasurements.hipCm,
+        chestCm: studentMeasurements.chestCm,
+        armCm: studentMeasurements.armCm,
+        thighCm: studentMeasurements.thighCm,
+        recordedBy: studentMeasurements.author,
+      })
+      .from(studentMeasurements)
+      .where(eq(studentMeasurements.studentId, id))
+      .orderBy(asc(studentMeasurements.day)),
   };
 }
 

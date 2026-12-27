@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Plan, SubscriptionStatus } from '@config/database/schema';
-import {
-  organizationNotFound,
-  trialInProgress,
-} from '@shared/platformAdmin/errors';
+import { organizationNotFound } from '@shared/platformAdmin/errors';
 import {
   PlatformAuditRepository,
   SubscriptionsRepository,
@@ -19,10 +16,19 @@ export interface PlanChange {
   reason: string;
 }
 
+/** The free plan and the free status go together; a suspension stays. */
+function statusFor(plan: Plan, status: SubscriptionStatus) {
+  if (status === SubscriptionStatus.SUSPENDED) return status;
+  if (plan === Plan.FREE) return SubscriptionStatus.FREE;
+  return status === SubscriptionStatus.FREE
+    ? SubscriptionStatus.ACTIVE
+    : status;
+}
+
 /**
  * Used by the platform administrator. If billing schedules a change for later,
  * it has to call this again when applying it: students may be activated
- * meanwhile. Changes no status, no trial date and charges nothing.
+ * meanwhile. Charges nothing.
  */
 @Injectable()
 export class ChangePlanService {
@@ -36,7 +42,6 @@ export class ChangePlanService {
     organizationId: string,
     { plan, studentLimit, priceCents, reason }: PlanChange,
     actorUserId: string,
-    now: Date = new Date(),
   ): Promise<void> {
     const business = plan === Plan.BUSINESS;
     const next = {
@@ -58,16 +63,13 @@ export class ChangePlanService {
         ) {
           return;
         }
-        if (
-          subscription.status === SubscriptionStatus.TRIAL &&
-          subscription.trialEndsAt > now
-        ) {
-          throw trialInProgress();
-        }
         if (activeStudents > studentLimitOf(next, catalog)) {
           throw planLimitExceeded();
         }
-        await this.subscriptionsRepository.updatePlan(tx, organizationId, next);
+        await this.subscriptionsRepository.updatePlan(tx, organizationId, {
+          ...next,
+          status: statusFor(plan, subscription.status),
+        });
         const describe = (of: typeof next) => ({
           plan: of.plan,
           studentLimit: studentLimitOf(of, catalog),

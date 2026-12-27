@@ -20,13 +20,12 @@ export class ListOrganizationsService {
 
   async execute(
     query: ListOrganizationsDto,
-    now: Date = new Date(),
   ): Promise<ListOrganizationsResponseDto> {
     const [{ rows, total }, catalog] = await Promise.all([
-      this.organizationsRepository.list(
-        { ...query, search: query.search || undefined },
-        now,
-      ),
+      this.organizationsRepository.list({
+        ...query,
+        search: query.search || undefined,
+      }),
       this.plansRepository.catalog(),
     ]);
     return {
@@ -34,7 +33,7 @@ export class ListOrganizationsService {
       pageSize: query.pageSize,
       totalElements: total,
       totalPages: Math.ceil(total / query.pageSize),
-      content: rows.map((row) => toSummary(row, catalog, this.access, now)),
+      content: rows.map((row) => toSummary(row, catalog, this.access)),
     };
   }
 }

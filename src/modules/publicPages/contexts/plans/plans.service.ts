@@ -4,7 +4,7 @@ import { PlansRepository } from '@shared/repository';
 import type { PublicPlansDto } from './plans.schema';
 
 /** Offered by the catalog, in the order shown. Business is negotiated. */
-const PUBLIC_PLANS = [Plan.BASIC, Plan.STANDARD] as const;
+const PUBLIC_PLANS = [Plan.FREE, Plan.BASIC, Plan.STANDARD] as const;
 
 @Injectable()
 export class PublicPlansService {

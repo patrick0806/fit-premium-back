@@ -24,45 +24,26 @@ const S3 = {
   SUPPORT_EMAIL: 'suporte@example.test',
   MFA_ENCRYPTION_KEY: 'a-second-factor-key-for-the-tests-32b',
 };
-const FROM = '2027-01-15T00:00:00-03:00';
-
 const refused = (env: object) =>
-  EnviromentSchema.safeParse({ ...base, ...env }).error?.issues.map((issue) => issue.path[0]) ?? [];
+  EnviromentSchema.safeParse({ ...base, ...env }).error?.issues.map(
+    (issue) => issue.path[0],
+  ) ?? [];
 
 describe('subscription configuration', () => {
-  it.each([{}, { SUBSCRIPTION_ENFORCED_FROM: '' }])(
-    'is off by default: %o',
-    (env) => {
-      expect(EnviromentSchema.parse({ ...base, ...env })).toMatchObject({
-        SUBSCRIPTION_ENFORCED_FROM: '',
-      });
-    },
-  );
-
-  it('accepts blocking in development and refuses an instant that is not one', () => {
-    expect(refused({ SUBSCRIPTION_ENFORCED_FROM: FROM })).toEqual([]);
-    expect(refused({ SUBSCRIPTION_ENFORCED_FROM: 'amanhã' })).toEqual([
-      'SUBSCRIPTION_ENFORCED_FROM',
-    ]);
-  });
-
-  it.each(['hml', 'prod'])('refuses blocking in %s, with no payment provider', (stage) => {
-    expect(refused({ ...S3, NODE_ENV: stage })).toEqual([]);
-    expect(refused({ ...S3, NODE_ENV: stage, SUBSCRIPTION_ENFORCED_FROM: FROM })).toEqual([
-      'SUBSCRIPTION_ENFORCED_FROM',
-    ]);
-  });
-
   it('simulates payments only outside deployed environments', () => {
     for (const stage of ['dev', 'test']) {
-      expect(refused({ NODE_ENV: stage, PAYMENT_PROVIDER: 'mock' })).toEqual([]);
+      expect(refused({ NODE_ENV: stage, PAYMENT_PROVIDER: 'mock' })).toEqual(
+        [],
+      );
     }
     for (const stage of ['hml', 'prod']) {
-      expect(refused({ ...S3, NODE_ENV: stage, PAYMENT_PROVIDER: 'mock' })).toEqual([
-        'PAYMENT_PROVIDER',
-      ]);
+      expect(
+        refused({ ...S3, NODE_ENV: stage, PAYMENT_PROVIDER: 'mock' }),
+      ).toEqual(['PAYMENT_PROVIDER']);
     }
-    expect(refused({ PAYMENT_PROVIDER: 'stripe' })).toEqual(['PAYMENT_PROVIDER']);
+    expect(refused({ PAYMENT_PROVIDER: 'stripe' })).toEqual([
+      'PAYMENT_PROVIDER',
+    ]);
   });
 });
 
@@ -73,7 +54,9 @@ describe('signing secret', () => {
     const short = 'short-secret';
     const result = EnviromentSchema.safeParse({ ...base, JWT_SECRET: short });
 
-    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(['JWT_SECRET']);
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([
+      'JWT_SECRET',
+    ]);
     expect(JSON.stringify(result.error?.issues)).not.toContain(short);
     expect(refused({ JWT_SECRET: 'x'.repeat(32) })).toEqual([]);
   });
@@ -83,16 +66,18 @@ describe('signing secret', () => {
       expect(refused({ NODE_ENV: stage, JWT_SECRET: EXAMPLE })).toEqual([]);
     }
     for (const stage of ['hml', 'prod']) {
-      expect(refused({ ...S3, NODE_ENV: stage, JWT_SECRET: EXAMPLE })).toEqual(['JWT_SECRET']);
+      expect(refused({ ...S3, NODE_ENV: stage, JWT_SECRET: EXAMPLE })).toEqual([
+        'JWT_SECRET',
+      ]);
     }
   });
 });
 
 describe('second-factor key', () => {
   it.each(['hml', 'prod'])('is required in %s', (stage) => {
-    expect(refused({ ...S3, NODE_ENV: stage, MFA_ENCRYPTION_KEY: '' })).toEqual([
-      'MFA_ENCRYPTION_KEY',
-    ]);
+    expect(refused({ ...S3, NODE_ENV: stage, MFA_ENCRYPTION_KEY: '' })).toEqual(
+      ['MFA_ENCRYPTION_KEY'],
+    );
   });
 
   it('is optional in development and never shown when too short', () => {

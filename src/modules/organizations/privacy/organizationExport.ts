@@ -68,7 +68,6 @@ export async function exportOrganization(db: NodePgDatabase, id: string) {
         customStudentLimit: subscriptions.customStudentLimit,
         customPriceCents: subscriptions.customPriceCents,
         status: subscriptions.status,
-        trialEndsAt: subscriptions.trialEndsAt,
       })
       .from(subscriptions)
       .where(eq(subscriptions.organizationId, id)),

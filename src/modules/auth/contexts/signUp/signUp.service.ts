@@ -1,13 +1,16 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
-import { LEGAL_VERSIONS, TRIAL_DURATION_MS } from '@shared/constants';
+import { LEGAL_VERSIONS } from '@shared/constants';
 import { LegalDocument } from '@config/database/schema';
 import { legalOutdated } from '@shared/legal/documents';
 import { AccountsRepository, UsersRepository } from '@shared/repository';
 import { emailTaken, phoneTaken } from '@shared/validation/accountErrors';
 import type { SignUpDto } from './signUp.schema';
 
-export type SignUpInput = Omit<SignUpDto, 'termsAccepted' | 'privacyAcknowledged'>;
+export type SignUpInput = Omit<
+  SignUpDto,
+  'termsAccepted' | 'privacyAcknowledged'
+>;
 
 @Injectable()
 export class SignUpService {
@@ -17,7 +20,7 @@ export class SignUpService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  /** Creates the organization, its owner, the trial and legal records as one unit. */
+  /** Creates the organization, its owner, the free subscription and legal records as one unit. */
   async execute(input: SignUpInput, now: Date = new Date()) {
     if (
       input.termsVersion !== LEGAL_VERSIONS.TERMS ||
@@ -47,10 +50,12 @@ export class SignUpService {
       cnpj: input.cnpj,
       legal: [
         { document: LegalDocument.TERMS, version: input.termsVersion },
-        { document: LegalDocument.PRIVACY_POLICY, version: input.privacyVersion },
+        {
+          document: LegalDocument.PRIVACY_POLICY,
+          version: input.privacyVersion,
+        },
       ],
       acceptedAt: now,
-      trialEndsAt: new Date(now.getTime() + TRIAL_DURATION_MS),
     });
 
     if (account === 'email') {

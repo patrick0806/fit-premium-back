@@ -21,7 +21,6 @@ Object.assign(process.env, {
   MAIL_FROM: 'Premium Fit <nao-responda@example.com>',
   TRUST_PROXY: '0',
   PAYMENT_PROVIDER: '',
-  SUBSCRIPTION_ENFORCED_FROM: '',
 });
 
 const pool = new pg.Pool({

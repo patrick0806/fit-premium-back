@@ -79,7 +79,7 @@ export class AdminOrganizationsController {
   @ApiOperation({ summary: 'Change the plan of an organization' })
   @ApiNoContentResponse()
   @ApiConflictResponse({
-    description: '`trial_in_progress` or `plan_limit_exceeded`.',
+    description: '`plan_limit_exceeded`.',
   })
   @Put(':id/plan')
   @HttpCode(204)

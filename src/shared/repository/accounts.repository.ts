@@ -13,11 +13,7 @@ import {
   type Subscription,
   type User,
 } from '@config/database/schema';
-import {
-  firstFreeSlug,
-  slugBase,
-  withSlugSuffix,
-} from '@shared/brand/slug';
+import { firstFreeSlug, slugBase, withSlugSuffix } from '@shared/brand/slug';
 import {
   isUniqueViolation,
   violatedConstraint,
@@ -34,7 +30,6 @@ export interface NewAccount {
   cnpj?: string;
   legal: { document: LegalDocument; version: string }[];
   acceptedAt: Date;
-  trialEndsAt: Date;
 }
 
 export interface Account {
@@ -83,7 +78,7 @@ export class AccountsRepository {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
   /**
-   * Creates the organization, its owner, the trial and the legal records in one
+   * Creates the organization, its owner, the free subscription and the legal records in one
    * transaction. `'email'` or `'phone'` when another account has that value:
    * the only unique ones the caller provides.
    */
@@ -104,10 +99,7 @@ export class AccountsRepository {
           .returning();
         const [subscription] = await tx
           .insert(subscriptions)
-          .values({
-            organizationId: organization.id,
-            trialEndsAt: data.trialEndsAt,
-          })
+          .values({ organizationId: organization.id })
           .returning();
         await tx.insert(legalAcceptances).values(
           data.legal.map((item) => ({

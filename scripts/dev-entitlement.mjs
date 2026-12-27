@@ -1,5 +1,5 @@
 /**
- * Development only: sets plan, status and end of trial of a local organization,
+ * Development only: sets plan and status of a local organization,
  * to try the rules. It only writes values the rules already know, so there is no
  * bypass to remove later. It is not copied to the production image.
  */
@@ -9,12 +9,12 @@ import pg from 'pg';
 
 const STAGES = ['dev', 'test'];
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1'];
-const PLANS = ['BASIC', 'STANDARD', 'BUSINESS'];
-const STATUSES = ['TRIAL', 'ACTIVE', 'PAYMENT_PENDING', 'SUSPENDED', 'CANCELED', 'EXPIRED'];
+const PLANS = ['FREE', 'BASIC', 'STANDARD', 'BUSINESS'];
+const STATUSES = ['FREE', 'ACTIVE', 'PAYMENT_PENDING', 'SUSPENDED', 'CANCELED'];
 const USAGE =
-  'Usage: pnpm run dev:entitlement --email <owner> [--plan BASIC|STANDARD] ' +
+  'Usage: pnpm run dev:entitlement --email <owner> [--plan FREE|BASIC|STANDARD] ' +
   '[--plan BUSINESS --limit 80] ' +
-  `[--status ${STATUSES.join('|')}] [--trial-ends-at 2027-01-08T12:00:00Z]`;
+  `[--status ${STATUSES.join('|')}]`;
 
 class Refused extends Error {}
 
@@ -31,11 +31,10 @@ function readArguments() {
       plan: { type: 'string' },
       limit: { type: 'string' },
       status: { type: 'string' },
-      'trial-ends-at': { type: 'string' },
     },
   });
-  const { email, plan, limit, status, 'trial-ends-at': trialEndsAt } = values;
-  if (!email || (!plan && !status && !trialEndsAt)) {
+  const { email, plan, limit, status } = values;
+  if (!email || (!plan && !status)) {
     throw new Refused(USAGE);
   }
   if (plan !== undefined && !PLANS.includes(plan)) {
@@ -50,26 +49,18 @@ function readArguments() {
   if (status !== undefined && !STATUSES.includes(status)) {
     throw new Refused(`Unknown status "${status}". ${USAGE}`);
   }
-  if (
-    trialEndsAt !== undefined &&
-    (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(trialEndsAt) ||
-      Number.isNaN(Date.parse(trialEndsAt)))
-  ) {
-    throw new Refused(`Invalid date "${trialEndsAt}". ${USAGE}`);
-  }
   return {
     email: email.trim().normalize('NFC').toLowerCase(),
     plan,
     limit: limit === undefined ? undefined : Number(limit),
     status,
-    trialEndsAt,
   };
 }
 
 const describe = (row) =>
-  `plan=${row.plan}${row.custom_student_limit ? ` limit=${row.custom_student_limit}` : ''} status=${row.status} trialEndsAt=${row.trial_ends_at.toISOString()}`;
+  `plan=${row.plan}${row.custom_student_limit ? ` limit=${row.custom_student_limit}` : ''} status=${row.status}`;
 
-async function apply(client, { email, plan, limit, status, trialEndsAt }) {
+async function apply(client, { email, plan, limit, status }) {
   // Same lock as the seat operations, so the count cannot change under us.
   const { rows: [current] } = await client.query(
     `SELECT s.*, o.name AS organization_name
@@ -103,12 +94,11 @@ async function apply(client, { email, plan, limit, status, trialEndsAt }) {
   const { rows: [updated] } = await client.query(
     `UPDATE subscriptions
         SET plan = coalesce($2::subscription_plan, plan),
-            custom_student_limit = CASE WHEN $2::text IS NULL THEN custom_student_limit ELSE $5::int END,
+            custom_student_limit = CASE WHEN $2::text IS NULL THEN custom_student_limit ELSE $4::int END,
             custom_price_cents = CASE WHEN $2::text IS NULL THEN custom_price_cents END,
-            status = coalesce($3, status),
-            trial_ends_at = coalesce($4, trial_ends_at), updated_at = now()
+            status = coalesce($3, status), updated_at = now()
       WHERE id = $1 RETURNING *`,
-    [current.id, plan ?? null, status ?? null, trialEndsAt ?? null, limit ?? null],
+    [current.id, plan ?? null, status ?? null, limit ?? null],
   );
   return { organization: current.organization_name, before: current, after: updated };
 }

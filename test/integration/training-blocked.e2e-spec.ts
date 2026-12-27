@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, type TestApp } from './support/app';
 import { create } from './support/exercises';
 import {
@@ -18,11 +18,6 @@ import {
   SESSIONS,
   start,
 } from './support/sessions';
-
-// Read when the application loads, so set before the imports run.
-vi.hoisted(() => {
-  process.env.SUBSCRIPTION_ENFORCED_FROM = '2020-01-01T00:00:00Z';
-});
 
 let api: TestApp;
 beforeAll(async () => {
@@ -46,7 +41,7 @@ describe('blocked organization', () => {
     });
     const session = await start(api, lia.token, plan.workouts[0].id);
     await api.query(
-      "UPDATE subscriptions SET trial_ends_at = now() - interval '1 second'",
+      "UPDATE subscriptions SET status = 'SUSPENDED'",
     );
     const get = (path: string, token: string) =>
       api.request('GET', path, { token });

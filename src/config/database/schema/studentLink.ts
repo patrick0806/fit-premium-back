@@ -13,12 +13,14 @@ export enum StudentLinkPurpose {
   INVITE_EMAIL = 'INVITE_EMAIL',
   INVITE_WHATSAPP = 'INVITE_WHATSAPP',
   PASSWORD_RESET = 'PASSWORD_RESET',
+  ANAMNESIS_INVITE = 'ANAMNESIS_INVITE',
 }
 
 export const studentLinkPurposeEnum = pgEnum('student_link_purpose', [
   StudentLinkPurpose.INVITE_EMAIL,
   StudentLinkPurpose.INVITE_WHATSAPP,
   StudentLinkPurpose.PASSWORD_RESET,
+  StudentLinkPurpose.ANAMNESIS_INVITE,
 ]);
 
 /**

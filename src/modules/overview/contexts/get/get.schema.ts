@@ -49,6 +49,7 @@ export const overviewResponse = z.object({
       workoutPosition: z.number(),
       day: z.string(),
       status: z.enum(TrainingSessionStatus),
+      hasFeedback: z.boolean(),
     }),
   ),
 });

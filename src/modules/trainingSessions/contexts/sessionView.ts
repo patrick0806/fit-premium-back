@@ -7,6 +7,7 @@ import type {
   SessionTree,
 } from '@shared/repository/trainingSessions.repository';
 import { exerciseView, toExerciseView } from '@shared/training/exerciseView';
+import { feedbackOpen } from '@shared/training/feedback';
 
 const count = z.number().int().nonnegative();
 
@@ -29,6 +30,16 @@ const sessionHead = z.object({
   planName: z.string(),
   workoutName: z.string().nullable(),
   workoutPosition: count.describe('0 for workout A.'),
+  feedback: z
+    .object({
+      effort: z.number().int().nullable(),
+      comment: z.string().nullable(),
+    })
+    .nullable()
+    .describe('What the student said after completing.'),
+  feedbackOpen: z
+    .boolean()
+    .describe('The student can still write or change the feedback.'),
 });
 
 export const sessionDetail = sessionHead.extend({
@@ -80,6 +91,10 @@ const head = (session: SessionTree | SessionSummary) => ({
   planName: session.planName,
   workoutName: session.workoutName,
   workoutPosition: session.workoutPosition,
+  feedback: session.feedbackAt
+    ? { effort: session.effort, comment: session.feedback }
+    : null,
+  feedbackOpen: feedbackOpen(session, new Date()),
 });
 
 /** Only a session still open shows the pictures: the history does not. */

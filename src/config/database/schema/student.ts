@@ -17,12 +17,15 @@ export enum StudentStatus {
   PENDING = 'PENDING',
   ACTIVE = 'ACTIVE',
   SUSPENDED = 'SUSPENDED',
+  /** Has a password to answer the anamnesis, but no training and no seat. */
+  ANAMNESIS_ONLY = 'ANAMNESIS_ONLY',
 }
 
 export const studentStatusEnum = pgEnum('student_status', [
   StudentStatus.PENDING,
   StudentStatus.ACTIVE,
   StudentStatus.SUSPENDED,
+  StudentStatus.ANAMNESIS_ONLY,
 ]);
 
 /**

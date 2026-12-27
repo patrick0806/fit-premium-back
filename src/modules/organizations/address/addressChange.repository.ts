@@ -29,7 +29,13 @@ export class OrganizationAddressRepository {
     const [activeStudents, openLinks] = await Promise.all([
       this.db.$count(
         students,
-        and(ofOrganization, eq(students.status, StudentStatus.ACTIVE)),
+        and(
+          ofOrganization,
+          inArray(students.status, [
+            StudentStatus.ACTIVE,
+            StudentStatus.ANAMNESIS_ONLY,
+          ]),
+        ),
       ),
       this.db.$count(
         studentLinks,

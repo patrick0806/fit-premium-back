@@ -35,7 +35,7 @@ describe('SignUpService', () => {
       create: vi.fn().mockImplementation(async (data) => ({
         user: { id: 'user-1', email: data.email, name: data.name },
         organization: { id: 'org-1', name: data.organizationName },
-        subscription: { trialEndsAt: data.trialEndsAt },
+        subscription: { plan: 'FREE', status: 'FREE' },
       })),
     };
     passwordHasher = { hash: vi.fn().mockResolvedValue('hashed') };
@@ -46,7 +46,7 @@ describe('SignUpService', () => {
     );
   });
 
-  it('creates the account with the legal records and a trial that ends exactly fourteen days later', async () => {
+  it('creates the account on the free plan, with the legal records', async () => {
     const account = await service.execute(input, NOW);
 
     expect(passwordHasher.hash).toHaveBeenCalledWith('senha-forte-123');
@@ -59,10 +59,12 @@ describe('SignUpService', () => {
         cref: '094821GSP',
         cnpj: '11222333000181',
         acceptedAt: NOW,
-        trialEndsAt: new Date('2027-01-06T12:00:00.000Z'),
         legal: [
           { document: 'TERMS', version: LEGAL_VERSIONS.TERMS },
-          { document: 'PRIVACY_POLICY', version: LEGAL_VERSIONS.PRIVACY_POLICY },
+          {
+            document: 'PRIVACY_POLICY',
+            version: LEGAL_VERSIONS.PRIVACY_POLICY,
+          },
         ],
       }),
     );
@@ -72,14 +74,18 @@ describe('SignUpService', () => {
   it('refuses an email that already has an account, without creating anything', async () => {
     usersRepository.findByEmail.mockResolvedValue({ id: 'existing' });
 
-    await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
     expect(accountsRepository.create).not.toHaveBeenCalled();
   });
 
   it('reports a conflict when the database refuses a concurrent duplicate', async () => {
     accountsRepository.create.mockResolvedValue('email');
 
-    await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.execute(input, NOW)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
   it('refuses a phone that already has an account', async () => {

@@ -33,11 +33,6 @@ export const passwordReused = () =>
 export const organizationNotFound = () =>
   new NotFoundException('Organization not found');
 
-export const trialInProgress = () =>
-  new ConflictException('The trial uses the Basic limit until it ends', {
-    errorCode: 'trial_in_progress',
-  });
-
 export const planLimitBelowUsage = (organizations: number) =>
   new ConflictException(
     {

@@ -19,7 +19,7 @@ import {
 import { minutes } from '@nestjs/throttler';
 import { API_TAGS } from '@shared/constants';
 import { CurrentStudent } from '@shared/decorators/currentStudent.decorator';
-import { StudentRoute } from '@shared/decorators/studentRoute.decorator';
+import { StudentAccountRoute } from '@shared/decorators/studentRoute.decorator';
 import { SessionThrottle } from '@shared/guards/accountThrottle';
 import {
   acceptDocumentsSchema,
@@ -63,7 +63,7 @@ export class StudentProfileController {
 
   @ApiOperation({ summary: 'Own student data' })
   @profile()
-  @StudentRoute()
+  @StudentAccountRoute()
   @Get('me')
   me(@CurrentStudent() student: StudentPrincipal) {
     return this.profileService.execute(student);
@@ -72,7 +72,7 @@ export class StudentProfileController {
   @ApiOperation({ summary: 'Accept the current legal documents' })
   @ApiNoContentResponse()
   @ApiConflictResponse({ description: '`legal_outdated`.' })
-  @StudentRoute()
+  @StudentAccountRoute()
   @HttpCode(204)
   @Post('me/legal-acceptances')
   accept(
@@ -84,7 +84,7 @@ export class StudentProfileController {
 
   @ApiOperation({ summary: 'Change the own name' })
   @profile()
-  @StudentRoute()
+  @StudentAccountRoute()
   @Patch('me')
   async rename(
     @CurrentStudent() student: StudentPrincipal,
@@ -104,7 +104,7 @@ export class StudentProfileController {
   @ApiConflictResponse({
     description: '`student_email_taken` or `student_phone_taken`.',
   })
-  @StudentRoute()
+  @StudentAccountRoute()
   @SessionThrottle(5, minutes(10))
   @HttpCode(200)
   @Put('me/contact')
@@ -143,7 +143,7 @@ export class StudentProfileController {
     status: 422,
     description: '`password_incorrect` or `password_unchanged`.',
   })
-  @StudentRoute()
+  @StudentAccountRoute()
   @SessionThrottle(5, minutes(10))
   @Put('me/password')
   async password(

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, gte, max } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, max, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   students,
@@ -48,9 +48,7 @@ export class OverviewRepository {
             effectiveFrom: studentTrainingFrequencies.effectiveFrom,
           })
           .from(studentTrainingFrequencies)
-          .where(
-            eq(studentTrainingFrequencies.organizationId, organizationId),
-          ),
+          .where(eq(studentTrainingFrequencies.organizationId, organizationId)),
         suspensions: await tx
           .select({
             studentId: studentSuspensions.studentId,
@@ -96,6 +94,7 @@ export class OverviewRepository {
             workoutPosition: trainingSessions.workoutPosition,
             day: trainingSessions.day,
             status: trainingSessions.status,
+            hasFeedback: sql<boolean>`${trainingSessions.feedbackAt} IS NOT NULL`,
           })
           .from(trainingSessions)
           .innerJoin(

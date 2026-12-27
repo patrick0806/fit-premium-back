@@ -23,7 +23,6 @@ export class OrganizationDetailService {
   async execute(
     organizationId: string,
     actorUserId: string,
-    now: Date = new Date(),
   ): Promise<OrganizationDetailDto> {
     const row = await this.organizationsRepository.findById(organizationId);
     if (!row) {
@@ -43,7 +42,6 @@ export class OrganizationDetailService {
       row,
       catalog,
       this.access,
-      now,
     );
     return {
       ...summary,
@@ -54,7 +52,6 @@ export class OrganizationDetailService {
         phoneNumber: row.ownerPhoneNumber,
         emailVerified,
       },
-      trialEndsAt: row.subscription.trialEndsAt.toISOString(),
       priceCents: priceCentsOf(row.subscription, catalog),
       students: {
         active: students.ACTIVE,

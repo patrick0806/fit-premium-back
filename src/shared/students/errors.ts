@@ -57,3 +57,13 @@ export const studentStatusConflict = () =>
   });
 
 export const studentNotFound = () => new NotFoundException('Student not found');
+
+export const contactRequired = () =>
+  new BadRequestException('Email and phone are required', {
+    errorCode: 'contact_required',
+  });
+
+export const anamnesisNotRequested = () =>
+  new ConflictException('No anamnesis waiting', {
+    errorCode: 'anamnesis_not_requested',
+  });

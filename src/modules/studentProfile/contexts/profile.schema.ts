@@ -12,6 +12,8 @@ export const studentProfileResponse = z.object({
     .string()
     .describe('Of the organization of the session: compare with the address.'),
   pendingDocuments: pendingDocumentsSchema,
+  anamnesisOnly: z.boolean().describe('No training until a plan is given.'),
+  anamnesisPending: z.boolean(),
 });
 export type StudentProfileDto = z.infer<typeof studentProfileResponse>;
 

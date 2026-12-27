@@ -28,6 +28,8 @@ import type { StudentPrincipal } from '@shared/students/studentAuth.provider';
 import { CompleteSessionService } from './complete/complete.service';
 import { CurrentSessionService } from './current/current.service';
 import { SessionDetailService } from './detail/detail.service';
+import { feedbackSchema, type FeedbackDto } from './feedback/feedback.schema';
+import { SessionFeedbackService } from './feedback/feedback.service';
 import { SessionHistoryService } from './history/history.service';
 import { markSetSchema, type MarkSetDto } from './markSet/markSet.schema';
 import { MarkSetService } from './markSet/markSet.service';
@@ -63,6 +65,7 @@ export class StudentSessionsController {
     private readonly unmarkService: UnmarkSetService,
     private readonly completeService: CompleteSessionService,
     private readonly mediaService: SessionMediaService,
+    private readonly feedbackService: SessionFeedbackService,
   ) {}
 
   @ApiOperation({ summary: 'Start a workout of the own plan' })
@@ -158,6 +161,22 @@ export class StudentSessionsController {
     @uuid('id') id: string,
   ) {
     return this.completeService.execute(student, id);
+  }
+
+  @ApiOperation({ summary: 'Say how a completed workout was' })
+  @ApiNoContentResponse()
+  @ApiConflictResponse({
+    description: '`session_not_completed` or `feedback_closed`.',
+  })
+  @StudentRoute()
+  @Put(':id/feedback')
+  @HttpCode(204)
+  feedback(
+    @CurrentStudent() student: StudentPrincipal,
+    @uuid('id') id: string,
+    @Body({ schema: feedbackSchema }) body: FeedbackDto,
+  ) {
+    return this.feedbackService.execute(student, id, body);
   }
 
   @ApiOperation({ summary: 'Temporary address of a file of the open session' })

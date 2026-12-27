@@ -11,7 +11,7 @@ const contextOf = (user: unknown) =>
     switchToHttp: () => ({ getRequest: () => ({ user }) }),
   }) as ExecutionContext;
 
-const student = { kind: 'student', id: 's1', organizationId: 'org' };
+const student = { kind: 'student', id: 's1', organizationId: 'org' , anamnesisOnly: false};
 
 describe('student access', () => {
   it('lets only a student through the policy and the identity', () => {

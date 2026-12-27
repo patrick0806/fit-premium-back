@@ -3,6 +3,7 @@ import { OverviewService } from '../overview.service';
 
 const NOW = new Date('2027-03-10T12:00:00Z');
 const catalog = {
+  FREE: { studentLimit: 1, priceCents: 0 },
   BASIC: { studentLimit: 10, priceCents: 6000 },
   STANDARD: { studentLimit: 30, priceCents: 10000 },
 };
@@ -20,8 +21,7 @@ const row = (
   activeStudents,
   subscription: {
     plan: 'BASIC',
-    status: 'TRIAL',
-    trialEndsAt: new Date('2027-04-01T00:00:00Z'),
+    status: 'FREE',
     customStudentLimit: null,
     ...subscription,
   },
@@ -40,16 +40,17 @@ describe('OverviewService', () => {
       // 1 March 01:00 UTC is still February in Brasília.
       row('a', '2027-03-01T01:00:00Z', 10),
       row('b', '2027-03-05T12:00:00Z', 4),
-      row('c', '2026-10-15T12:00:00Z', 0, {
-        trialEndsAt: new Date('2027-01-01T00:00:00Z'),
+      row('c', '2026-10-15T12:00:00Z', 0, { status: 'SUSPENDED' }),
+      row('d', '2025-01-01T12:00:00Z', 0, {
+        status: 'ACTIVE',
+        plan: 'STANDARD',
       }),
-      row('d', '2025-01-01T12:00:00Z', 0, { status: 'ACTIVE', plan: 'STANDARD' }),
     ]);
 
     expect(result).toMatchObject({
       organizations: 4,
-      byStatus: { TRIAL: 2, TRIAL_ENDED: 1, ACTIVE: 1, EXPIRED: 0 },
-      byPlan: { BASIC: 3, STANDARD: 1, BUSINESS: 0 },
+      byStatus: { FREE: 2, SUSPENDED: 1, ACTIVE: 1, CANCELED: 0 },
+      byPlan: { FREE: 0, BASIC: 3, STANDARD: 1, BUSINESS: 0 },
       newInLast30Days: 2,
       activeStudents: 14,
       atOrAboveLimit: 1,
@@ -58,7 +59,8 @@ describe('OverviewService', () => {
       ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03'].map(
         (month) => ({
           month,
-          organizations: { '2026-10': 1, '2027-02': 1, '2027-03': 1 }[month] ?? 0,
+          organizations:
+            { '2026-10': 1, '2027-02': 1, '2027-03': 1 }[month] ?? 0,
         }),
       ),
     );

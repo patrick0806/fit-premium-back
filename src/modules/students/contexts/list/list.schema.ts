@@ -25,7 +25,12 @@ export const listStudentsResponse = PaginatedResponseSchema(
   studentSummary,
 ).extend({
   totals: z
-    .object({ PENDING: total, ACTIVE: total, SUSPENDED: total })
+    .object({
+      PENDING: total,
+      ACTIVE: total,
+      SUSPENDED: total,
+      ANAMNESIS_ONLY: total,
+    })
     .describe('Of the whole organization, ignoring search and filter.'),
 });
 export type ListStudentsResponseDto = z.infer<typeof listStudentsResponse>;

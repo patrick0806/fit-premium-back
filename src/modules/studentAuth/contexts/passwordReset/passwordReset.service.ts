@@ -1,6 +1,7 @@
+import { signsIn } from '@shared/students/signsIn';
 import { Injectable } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
-import { StudentLinkPurpose, StudentStatus } from '@config/database/schema';
+import { StudentLinkPurpose } from '@config/database/schema';
 import { StudentLinksRepository, StudentsRepository } from '@shared/repository';
 import { StudentAccessService } from '@shared/students/studentAccess.service';
 import { accessUnavailable, linkInvalid } from '@shared/students/errors';
@@ -36,14 +37,11 @@ export class StudentPasswordResetService {
       organization.id,
       link.studentId,
     );
-    if (
-      student?.status !== StudentStatus.ACTIVE ||
-      student.email !== link.email
-    ) {
+    if (!student || !signsIn(student.status) || student.email !== link.email) {
       throw linkInvalid();
     }
     // The link is kept while the organization is blocked.
-    if (await this.access.isOrganizationBlocked(organization.id, now)) {
+    if (await this.access.isOrganizationBlocked(organization.id)) {
       throw accessUnavailable();
     }
     const hash = await this.passwordHasher.hash(password);

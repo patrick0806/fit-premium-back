@@ -1,6 +1,8 @@
+import { InviteInfoService } from '@modules/students/contexts/activate/inviteInfo.service';
 import {
   Body,
   Controller,
+  Header,
   HttpCode,
   Post,
   Req,
@@ -23,6 +25,8 @@ import { StudentRefreshService } from './refresh/refresh.service';
 import { StudentSignInService } from './signIn/signIn.service';
 import {
   acceptInviteSchema,
+  inviteInfoSchema,
+  type InviteInfoDto,
   studentForgotSchema,
   studentResetSchema,
   studentSignInSchema,
@@ -38,6 +42,7 @@ import {
 export class StudentAuthController {
   constructor(
     private readonly activateService: ActivateStudentService,
+    private readonly inviteInfoService: InviteInfoService,
     private readonly signInService: StudentSignInService,
     private readonly refreshService: StudentRefreshService,
     private readonly forgotService: StudentPasswordForgotService,
@@ -63,12 +68,23 @@ export class StudentAuthController {
       password: body.password,
       termsVersion: body.termsVersion,
       privacyVersion: body.privacyVersion,
+      email: body.email,
+      phoneNumber: body.phoneNumber,
     });
     return {
       ...(await this.startSession(student.id, reply)),
       email: student.email,
       phoneNumber: student.phoneNumber,
     };
+  }
+
+  @ApiOperation({ summary: 'What the invite of this link asks' })
+  @Post('invite-info')
+  @HttpCode(200)
+  @Header('cache-control', 'no-store')
+  @Throttle({ default: { limit: 20, ttl: minutes(10) } })
+  inviteInfo(@Body({ schema: inviteInfoSchema }) body: InviteInfoDto) {
+    return this.inviteInfoService.execute(body.slug, body.token);
   }
 
   @ApiOperation({ summary: 'Student login with email or phone' })
@@ -144,11 +160,7 @@ export class StudentAuthController {
   @HttpCode(204)
   @Throttle({ default: { limit: 5, ttl: minutes(15) } })
   reset(@Body({ schema: studentResetSchema }) body: StudentResetDto) {
-    return this.resetService.execute(
-      body.slug,
-      body.token,
-      body.password,
-    );
+    return this.resetService.execute(body.slug, body.token, body.password);
   }
 
   private async startSession(studentId: string, reply: FastifyReply) {

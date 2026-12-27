@@ -23,12 +23,11 @@ const saveCatalog = (basic: number, standard: number) =>
   api.request('PUT', '/admin/plans', {
     token,
     body: {
-      BASIC: { studentLimit: basic, priceCents: 6000 },
-      STANDARD: { studentLimit: standard, priceCents: 10000 },
+      FREE: { studentLimit: 1, priceCents: 0 },
+      BASIC: { studentLimit: basic, priceCents: 3990 },
+      STANDARD: { studentLimit: standard, priceCents: 7990 },
     },
   });
-const endTrial = () =>
-  api.query(`UPDATE subscriptions SET trial_ends_at = now() - interval '1 day'`);
 const reason = 'Pedido do personal';
 
 describe('administrator panel', () => {
@@ -40,22 +39,22 @@ describe('administrator panel', () => {
     const overview = await get('/overview');
     expect(overview.body).toMatchObject({
       organizations: 1,
-      byStatus: { TRIAL: 1, TRIAL_ENDED: 0, ACTIVE: 0 },
-      byPlan: { BASIC: 1, STANDARD: 0, BUSINESS: 0 },
+      byStatus: { FREE: 0, ACTIVE: 1, SUSPENDED: 0 },
+      byPlan: { FREE: 0, BASIC: 1, STANDARD: 0, BUSINESS: 0 },
       newInLast30Days: 1,
       activeStudents: 4,
       atOrAboveLimit: 0,
     });
-    const list = await get('/organizations?search=ana%20souza&plan=BASIC&status=TRIAL');
+    const list = await get('/organizations?search=ana%20souza&plan=BASIC&status=ACTIVE');
     expect(list.body).toMatchObject({ totalElements: 1, totalPages: 1 });
     expect((await get('/organizations?search=%25')).body.totalElements).toBe(0);
-    expect((await get('/organizations?status=TRIAL_ENDED')).body.totalElements).toBe(0);
+    expect((await get('/organizations?status=FREE')).body.totalElements).toBe(0);
 
     const detail = await get(`/organizations/${owner.organizationId}`);
     expect(detail.body).toMatchObject({
       seats: { active: 4, limit: 10, available: 6 },
       students: { active: 4, pending: 3, suspended: 2 },
-      priceCents: 6000,
+      priceCents: 3990,
     });
     const students = await api.query('SELECT id, name, email FROM students');
     const answered = JSON.stringify([overview.body, list.body, detail.body]);
@@ -68,9 +67,6 @@ describe('administrator panel', () => {
   });
 
   it('changes a plan, keeps the history and shows it to the owner', async () => {
-    const inTrial = await changePlan({ plan: 'STANDARD', reason });
-    expect(inTrial.body.code).toBe('trial_in_progress');
-    await endTrial();
     expect((await changePlan({ plan: 'BUSINESS', reason })).status).toBe(400);
     expect((await changePlan({ plan: 'STANDARD' })).status).toBe(400);
 
@@ -97,14 +93,13 @@ describe('administrator panel', () => {
       plan: 'BUSINESS',
       priceCents: null,
       students: { limit: 80 },
-      status: 'TRIAL',
+      status: 'ACTIVE',
     });
     const audit = JSON.stringify(await api.query('SELECT * FROM platform_audit_events'));
     expect(audit).not.toContain('ana@example.com');
   });
 
   it('applies nothing when the change cannot be recorded', async () => {
-    await endTrial();
     await api.query(
       'ALTER TABLE platform_audit_events ADD CONSTRAINT forced_failure CHECK (false) NOT VALID',
     );

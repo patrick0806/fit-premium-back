@@ -46,7 +46,7 @@ describe('StudentAuthProvider', () => {
     await expect(validate({ sub: 'student:s1' })).resolves.toEqual({
       kind: 'student',
       id: 's1',
-      organizationId: 'org',
+      organizationId: 'org', anamnesisOnly: false,
     });
   });
 

@@ -4,9 +4,14 @@
  * `lib/legal.ts`; a request with another version is refused with 409.
  */
 export const LEGAL_VERSIONS = {
-  TERMS: '2026-12-25',
-  PRIVACY_POLICY: '2026-12-25',
+  TERMS: '2026-12-26',
+  PRIVACY_POLICY: '2026-12-27',
 } as const;
 
-/** Trial length counted from the account creation instant. */
-export const TRIAL_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
+/**
+ * Text the student accepts before any health data. Same rule: change it and the
+ * frontend `lib/legal.ts` together.
+ */
+export const HEALTH_CONSENT_VERSION = '2026-12-27';
+/** Also the version of the questions. */
+export const ANAMNESIS_VERSION = '2026-12-27';

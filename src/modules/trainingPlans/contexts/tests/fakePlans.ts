@@ -67,6 +67,7 @@ export const content = (...exercises: ExerciseInputDto[]) => ({
 export function fakePlans() {
   const writer = {
     lockTemplate: vi.fn().mockResolvedValue(tree({ studentId: null })),
+    seatForPlan: vi.fn().mockResolvedValue(true),
     lockStudent: vi.fn().mockResolvedValue(true),
     findStudentPlan: vi.fn().mockResolvedValue(null),
     libraryExercises: vi.fn().mockResolvedValue([exercise({ mediaId: 'new' })]),

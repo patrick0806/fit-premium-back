@@ -104,6 +104,9 @@ export async function exportSessions(db: NodePgDatabase, where: SQL) {
       workoutName: trainingSessions.workoutName,
       startedAt: trainingSessions.startedAt,
       completedAt: trainingSessions.completedAt,
+      effort: trainingSessions.effort,
+      feedback: trainingSessions.feedback,
+      feedbackAt: trainingSessions.feedbackAt,
     })
     .from(trainingSessions)
     .where(where)
