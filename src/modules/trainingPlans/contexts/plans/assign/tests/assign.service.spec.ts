@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { exercise } from '../../../../../exercises/contexts/tests/fakeExercises';
 import { content, fakePlans, input, tree } from '../../../tests/fakePlans';
 import { AssignPlanService } from '../assign.service';
 
@@ -20,6 +21,43 @@ describe('AssignPlanService', () => {
     expect(rows.workouts[0].exercises[0].mediaId).toBe('media');
     expect(writer.holdMedia).toHaveBeenCalledWith(['media']);
     expect(writer.recordFrequency).toHaveBeenCalledWith('s', 3);
+  });
+
+  it('gives a ready template without creating a template', async () => {
+    const { repository, writer } = fakePlans();
+    writer.catalogExercises.mockImplementation(async (keys: string[]) =>
+      keys.map((catalogKey) => ({ id: `id-${catalogKey}`, catalogKey })),
+    );
+    writer.libraryExercises.mockImplementation(async (ids: string[]) =>
+      ids.map((id) => exercise({ id })),
+    );
+
+    await new AssignPlanService(repository).execute('org', 's', {
+      readyTemplateKey: 'upper-lower',
+      weeklyFrequency: 4,
+      replace: false,
+    });
+
+    expect(writer.lockTemplate).not.toHaveBeenCalled();
+    expect(writer.insert).toHaveBeenCalledTimes(1);
+    const [studentId, rows] = writer.insert.mock.calls[0];
+    expect(studentId).toBe('s');
+    expect(rows.name).toBe('Superior e inferior');
+    expect(rows.workouts).toHaveLength(2);
+  });
+
+  it('keeps the current plan when the ready template is unknown', async () => {
+    const { repository, writer } = fakePlans();
+    writer.findStudentPlan.mockResolvedValue(tree());
+
+    await expect(
+      new AssignPlanService(repository).execute('org', 's', {
+        readyTemplateKey: 'nope',
+        weeklyFrequency: 4,
+        replace: true,
+      }),
+    ).rejects.toMatchObject({ errorCode: 'template_not_found' });
+    expect(writer.remove).not.toHaveBeenCalled();
   });
 
   it('builds a plan from scratch', async () => {

@@ -3,7 +3,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { syncCatalog } from '../../src/modules/exercises/catalog/catalogSync';
 import { createTestApp, type TestApp } from './support/app';
-import { createCoach } from './support/training';
+import { activeStudent, createCoach } from './support/training';
 
 let api: TestApp;
 beforeAll(async () => (api = await createTestApp()));
@@ -47,5 +47,25 @@ describe('ready templates', () => {
     expect(
       (await api.request('GET', path, { token: other.token })).status,
     ).toBe(404);
+
+    const lia = await activeStudent(api, ana);
+    const given = await api.request(
+      'POST',
+      `/organization/students/${lia.id}/training-plan`,
+      {
+        token: ana.token,
+        body: { readyTemplateKey: 'upper-lower', weeklyFrequency: 4 },
+      },
+    );
+    expect(given.status).toBe(201);
+    expect(given.body).toMatchObject({
+      weeklyFrequency: 4,
+      plan: { name: 'Superior e inferior' },
+    });
+    // Given straight to the student: no other template appears.
+    const list = await api.request('GET', '/organization/training-templates', {
+      token: ana.token,
+    });
+    expect(list.body.totalElements).toBe(1);
   });
 });

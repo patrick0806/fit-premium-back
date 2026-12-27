@@ -4,6 +4,7 @@ import { studentNotFound } from '@shared/students/errors';
 import { studentLimitReached } from '@shared/subscriptions/errors';
 import type { AssignPlanDto } from '@shared/training/content.schema';
 import { planExists, templateNotFound } from '@shared/training/errors';
+import { findReady, readyRows } from '../../readyTemplates/readyContent';
 import { cloneContent, holdFiles, resolveContent } from '../../resolveContent';
 
 /** The student has one plan: the new one takes the place of the current. */
@@ -25,6 +26,8 @@ export class AssignPlanService {
         if (!template) throw templateNotFound();
         rows = cloneContent(template);
         await holdFiles(writer, rows);
+      } else if (data.readyTemplateKey) {
+        rows = await readyRows(writer, findReady(data.readyTemplateKey));
       } else {
         const content = { name: data.name!, workouts: data.workouts! };
         rows = await resolveContent(writer, content, null);

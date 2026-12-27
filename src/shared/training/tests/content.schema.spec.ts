@@ -123,7 +123,10 @@ describe('plan content', () => {
 
     expect(parse({ templateId: ID })).toBe(true);
     expect(parse(content())).toBe(true);
+    expect(parse({ readyTemplateKey: 'upper-lower' })).toBe(true);
     expect(parse({ templateId: ID, ...content() })).toBe(false);
+    expect(parse({ readyTemplateKey: 'x', ...content() })).toBe(false);
+    expect(parse({ readyTemplateKey: 'x', templateId: ID })).toBe(false);
     expect(parse({})).toBe(false);
     expect(parse({ name: 'P' })).toBe(false);
   });

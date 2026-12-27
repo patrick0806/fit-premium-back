@@ -174,23 +174,33 @@ export const updatePlanSchema = z
   .superRefine(uniqueIds);
 export type UpdatePlanDto = z.output<typeof updatePlanSchema>;
 
-/** A copy of a template, or the whole content of a plan built from scratch. */
+/** A copy of a template, own or ready, or the whole content of a plan built from scratch. */
 export const assignPlanSchema = z
   .object({
     weeklyFrequency,
     /** Confirms that the current plan of the student will be erased. */
     replace: z.boolean().default(false),
     templateId: z.uuid().optional(),
+    /** One offered by the product, given without becoming a template. */
+    readyTemplateKey: z.string().min(1).max(60).optional(),
     name: contentShape.name.optional(),
     workouts: contentShape.workouts.optional(),
   })
   .superRefine((body, context) => {
+    if (body.templateId && body.readyTemplateKey) {
+      context.addIssue({
+        code: 'custom',
+        path: ['readyTemplateKey'],
+        message: 'Send only one template',
+      });
+    }
+    const copied = Boolean(body.templateId || body.readyTemplateKey);
     for (const field of ['name', 'workouts'] as const) {
-      if (Boolean(body.templateId) === (body[field] !== undefined)) {
+      if (copied === (body[field] !== undefined)) {
         context.addIssue({
           code: 'custom',
           path: [field],
-          message: body.templateId ? 'Comes from the template' : 'Required',
+          message: copied ? 'Comes from the template' : 'Required',
         });
       }
     }
