@@ -57,6 +57,7 @@ export const editable = (plan: any) => ({
       loadKg: e.loadKg,
       restSeconds: e.restSeconds,
       notes: e.notes,
+      joinedToPrevious: e.joinedToPrevious,
     })),
   })),
 });

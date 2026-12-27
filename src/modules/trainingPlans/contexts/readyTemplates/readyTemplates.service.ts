@@ -23,6 +23,7 @@ const item = (exercise: ReadyExercise, exerciseId: string) => ({
   loadKg: null,
   restSeconds: exercise.rest,
   notes: null,
+  joinedToPrevious: false,
 });
 
 const keysOf = (...templates: ReadyTemplate[]) => [

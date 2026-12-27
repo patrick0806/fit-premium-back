@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   date,
   index,
@@ -107,6 +108,8 @@ export const trainingSessionExercises = pgTable(
     durationSeconds: integer('duration_seconds'),
     loadKg: numeric('load_kg', { precision: 5, scale: 2, mode: 'number' }),
     restSeconds: integer('rest_seconds'),
+    /** Done together with the one before it: bi-set, tri-set and so on. */
+    joinedToPrevious: boolean('joined_to_previous').notNull().default(false),
     notes: varchar('notes', { length: 500 }),
   },
   (t) => [

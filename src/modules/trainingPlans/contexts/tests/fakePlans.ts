@@ -25,6 +25,7 @@ export const row = (values: Partial<ExerciseRow> = {}): ExerciseRow => ({
   durationSeconds: null,
   loadKg: null,
   restSeconds: null,
+  joinedToPrevious: false,
   notes: null,
   ...values,
 });
@@ -49,6 +50,7 @@ export const input = (
   durationSeconds: null,
   loadKg: 40,
   restSeconds: 90,
+  joinedToPrevious: false,
   notes: null,
   ...values,
 });

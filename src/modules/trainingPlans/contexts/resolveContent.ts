@@ -26,6 +26,7 @@ const parameters = (input: ExerciseInputDto) => ({
   loadKg: input.loadKg,
   restSeconds: input.restSeconds,
   notes: input.notes,
+  joinedToPrevious: input.joinedToPrevious,
 });
 
 /** What an item keeps of the exercise at the moment it is added. */

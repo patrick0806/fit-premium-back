@@ -4,6 +4,7 @@ import { hasNoNul, isPlainLine, isVisible } from '@shared/validation/text';
 
 export const MAX_WORKOUTS = 12;
 export const MAX_EXERCISES_PER_WORKOUT = 30;
+export const MAX_EXERCISES_PER_GROUP = 4;
 
 const int = (min: number, max: number) => z.number().int().min(min).max(max);
 
@@ -32,7 +33,10 @@ const notesSchema = z
 
 /** Which fields each target requires; the other ones must be absent. */
 const TARGET_FIELDS = {
-  [ExerciseTarget.REPS]: { required: 'repsMin', allowed: ['repsMin', 'repsMax'] },
+  [ExerciseTarget.REPS]: {
+    required: 'repsMin',
+    allowed: ['repsMin', 'repsMax'],
+  },
   [ExerciseTarget.DURATION]: {
     required: 'durationSeconds',
     allowed: ['durationSeconds'],
@@ -54,6 +58,7 @@ const exerciseInput = z
     loadKg: z.number().min(0).max(999.99).multipleOf(0.01).nullish(),
     restSeconds: int(0, 60 * 60).nullish(),
     notes: notesSchema,
+    joinedToPrevious: z.boolean().default(false),
   })
   .superRefine((item, context) => {
     const refuse = (path: string, message: string) =>
@@ -65,11 +70,18 @@ const exerciseInput = z
     const { required, allowed } = TARGET_FIELDS[item.target];
     if (required && item[required] == null) refuse(required, 'Required');
     for (const field of ['repsMin', 'repsMax', 'durationSeconds'] as const) {
-      if (item[field] != null && !(allowed as readonly string[]).includes(field)) {
+      if (
+        item[field] != null &&
+        !(allowed as readonly string[]).includes(field)
+      ) {
         refuse(field, 'Not used by this target');
       }
     }
-    if (item.repsMax != null && item.repsMin != null && item.repsMax < item.repsMin) {
+    if (
+      item.repsMax != null &&
+      item.repsMin != null &&
+      item.repsMax < item.repsMin
+    ) {
       refuse('repsMax', 'Lower than the minimum');
     }
   })
@@ -82,10 +94,41 @@ const exerciseInput = z
     restSeconds: item.restSeconds ?? null,
   }));
 
+/**
+ * A group is a run of neighbours joined to the one before. It is done in
+ * rounds, so its sets are the same, and it rests only after the last one.
+ */
+function validGroups(
+  items: z.output<typeof exerciseInput>[],
+  context: z.RefinementCtx,
+) {
+  const refuse = (at: number, path: string, message: string) =>
+    context.addIssue({ code: 'custom', path: [at, path], message });
+  let size = 0;
+  items.forEach((item, at) => {
+    size = item.joinedToPrevious ? size + 1 : 1;
+    if (!item.joinedToPrevious) return;
+    if (at === 0) return refuse(at, 'joinedToPrevious', 'Nothing before it');
+    if (size > MAX_EXERCISES_PER_GROUP) {
+      refuse(at, 'joinedToPrevious', 'Group too large');
+    }
+    if (item.sets !== items[at - 1].sets) {
+      refuse(at, 'sets', 'Differs from its group');
+    }
+    if (items[at - 1].restSeconds) {
+      refuse(at - 1, 'restSeconds', 'Only the last of a group rests');
+    }
+  });
+}
+
 const workoutInput = z.object({
   id: z.uuid().optional(),
   name: workoutNameSchema,
-  exercises: z.array(exerciseInput).min(1).max(MAX_EXERCISES_PER_WORKOUT),
+  exercises: z
+    .array(exerciseInput)
+    .min(1)
+    .max(MAX_EXERCISES_PER_WORKOUT)
+    .superRefine(validGroups),
 });
 
 const contentShape = {
@@ -118,7 +161,8 @@ const weeklyFrequency = int(1, 7);
 
 export const templateSchema = z.object(contentShape).superRefine(uniqueIds);
 export type PlanContentDto = z.output<typeof templateSchema>;
-export type ExerciseInputDto = PlanContentDto['workouts'][number]['exercises'][number];
+export type ExerciseInputDto =
+  PlanContentDto['workouts'][number]['exercises'][number];
 
 export const updateTemplateSchema = z
   .object({ ...contentShape, revision: z.uuid() })

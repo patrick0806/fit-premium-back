@@ -31,6 +31,26 @@ const suggested = async (token: string) =>
   (await get(token, OWN_PLAN)).body.plan.suggestedWorkoutId;
 
 describe('starting', () => {
+  it('keeps the groups from the template to the session', async () => {
+    const lia = await studentWithPlan(api, ana);
+    const changed = editable(lia.plan);
+    const [first, second] = changed.workouts[0].exercises;
+    Object.assign(first, { restSeconds: null });
+    Object.assign(second, { sets: first.sets, joinedToPrevious: true });
+    const saved = await api.request('PUT', planPath(lia.id), {
+      token: ana.token,
+      body: { ...changed, weeklyFrequency: 3 },
+    });
+    expect(saved.status).toBe(200);
+
+    const session = await start(api, lia.token, lia.plan.workouts[0].id);
+
+    expect(session.exercises.map((e: any) => e.joinedToPrevious)).toEqual([
+      false,
+      true,
+    ]);
+  });
+
   it('copies the whole workout and keeps it when the plan changes', async () => {
     const lia = await studentWithPlan(api, ana);
     const [a] = lia.plan.workouts;

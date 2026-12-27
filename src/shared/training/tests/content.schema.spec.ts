@@ -127,4 +127,33 @@ describe('plan content', () => {
     expect(parse({})).toBe(false);
     expect(parse({ name: 'P' })).toBe(false);
   });
+
+  describe('groups', () => {
+    const second = (extra: object = {}) =>
+      item({ joinedToPrevious: true, ...extra });
+    const sheet = (...exercises: object[]) => ({
+      name: 'P',
+      workouts: [{ exercises }],
+    });
+    const path = 'workouts.0.exercises';
+
+    it('takes up to four neighbours, resting after the last', () => {
+      const parsed = templateSchema.parse(
+        sheet(item(), second(), second(), second({ restSeconds: 90 })),
+      );
+
+      expect(
+        parsed.workouts[0].exercises.map((e) => e.joinedToPrevious),
+      ).toEqual([false, true, true, true]);
+    });
+
+    it.each([
+      [[second()], '0.joinedToPrevious'],
+      [[item(), second(), second(), second(), second()], '4.joinedToPrevious'],
+      [[item(), second({ sets: 4 })], '1.sets'],
+      [[item({ restSeconds: 60 }), second()], '0.restSeconds'],
+    ])('refuses %o', (exercises, field) => {
+      expect(refused(sheet(...exercises))).toContain(`${path}.${field}`);
+    });
+  });
 });

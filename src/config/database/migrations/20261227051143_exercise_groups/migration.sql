@@ -1,0 +1,2 @@
+ALTER TABLE "training_exercises" ADD COLUMN "joined_to_previous" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "training_session_exercises" ADD COLUMN "joined_to_previous" boolean DEFAULT false NOT NULL;

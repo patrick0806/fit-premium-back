@@ -38,6 +38,7 @@ const prescription = <
   loadKg: table.loadKg,
   restSeconds: table.restSeconds,
   notes: table.notes,
+  joinedToPrevious: table.joinedToPrevious,
 });
 
 /** Plans (of students or templates) with workouts and exercises. */

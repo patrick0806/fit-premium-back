@@ -126,6 +126,7 @@ export async function writeContent(
         loadKg: excluded(t.loadKg),
         restSeconds: excluded(t.restSeconds),
         notes: excluded(t.notes),
+        joinedToPrevious: excluded(t.joinedToPrevious),
       },
     });
 

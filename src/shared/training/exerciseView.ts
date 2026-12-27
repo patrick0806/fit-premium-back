@@ -28,6 +28,9 @@ export const exerciseView = z.object({
   loadKg: z.number().nullable(),
   restSeconds: z.number().int().nullable(),
   notes: z.string().nullable(),
+  joinedToPrevious: z
+    .boolean()
+    .describe('Done in rounds with the exercise before it.'),
 });
 
 /** Field by field: nothing of the rows goes out by accident. */
@@ -51,4 +54,5 @@ export const toExerciseView = (
   loadKg: item.loadKg,
   restSeconds: item.restSeconds,
   notes: item.notes,
+  joinedToPrevious: item.joinedToPrevious,
 });

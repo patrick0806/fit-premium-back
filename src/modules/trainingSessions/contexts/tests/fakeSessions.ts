@@ -63,6 +63,7 @@ export const tree = (values: Partial<TrainingSession> = {}): SessionTree => ({
       durationSeconds: null,
       loadKg: 60,
       restSeconds: 90,
+      joinedToPrevious: false,
       notes: null,
       doneSets: [{ setNumber: 1, loadKg: 62.5, reps: 8 }],
     },
