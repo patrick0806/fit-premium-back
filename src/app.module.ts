@@ -42,7 +42,13 @@ import { StudentIdentityModule } from '@shared/students/studentIdentity.module';
 import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
 import { StorageModule } from '@nestjs/storage';
 import { createStorageDisk } from '@config/storage/storageDisk.factory';
-import { databaseConnectionString } from '@config/database/connectionString';
+
+const databaseUrl = new URL('postgresql://localhost');
+databaseUrl.hostname = process.env.DATABASE_HOST ?? 'localhost';
+databaseUrl.port = process.env.DATABASE_PORT ?? '5432';
+databaseUrl.username = process.env.DATABASE_USER ?? '';
+databaseUrl.password = process.env.DATABASE_PASSWORD ?? '';
+databaseUrl.pathname = `/${process.env.DATABASE_NAME ?? ''}`;
 
 /**
  * So a slow or unreachable database fails a request instead of holding it, and
@@ -51,9 +57,8 @@ import { databaseConnectionString } from '@config/database/connectionString';
 const DATABASE_LIMITS = {
   max: 10,
   connectionTimeoutMillis: 5_000,
-  // Sent in `options`: Neon drops `statement_timeout` sent on its own.
-  options:
-    '-c statement_timeout=15000 -c idle_in_transaction_session_timeout=30000',
+  statement_timeout: 15_000,
+  idle_in_transaction_session_timeout: 30_000,
 };
 
 /** Without a bucket, the application serves its own signed addresses. */
@@ -70,7 +75,7 @@ const servesFiles = (
     DrizzleModule.forRoot({
       drizzle,
       connection: {
-        connectionString: databaseConnectionString(),
+        connectionString: databaseUrl.toString(),
         ...DATABASE_LIMITS,
       },
     }),

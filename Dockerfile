@@ -26,7 +26,6 @@ RUN pnpm install --prod --frozen-lockfile
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/src/config/database/migrations ./migrations
 COPY --from=build /app/scripts/migrate.mjs ./scripts/migrate.mjs
-COPY --from=build /app/scripts/databaseUrl.mjs ./scripts/databaseUrl.mjs
 COPY --from=build /app/scripts/catalog-sync.mjs ./scripts/catalog-sync.mjs
 COPY --from=build /app/scripts/seed.mjs ./scripts/seed.mjs
 COPY --from=build /app/scripts/operator.mjs ./scripts/operator.mjs

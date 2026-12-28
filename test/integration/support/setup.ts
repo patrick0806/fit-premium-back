@@ -13,9 +13,6 @@ assertTestDatabase(database);
 Object.assign(process.env, {
   NODE_ENV: 'test',
   DATABASE_NAME: database,
-  // The tests erase data: never through a URL from the shell or from `.env`.
-  DATABASE_URL: '',
-  DATABASE_URL_UNPOOLED: '',
   JWT_SECRET: 'integration-tests-only-secret-32-bytes!',
   MFA_ENCRYPTION_KEY: 'integration-tests-only-mfa-key-32-bytes!',
   APP_URL: 'http://localhost:3000',

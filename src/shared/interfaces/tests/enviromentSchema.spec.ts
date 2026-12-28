@@ -147,28 +147,3 @@ describe('header with the source port', () => {
     },
   );
 });
-
-describe('database configuration', () => {
-  const NO_PARTS = {
-    DATABASE_HOST: undefined,
-    DATABASE_USER: undefined,
-    DATABASE_PASSWORD: undefined,
-    DATABASE_NAME: undefined,
-  };
-
-  it('takes a whole URL in place of the parts', () => {
-    const url = 'postgresql://user:password@db.example.test/app';
-
-    expect(refused({ ...NO_PARTS, DATABASE_URL: url })).toEqual([]);
-    expect(refused({ ...NO_PARTS, DATABASE_URL_UNPOOLED: url })).toEqual([]);
-  });
-
-  it('needs the parts without a URL, and refuses another protocol', () => {
-    expect(refused({ ...NO_PARTS, DATABASE_URL: '' })).toEqual(
-      Object.keys(NO_PARTS),
-    );
-    expect(refused({ DATABASE_URL: 'https://db.example.test' })).toEqual([
-      'DATABASE_URL',
-    ]);
-  });
-});
