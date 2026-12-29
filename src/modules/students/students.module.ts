@@ -1,3 +1,4 @@
+import { BrandLogo } from '@shared/mail/brandLogo';
 import { Module } from '@nestjs/common';
 import { BrandModule } from '@modules/brand/brand.module';
 import { StudentMailer } from '@shared/mail/student.mailer';
@@ -30,6 +31,7 @@ import { UpdateStudentService } from './contexts/update/update.service';
   imports: [BrandModule],
   controllers: [StudentsController],
   providers: [
+    BrandLogo,
     BrandsRepository,
     OrganizationsRepository,
     StudentsRepository,

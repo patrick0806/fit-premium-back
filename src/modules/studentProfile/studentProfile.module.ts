@@ -1,3 +1,4 @@
+import { BrandLogo } from '@shared/mail/brandLogo';
 import { Module } from '@nestjs/common';
 import { StudentMailer } from '@shared/mail/student.mailer';
 import { LegalAcceptanceService } from '@shared/legal/legalAcceptance.service';
@@ -20,6 +21,7 @@ import { StudentProfileController } from './contexts/profile.controller';
 @Module({
   controllers: [StudentProfileController],
   providers: [
+    BrandLogo,
     AnamnesesRepository,
     OrganizationsRepository,
     StudentsRepository,

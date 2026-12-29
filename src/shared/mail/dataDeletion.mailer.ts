@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Mailer, type Mailable } from '@nestjs/mail';
 import { describeFailure } from '@shared/filters/failure';
+import { BrandLogo } from './brandLogo';
 
 interface OwnerData {
   supportEmail: string;
@@ -38,14 +39,14 @@ export const StudentLeftMail = ownerMail(
 );
 
 @Injectable()
-export class StudentAccountDeletedMail
-  implements Mailable<{ brandName: string }>
-{
-  render({ brandName }: { brandName: string }) {
+export class StudentAccountDeletedMail implements Mailable<{
+  brandName: string;
+}> {
+  render(data: { brandName: string }) {
     return {
-      subject: `Sua conta em ${brandName} foi excluída`,
+      subject: `Sua conta em ${data.brandName} foi excluída`,
       template: 'student-account-deleted',
-      context: { brandName },
+      context: { ...data },
     };
   }
 }
@@ -71,6 +72,7 @@ export class DataDeletionMailer {
   constructor(
     private readonly mailer: Mailer,
     private readonly config: ConfigService,
+    private readonly brandLogo: BrandLogo,
   ) {}
 
   scheduled(emails: string[], at: Date) {
@@ -93,13 +95,18 @@ export class DataDeletionMailer {
     return this.owners(StudentLeftMail, emails, { studentName });
   }
 
-  async studentDeleted(to: string, brandName: string): Promise<void> {
+  async studentDeleted(
+    to: string,
+    { brandName, logoKey }: { brandName: string; logoKey?: string | null },
+  ): Promise<void> {
     const address = addressOf(this.config.getOrThrow<string>('MAIL_FROM'));
+    const logo = await this.brandLogo.load(logoKey);
     await this.attempt(() =>
       this.mailer.send(StudentAccountDeletedMail, {
         to,
-        data: { brandName },
+        data: { brandName, ...logo?.context },
         from: { name: brandName, address },
+        ...(logo && { attachments: logo.attachments }),
       }),
     );
   }

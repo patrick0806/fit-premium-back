@@ -51,6 +51,7 @@ export class StudentPasswordForgotService {
       });
       await this.studentMailer.sendPasswordReset(student.email, {
         brandName: area.brandName,
+        logoKey: area.logoKey,
         url: area.link('redefinir-senha', token),
       });
     } catch {

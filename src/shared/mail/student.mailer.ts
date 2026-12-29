@@ -1,44 +1,51 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Mailer, type Mailable } from '@nestjs/mail';
+import { BrandLogo } from './brandLogo';
 import { changedContact, type ContactChanges } from './changedContact';
 
-export interface StudentMailData {
+export interface StudentBrand {
   brandName: string;
+  /** Storage key of the logo, when the personal has one. */
+  logoKey?: string | null;
+}
+
+export interface StudentMailData extends StudentBrand {
   url: string;
 }
 
 @Injectable()
 export class StudentInviteMail implements Mailable<StudentMailData> {
-  render({ brandName, url }: StudentMailData) {
+  render(data: StudentMailData) {
     return {
-      subject: `Seu convite de ${brandName}`,
+      subject: `Seu convite de ${data.brandName}`,
       template: 'student-invite',
-      context: { brandName, url },
+      context: { ...data },
     };
   }
 }
 
 @Injectable()
 export class StudentPasswordResetMail implements Mailable<StudentMailData> {
-  render({ brandName, url }: StudentMailData) {
+  render(data: StudentMailData) {
     return {
-      subject: `Redefina sua senha em ${brandName}`,
+      subject: `Redefina sua senha em ${data.brandName}`,
       template: 'student-password-reset',
-      context: { brandName, url },
+      context: { ...data },
     };
   }
 }
 
 @Injectable()
-export class StudentContactChangedMail
-  implements Mailable<{ brandName: string; what: string }>
-{
-  render({ brandName, what }: { brandName: string; what: string }) {
+export class StudentContactChangedMail implements Mailable<{
+  brandName: string;
+  what: string;
+}> {
+  render(data: { brandName: string; what: string }) {
     return {
-      subject: `Seus dados de acesso em ${brandName} mudaram`,
+      subject: `Seus dados de acesso em ${data.brandName} mudaram`,
       template: 'student-contact-changed',
-      context: { brandName, what },
+      context: { ...data },
     };
   }
 }
@@ -55,27 +62,43 @@ export class StudentMailer {
   constructor(
     private readonly mailer: Mailer,
     private readonly config: ConfigService,
+    private readonly brandLogo: BrandLogo,
   ) {}
 
   async sendInvite(to: string, data: StudentMailData): Promise<void> {
-    await this.mailer.send(StudentInviteMail, this.options(to, data));
+    await this.mailer.send(StudentInviteMail, await this.options(to, data));
   }
 
   async sendPasswordReset(to: string, data: StudentMailData): Promise<void> {
-    await this.mailer.send(StudentPasswordResetMail, this.options(to, data));
+    await this.mailer.send(
+      StudentPasswordResetMail,
+      await this.options(to, data),
+    );
   }
 
   async sendContactChanged(
     to: string,
-    brandName: string,
+    brand: StudentBrand,
     changes: ContactChanges,
   ): Promise<void> {
-    const data = { brandName, what: changedContact(changes) };
-    await this.mailer.send(StudentContactChangedMail, this.options(to, data));
+    const data = { ...brand, what: changedContact(changes) };
+    await this.mailer.send(
+      StudentContactChangedMail,
+      await this.options(to, data),
+    );
   }
 
-  private options<T extends { brandName: string }>(to: string, data: T) {
+  private async options<T extends StudentBrand>(
+    to: string,
+    { logoKey, ...rest }: T,
+  ) {
     const address = addressOf(this.config.getOrThrow<string>('MAIL_FROM'));
-    return { to, data, from: { name: data.brandName, address } };
+    const logo = await this.brandLogo.load(logoKey);
+    return {
+      to,
+      data: { ...rest, ...logo?.context },
+      from: { name: rest.brandName, address },
+      ...(logo && { attachments: logo.attachments }),
+    };
   }
 }

@@ -31,14 +31,14 @@ export class StudentSelfDeletionService {
     const student = await this.confirmPassword(organizationId, id, password);
     // Read before: afterwards there is nothing to read it from.
     const owners = await this.requests.ownerEmails(organizationId);
-    const { brandName } = await this.studentArea.of(organizationId);
+    const area = await this.studentArea.of(organizationId);
     const removed = await this.students.delete(organizationId, id, {
       askedByStudent: true,
     });
     if (!removed) {
       throw studentNotFound();
     }
-    await this.mailer.studentDeleted(student.email, brandName);
+    await this.mailer.studentDeleted(student.email, area);
     await this.mailer.studentLeft(owners, student.name);
   }
 

@@ -139,7 +139,7 @@ describe('deletion and copy asked by the student', () => {
     });
     expect(mailer.studentDeleted).toHaveBeenCalledWith(
       'lia@example.com',
-      'Studio Ana',
+      { brandName: 'Studio Ana' },
     );
     expect(mailer.studentLeft).toHaveBeenCalledWith(['ana@example.com'], 'Lia');
   });
@@ -193,10 +193,11 @@ describe('notices', () => {
         get: () => '',
         getOrThrow: () => 'Premium Fit <no@premiumfit.test>',
       } as never,
+      { load: vi.fn() } as never,
     );
 
     await notices.done(['ana@example.com', 'bia@example.com']);
-    await notices.studentDeleted('lia@example.com', 'Studio Ana');
+    await notices.studentDeleted('lia@example.com', { brandName: 'Studio Ana' });
 
     expect(send).toHaveBeenCalledTimes(3);
   });

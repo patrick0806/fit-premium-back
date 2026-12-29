@@ -46,6 +46,7 @@ export class InviteDeliveryService {
     try {
       await this.studentMailer.sendInvite(student.email, {
         brandName: area.brandName,
+        logoKey: area.logoKey,
         url: area.link('convite', token),
       });
       return 'sent';

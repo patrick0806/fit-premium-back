@@ -1,3 +1,4 @@
+import { BrandLogo } from '@shared/mail/brandLogo';
 import { Module } from '@nestjs/common';
 import { DataDeletionMailer } from '@shared/mail/dataDeletion.mailer';
 import { OrganizationPolicy } from '@shared/polices';
@@ -21,6 +22,7 @@ import { DueDeletionsService } from './dueDeletions.service';
 @Module({
   controllers: [OrganizationDataController, StudentDataController],
   providers: [
+    BrandLogo,
     BrandsRepository,
     DataDeletionRepository,
     DataExportRepository,

@@ -132,7 +132,7 @@ describe('student profile', () => {
 
     expect(mailer.sendContactChanged).toHaveBeenCalledWith(
       'joao@example.com',
-      'Studio Ana',
+      { brandName: 'Studio Ana' },
       { emailChanged: true, phoneChanged: false },
     );
   });

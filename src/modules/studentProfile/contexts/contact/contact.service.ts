@@ -81,12 +81,8 @@ export class StudentContactService {
     changes: { emailChanged: boolean; phoneChanged: boolean },
   ) {
     try {
-      const { brandName } = await this.studentAreaService.of(organizationId);
-      await this.studentMailer.sendContactChanged(
-        previousEmail,
-        brandName,
-        changes,
-      );
+      const area = await this.studentAreaService.of(organizationId);
+      await this.studentMailer.sendContactChanged(previousEmail, area, changes);
     } catch {
       this.logger.warn('The notice of a contact change could not be sent');
     }

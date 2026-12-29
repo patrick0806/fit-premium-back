@@ -2,22 +2,17 @@ import 'dotenv/config';
 import { APP_GUARD } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import {
-  FileTemplateEngine,
-  LogMailTransport,
-  MailModule,
-  ResendTransport,
-} from '@nestjs/mail';
+import { LogMailTransport, MailModule, ResendTransport } from '@nestjs/mail';
 import { ThrottlerGuard, ThrottlerModule, minutes } from '@nestjs/throttler';
 import { EnviromentSchema, EnviromentStage } from '@shared/interfaces';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { AuthenticationModule } from '@nestjs/authentication';
-import { fileURLToPath } from 'node:url';
 import { RouterModule } from '@nestjs/core';
 import { accountThrottler } from '@shared/guards/accountThrottle';
 import { tokenIssuer } from '@shared/utils/tokenIssuer.util';
 import { MailFailureLogger } from '@shared/mail/mailFailure.logger';
+import { InlinedTemplateEngine } from '@shared/mail/mailTemplateEngine';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { HealthModule } from '@modules/health/health.module';
 import { AccessRecordsModule } from '@modules/accessRecords/accessRecords.module';
@@ -102,12 +97,7 @@ const servesFiles = (
             : new ResendTransport({
                 apiKey: configService.getOrThrow<string>('RESEND_API_KEY'),
               }),
-        templates: new FileTemplateEngine({
-          dir: fileURLToPath(
-            new URL('./shared/mail/templates', import.meta.url),
-          ),
-          layout: 'layout',
-        }),
+        templates: new InlinedTemplateEngine(),
       }),
     }),
     AuthenticationModule.forRoot({
